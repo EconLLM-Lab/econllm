@@ -1,7 +1,31 @@
 
 import { motion } from "framer-motion";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { LinkedinIcon, Globe, Mail, BookOpenText } from "lucide-react";
 
 const Team = () => {
+  const { data: teamMembers, isLoading } = useQuery({
+    queryKey: ["team-members"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("team_members")
+        .select("*")
+        .order("position");
+      
+      if (error) throw error;
+      return data;
+    },
+  });
+
   return (
     <div className="min-h-screen py-16">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
@@ -17,9 +41,116 @@ const Team = () => {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {/* Team member cards will go here */}
-        </div>
+        {isLoading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {[...Array(3)].map((_, i) => (
+              <Card key={i} className="animate-pulse">
+                <div className="h-64 bg-muted"></div>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {teamMembers?.map((member) => (
+              <motion.div
+                key={member.id}
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+              >
+                <Card className="overflow-hidden h-full">
+                  <CardHeader className="text-center pb-2">
+                    <Avatar className="w-32 h-32 mx-auto mb-4">
+                      <AvatarImage
+                        src={member.profile_image_url}
+                        alt={member.name}
+                      />
+                      <AvatarFallback>
+                        {member.name
+                          .split(" ")
+                          .map((n) => n[0])
+                          .join("")}
+                      </AvatarFallback>
+                    </Avatar>
+                    <h3 className="text-xl font-semibold text-primary">
+                      {member.name}
+                    </h3>
+                    <p className="text-muted-foreground">{member.position}</p>
+                  </CardHeader>
+                  <CardContent>
+                    {member.bio && (
+                      <p className="text-sm text-muted-foreground mb-4">
+                        {member.bio}
+                      </p>
+                    )}
+                    <div className="flex justify-center space-x-3">
+                      <TooltipProvider>
+                        {member.linkedin_url && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <a
+                                href={member.linkedin_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-muted-foreground hover:text-primary transition-colors"
+                              >
+                                <LinkedinIcon className="w-5 h-5" />
+                              </a>
+                            </TooltipTrigger>
+                            <TooltipContent>LinkedIn Profile</TooltipContent>
+                          </Tooltip>
+                        )}
+                        {member.website_url && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <a
+                                href={member.website_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-muted-foreground hover:text-primary transition-colors"
+                              >
+                                <Globe className="w-5 h-5" />
+                              </a>
+                            </TooltipTrigger>
+                            <TooltipContent>Personal Website</TooltipContent>
+                          </Tooltip>
+                        )}
+                        {member.email && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <a
+                                href={`mailto:${member.email}`}
+                                className="text-muted-foreground hover:text-primary transition-colors"
+                              >
+                                <Mail className="w-5 h-5" />
+                              </a>
+                            </TooltipTrigger>
+                            <TooltipContent>Email</TooltipContent>
+                          </Tooltip>
+                        )}
+                        {member.medium_url && (
+                          <Tooltip>
+                            <TooltipTrigger asChild>
+                              <a
+                                href={member.medium_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="text-muted-foreground hover:text-primary transition-colors"
+                              >
+                                <BookOpenText className="w-5 h-5" />
+                              </a>
+                            </TooltipTrigger>
+                            <TooltipContent>Medium Blog</TooltipContent>
+                          </Tooltip>
+                        )}
+                      </TooltipProvider>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
