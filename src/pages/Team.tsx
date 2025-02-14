@@ -62,7 +62,7 @@ const Team = () => {
                   <CardHeader className="text-center pb-2">
                     <Avatar className="w-32 h-32 mx-auto mb-4">
                       <AvatarImage
-                        src={`https://dszhxybhifpviamyrcxy.supabase.co/storage/v1/object/public/${member.profile_image_url}`}
+                        src={`https://dszhxybhifpviamyrcxy.supabase.co/storage/v1/object/public/team_profile_images/${member.profile_image_url}`}
                         alt={member.name}
                       />
                       <AvatarFallback>
