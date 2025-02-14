@@ -71,10 +71,10 @@ export type Database = {
       }
       team_members: {
         Row: {
-          bio: string | null
           created_at: string
           email: string | null
           id: string
+          institution: string | null
           linkedin_url: string | null
           medium_url: string | null
           name: string
@@ -84,10 +84,10 @@ export type Database = {
           website_url: string | null
         }
         Insert: {
-          bio?: string | null
           created_at?: string
           email?: string | null
           id?: string
+          institution?: string | null
           linkedin_url?: string | null
           medium_url?: string | null
           name: string
@@ -97,10 +97,10 @@ export type Database = {
           website_url?: string | null
         }
         Update: {
-          bio?: string | null
           created_at?: string
           email?: string | null
           id?: string
+          institution?: string | null
           linkedin_url?: string | null
           medium_url?: string | null
           name?: string

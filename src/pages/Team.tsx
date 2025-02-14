@@ -62,7 +62,7 @@ const Team = () => {
                   <CardHeader className="text-center pb-2">
                     <Avatar className="w-32 h-32 mx-auto mb-4">
                       <AvatarImage
-                        src={member.profile_image_url}
+                        src={`https://dszhxybhifpviamyrcxy.supabase.co/storage/v1/object/public/${member.profile_image_url}`}
                         alt={member.name}
                       />
                       <AvatarFallback>
@@ -76,13 +76,13 @@ const Team = () => {
                       {member.name}
                     </h3>
                     <p className="text-muted-foreground">{member.position}</p>
-                  </CardHeader>
-                  <CardContent>
-                    {member.bio && (
-                      <p className="text-sm text-muted-foreground mb-4">
-                        {member.bio}
+                    {member.institution && (
+                      <p className="text-sm text-muted-foreground mt-1">
+                        {member.institution}
                       </p>
                     )}
+                  </CardHeader>
+                  <CardContent>
                     <div className="flex justify-center space-x-3">
                       <TooltipProvider>
                         {member.linkedin_url && (
