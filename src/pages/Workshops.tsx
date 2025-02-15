@@ -1,6 +1,7 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
+import ContactSection from "@/components/ContactSection";
 
 const Workshops = () => {
   return (
@@ -21,6 +22,8 @@ const Workshops = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
           {/* Workshop cards will go here */}
         </div>
+
+        <ContactSection />
       </div>
     </div>
   );

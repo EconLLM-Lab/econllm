@@ -11,6 +11,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { LinkedinIcon, Globe, Mail, BookOpenText } from "lucide-react";
+import ContactSection from "@/components/ContactSection";
 
 const Team = () => {
   const { data: teamMembers, isLoading } = useQuery({
@@ -152,6 +153,8 @@ const Team = () => {
             ))}
           </div>
         )}
+
+        <ContactSection />
       </div>
     </div>
   );

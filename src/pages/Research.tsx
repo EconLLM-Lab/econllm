@@ -4,7 +4,8 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, GithubIcon, Mail, MapPin } from "lucide-react";
+import { ExternalLink } from "lucide-react";
+import ContactSection from "@/components/ContactSection";
 
 type PaperStatus = "e-print" | "peer-reviewed" | "opinion" | "blog";
 
@@ -61,7 +62,7 @@ const Research = () => {
           </div>
         </motion.div>
 
-        <div className="grid gap-8 max-w-4xl mx-auto mb-16">
+        <div className="grid gap-8 max-w-4xl mx-auto">
           {filteredPapers.map((paper, index) => (
             <motion.div
               key={index}
@@ -105,46 +106,7 @@ const Research = () => {
           ))}
         </div>
 
-        {/* Contact Section */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.2 }}
-          className="max-w-4xl mx-auto bg-muted rounded-lg p-8"
-        >
-          <h2 className="text-2xl font-semibold text-primary mb-6 text-center">Contact Us</h2>
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="space-y-4">
-              <div className="flex items-center gap-2 text-secondary">
-                <MapPin className="h-5 w-5" />
-                <p>1234 Research Avenue, Claremont, CA 91711</p>
-              </div>
-              <div className="flex items-center gap-2 text-secondary">
-                <Mail className="h-5 w-5" />
-                <a href="mailto:contact@econllm-lab.com" className="hover:text-primary transition-colors">
-                  contact@econllm-lab.com
-                </a>
-              </div>
-              <div className="flex items-center gap-2 text-secondary">
-                <GithubIcon className="h-5 w-5" />
-                <a 
-                  href="https://github.com/Bonorinoa/EconLLM_Lab"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-primary transition-colors"
-                >
-                  GitHub Repository
-                </a>
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Our work is licensed under the MIT License
-              </p>
-            </div>
-            <div className="bg-gray-200 rounded-lg h-48 flex items-center justify-center">
-              <p className="text-gray-500">Map Widget Placeholder</p>
-            </div>
-          </div>
-        </motion.div>
+        <ContactSection />
       </div>
     </div>
   );
