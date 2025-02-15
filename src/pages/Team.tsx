@@ -37,7 +37,7 @@ const Team = () => {
         >
           <h1 className="text-4xl font-bold text-primary mb-4">Our Team</h1>
           <p className="text-lg text-secondary">
-            Meet the dedicated researchers and staff behind EconLLM
+            We are an interdisciplinary team of researchers and developers working at the intersection of economics and artificial intelligence. Our team brings together expertise from various institutions and backgrounds to advance the field of AI in economics.
           </p>
         </motion.div>
 
