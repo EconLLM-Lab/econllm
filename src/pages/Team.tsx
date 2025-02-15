@@ -35,9 +35,10 @@ const Team = () => {
           transition={{ duration: 0.6 }}
           className="max-w-3xl mx-auto text-center mb-12"
         >
-          <h1 className="text-4xl font-bold text-primary mb-4">Our Team</h1>
+          <h1 className="text-4xl font-bold text-primary mb-2">Team</h1>
+          <h2 className="text-2xl text-primary/80 mb-6">Dedication. Expertise. Passion.</h2>
           <p className="text-lg text-secondary">
-            We are an interdisciplinary team of researchers and developers working at the intersection of economics and artificial intelligence. Our team brings together expertise from various institutions and backgrounds to advance the field of AI in economics.
+            Welcome to the EconLLM Lab, a research lab dedicated to furthering the understanding of human behavior and social dynamics. We believe in the power of collaboration to achieve our research goals. That's why we're always looking for new members and collaborators to work with us. Our interdisciplinary team is composed of economists, game theorists, data scientists, neuroscientists, political scientists, and computer scientists, all working together to bring unique skills and perspectives.
           </p>
         </motion.div>
 
