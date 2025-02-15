@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, GitHubIcon, Mail, MapPin } from "lucide-react";
+import { ExternalLink, GithubIcon, Mail, MapPin } from "lucide-react";
 
 type PaperStatus = "e-print" | "peer-reviewed" | "opinion" | "blog";
 
@@ -126,7 +126,7 @@ const Research = () => {
                 </a>
               </div>
               <div className="flex items-center gap-2 text-secondary">
-                <GitHubIcon className="h-5 w-5" />
+                <GithubIcon className="h-5 w-5" />
                 <a 
                   href="https://github.com/Bonorinoa/EconLLM_Lab"
                   target="_blank"
