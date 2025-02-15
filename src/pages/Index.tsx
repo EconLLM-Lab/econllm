@@ -1,9 +1,58 @@
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Play } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 const Home = () => {
+  const { data: featuredContent } = useQuery({
+    queryKey: ["featured-content"],
+    queryFn: async () => {
+      const [{ data: workshops }, { data: research }] = await Promise.all([
+        supabase
+          .from("workshops")
+          .select(`
+            *,
+            workshop_presenters (
+              team_member: team_members (
+                name,
+                position
+              )
+            )
+          `)
+          .order('date', { ascending: false })
+          .limit(2),
+        supabase
+          .from("research_projects")
+          .select("*")
+          .eq('status', 'e-print')
+          .limit(1)
+      ]);
+
+      return {
+        workshops: workshops?.map(workshop => ({
+          ...workshop,
+          type: 'workshop' as const,
+          presenters: workshop.workshop_presenters.map(
+            (wp: any) => wp.team_member
+          )
+        })) || [],
+        research: research?.map(project => ({
+          ...project,
+          type: 'research' as const
+        })) || []
+      };
+    }
+  });
+
+  const getYouTubeThumbnail = (url: string) => {
+    const videoId = url.split('v=')[1];
+    return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+  };
+
   return (
     <div className="min-h-screen">
       {/* Hero Section */}
@@ -47,7 +96,73 @@ const Home = () => {
             Featured Projects
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Project cards will go here */}
+            {featuredContent?.workshops.map((workshop) => (
+              <Card key={workshop.id} className="overflow-hidden flex flex-col h-full">
+                {workshop.youtube_url && (
+                  <div className="relative aspect-video">
+                    <img
+                      src={getYouTubeThumbnail(workshop.youtube_url)}
+                      alt={workshop.title}
+                      className="w-full h-full object-cover"
+                    />
+                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className="gap-2"
+                        asChild
+                      >
+                        <a
+                          href={workshop.youtube_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                        >
+                          <Play className="w-4 h-4" /> Watch Recording
+                        </a>
+                      </Button>
+                    </div>
+                  </div>
+                )}
+                <CardContent className="flex flex-col flex-grow p-6">
+                  <div className="mb-2 text-sm font-medium text-muted-foreground">
+                    Workshop
+                  </div>
+                  <h3 className="text-lg font-semibold mb-2">{workshop.title}</h3>
+                  <p className="text-secondary text-sm mb-4 line-clamp-3">
+                    {workshop.description}
+                  </p>
+                  <div className="mt-auto">
+                    <Link
+                      to="/workshops"
+                      className="text-primary hover:text-primary/80 text-sm font-medium inline-flex items-center gap-1"
+                    >
+                      Learn more <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+            {featuredContent?.research.map((project) => (
+              <Card key={project.id} className="overflow-hidden flex flex-col h-full">
+                <CardContent className="flex flex-col flex-grow p-6">
+                  <div className="mb-2 text-sm font-medium text-muted-foreground">
+                    Research
+                  </div>
+                  <h3 className="text-lg font-semibold mb-2">{project.title}</h3>
+                  <p className="text-secondary text-sm mb-4 line-clamp-3">
+                    {project.description}
+                  </p>
+                  <div className="mt-auto">
+                    <Link
+                      to="/research"
+                      className="text-primary hover:text-primary/80 text-sm font-medium inline-flex items-center gap-1"
+                    >
+                      Learn more <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
