@@ -30,9 +30,13 @@ const Workshops = () => {
       const { data, error } = await supabase
         .from("workshops")
         .select(`
-          *,
-          workshop_presenters (
-            team_members (
+          id,
+          title,
+          description,
+          youtube_url,
+          date,
+          workshop_presenters(
+            team_members(
               name,
               position
             )
@@ -55,6 +59,13 @@ const Workshops = () => {
 
   if (error) {
     console.error("Error loading workshops:", error);
+    return (
+      <div className="min-h-screen pt-24 pb-16">
+        <div className="container mx-auto px-4 text-center text-red-500">
+          Error loading workshops: {error.message}
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -126,7 +137,7 @@ const Workshops = () => {
                       {workshop.description}
                     </p>
                     <div className="flex flex-wrap gap-2 mt-4">
-                      {workshop.workshop_presenters.map((presenter, idx) => (
+                      {workshop.workshop_presenters?.map((presenter, idx) => (
                         <div
                           key={idx}
                           className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/50 px-3 py-1 rounded-full"
