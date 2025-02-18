@@ -1,8 +1,38 @@
 
 import { motion } from "framer-motion";
 import { GithubIcon, Mail, MapPin } from "lucide-react";
+import { useEffect, useRef } from "react";
+import mapboxgl from 'mapbox-gl';
+import 'mapbox-gl/dist/mapbox-gl.css';
 
 const ContactSection = () => {
+  const mapContainer = useRef<HTMLDivElement>(null);
+  const map = useRef<mapboxgl.Map | null>(null);
+
+  useEffect(() => {
+    if (!mapContainer.current) return;
+
+    // Initialize map
+    mapboxgl.accessToken = 'pk.eyJ1IjoiYm9ub3Jpbm9hIiwiYSI6ImNscmxneG9uZzBhdW0ya3J5djY4NW1xdmgifQ.qEHxBgqJ8t8yk46TUm4M_g';
+    
+    map.current = new mapboxgl.Map({
+      container: mapContainer.current,
+      style: 'mapbox://styles/mapbox/light-v11',
+      center: [-117.7197, 34.0967], // Coordinates for Claremont, CA
+      zoom: 13
+    });
+
+    // Add marker for the location
+    new mapboxgl.Marker()
+      .setLngLat([-117.7197, 34.0967])
+      .addTo(map.current);
+
+    // Cleanup
+    return () => {
+      map.current?.remove();
+    };
+  }, []);
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -15,12 +45,12 @@ const ContactSection = () => {
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-secondary">
             <MapPin className="h-4 w-4" />
-            <p className="text-sm">1234 Research Avenue, Claremont, CA 91711</p>
+            <p className="text-sm">Claremont, CA 91711, USA</p>
           </div>
           <div className="flex items-center gap-2 text-secondary">
             <Mail className="h-4 w-4" />
-            <a href="mailto:contact@econllm-lab.com" className="text-sm hover:text-primary transition-colors">
-              contact@econllm-lab.com
+            <a href="mailto:econllmlabcgu@gmail.com" className="text-sm hover:text-primary transition-colors">
+              econllmlabcgu@gmail.com
             </a>
           </div>
           <div className="flex items-center gap-2 text-secondary">
@@ -38,8 +68,8 @@ const ContactSection = () => {
             Our work is licensed under the MIT License
           </p>
         </div>
-        <div className="bg-gray-200 rounded-lg h-32 flex items-center justify-center">
-          <p className="text-sm text-gray-500">Map Widget Placeholder</p>
+        <div className="h-48 rounded-lg overflow-hidden">
+          <div ref={mapContainer} className="w-full h-full" />
         </div>
       </div>
     </motion.div>

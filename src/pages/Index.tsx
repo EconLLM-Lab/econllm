@@ -15,9 +15,13 @@ const Home = () => {
         supabase
           .from("workshops")
           .select(`
-            *,
-            workshop_presenters (
-              team_member: team_members (
+            id,
+            title,
+            description,
+            youtube_url,
+            date,
+            workshop_presenters(
+              team_members(
                 name,
                 position
               )
@@ -28,7 +32,6 @@ const Home = () => {
         supabase
           .from("research_projects")
           .select("*")
-          .eq('status', 'e-print')
           .limit(1)
       ]);
 
@@ -36,9 +39,9 @@ const Home = () => {
         workshops: workshops?.map(workshop => ({
           ...workshop,
           type: 'workshop' as const,
-          presenters: workshop.workshop_presenters.map(
-            (wp: any) => wp.team_member
-          )
+          presenters: workshop.workshop_presenters?.map(
+            (wp: any) => wp.team_members
+          ) || []
         })) || [],
         research: research?.map(project => ({
           ...project,
