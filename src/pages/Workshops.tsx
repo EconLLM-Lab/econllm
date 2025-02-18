@@ -15,7 +15,7 @@ type Workshop = {
   youtube_url: string | null;
   date: string;
   workshop_presenters: Array<{
-    team_member: {
+    team_members: {
       name: string;
       position: string;
     };
@@ -32,7 +32,7 @@ const Workshops = () => {
         .select(`
           *,
           workshop_presenters (
-            team_member (
+            team_members (
               name,
               position
             )
@@ -132,7 +132,7 @@ const Workshops = () => {
                           className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/50 px-3 py-1 rounded-full"
                         >
                           <BookOpen className="w-4 h-4" />
-                          <span>{presenter.team_member.name}</span>
+                          <span>{presenter.team_members.name}</span>
                         </div>
                       ))}
                     </div>
