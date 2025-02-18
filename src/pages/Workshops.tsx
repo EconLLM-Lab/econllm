@@ -79,7 +79,7 @@ const Workshops = () => {
         >
           <h1 className="text-4xl font-bold text-primary mb-4">Workshops</h1>
           <p className="text-lg text-secondary">
-            Explore our collection of workshops and educational content
+            We host and publish a variety of workshops, educational resources, and python notebooks to share our work at EconLLM lab with everyone. We hope this effort serves to democratize information about LLMs in practice and research while empowering curious individuals to develop these skills.
           </p>
         </motion.div>
         

@@ -17,15 +17,18 @@ const ContactSection = () => {
     
     map.current = new mapboxgl.Map({
       container: mapContainer.current,
-      style: 'mapbox://styles/mapbox/light-v11',
+      style: 'mapbox://styles/mapbox/streets-v12', // Changed to streets style for better visibility
       center: [-117.7197, 34.0967], // Coordinates for Claremont, CA
-      zoom: 13
+      zoom: 14
     });
 
     // Add marker for the location
-    new mapboxgl.Marker()
+    new mapboxgl.Marker({ color: "#403E43" }) // Using primary color
       .setLngLat([-117.7197, 34.0967])
       .addTo(map.current);
+
+    // Add navigation controls
+    map.current.addControl(new mapboxgl.NavigationControl(), 'top-right');
 
     // Cleanup
     return () => {
@@ -68,7 +71,7 @@ const ContactSection = () => {
             Our work is licensed under the MIT License
           </p>
         </div>
-        <div className="h-48 rounded-lg overflow-hidden">
+        <div className="h-48 rounded-lg overflow-hidden shadow-md">
           <div ref={mapContainer} className="w-full h-full" />
         </div>
       </div>

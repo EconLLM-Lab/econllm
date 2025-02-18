@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Quote } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
 
 type PaperStatus = "e-print" | "peer-reviewed" | "opinion" | "blog";
@@ -47,6 +47,23 @@ const Research = () => {
           <p className="text-lg text-secondary mb-8">
             Discover our ongoing and completed research projects
           </p>
+
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.6, delay: 0.3 }}
+            className="relative p-6 my-8 bg-muted rounded-lg"
+          >
+            <Quote className="absolute text-primary/10 w-12 h-12 -top-2 -left-2" />
+            <blockquote className="relative z-10">
+              <p className="text-lg italic font-serif text-secondary">
+                "Research is seeing what everybody else has seen and thinking what nobody else has thought."
+              </p>
+              <footer className="mt-2 text-sm text-muted-foreground">
+                - Albert Szent-Györgyi
+              </footer>
+            </blockquote>
+          </motion.div>
 
           <div className="flex flex-wrap justify-center gap-2 mb-8">
             {statuses.map((status) => (
