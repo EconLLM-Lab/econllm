@@ -9,10 +9,10 @@ import ContactSection from "@/components/ContactSection";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 
-type PaperStatus = "e-print" | "peer-reviewed" | "opinion" | "blog";
+type PaperType = "e-print" | "peer-reviewed" | "opinion" | "blog";
 
 const Research = () => {
-  const [selectedStatus, setSelectedStatus] = useState<PaperStatus | "all">("all");
+  const [selectedType, setSelectedType] = useState<PaperType | "all">("all");
 
   const { data: papers = [], isLoading } = useQuery({
     queryKey: ["research-papers"],
@@ -24,7 +24,7 @@ const Research = () => {
           title,
           description,
           paper_url,
-          status,
+          type,
           research_project_authors (
             team_members (
               name
@@ -44,7 +44,7 @@ const Research = () => {
     }
   });
 
-  const statuses: { value: PaperStatus | "all"; label: string }[] = [
+  const types: { value: PaperType | "all"; label: string }[] = [
     { value: "all", label: "All" },
     { value: "e-print", label: "E-print" },
     { value: "peer-reviewed", label: "Peer Reviewed" },
@@ -53,7 +53,7 @@ const Research = () => {
   ];
 
   const filteredPapers = papers.filter(
-    paper => selectedStatus === "all" || paper.status === selectedStatus
+    paper => selectedType === "all" || paper.type === selectedType
   );
 
   return (
@@ -88,14 +88,14 @@ const Research = () => {
           </motion.div>
 
           <div className="flex flex-wrap justify-center gap-2 mb-8">
-            {statuses.map((status) => (
+            {types.map((type) => (
               <Button
-                key={status.value}
-                variant={selectedStatus === status.value ? "default" : "outline"}
-                onClick={() => setSelectedStatus(status.value)}
+                key={type.value}
+                variant={selectedType === type.value ? "default" : "outline"}
+                onClick={() => setSelectedType(type.value)}
                 className="transition-all"
               >
-                {status.label}
+                {type.label}
               </Button>
             ))}
           </div>
@@ -118,7 +118,7 @@ const Research = () => {
                       <div className="flex items-center gap-2 mb-2">
                         <h3 className="text-xl font-semibold">{paper.title}</h3>
                         <Badge variant="secondary" className="capitalize">
-                          {paper.status}
+                          {paper.type}
                         </Badge>
                       </div>
                       <p className="text-sm text-muted-foreground mb-4">

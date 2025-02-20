@@ -45,8 +45,8 @@ export type Database = {
           description: string
           id: string
           paper_url: string | null
-          status: string
           title: string
+          type: string
           updated_at: string
         }
         Insert: {
@@ -54,8 +54,8 @@ export type Database = {
           description: string
           id?: string
           paper_url?: string | null
-          status: string
           title: string
+          type: string
           updated_at?: string
         }
         Update: {
@@ -63,8 +63,8 @@ export type Database = {
           description?: string
           id?: string
           paper_url?: string | null
-          status?: string
           title?: string
+          type?: string
           updated_at?: string
         }
         Relationships: []
