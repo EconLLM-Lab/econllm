@@ -18,6 +18,11 @@ const Navigation = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  // Close mobile menu when route changes
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname]);
+
   const links = [
     { name: 'Home', path: '/' },
     { name: 'Workshops', path: '/workshops' },
@@ -34,8 +39,10 @@ const Navigation = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex-shrink-0 flex items-center">
-            <Link to="/" className="text-primary font-semibold text-xl">
-              EconLLM Lab
+            <Link to="/" className="text-primary font-semibold text-xl group">
+              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent transition-all duration-300">
+                EconLLM Lab
+              </span>
             </Link>
           </div>
 
@@ -57,6 +64,7 @@ const Navigation = () => {
                   <motion.div
                     className="absolute bottom-0 left-0 w-full h-0.5 bg-primary"
                     layoutId="underline"
+                    transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
                 )}
               </Link>
@@ -67,7 +75,7 @@ const Navigation = () => {
           <div className="md:hidden flex items-center">
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="text-primary p-2"
+              className="text-primary p-2 rounded-md hover:bg-primary/5 transition-colors"
               aria-label="Toggle menu"
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -79,10 +87,11 @@ const Navigation = () => {
       {/* Mobile Navigation Menu */}
       {isOpen && (
         <motion.div
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -10 }}
-          className="md:hidden bg-white/95 backdrop-blur-md"
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: 'auto' }}
+          exit={{ opacity: 0, height: 0 }}
+          transition={{ duration: 0.3 }}
+          className="md:hidden bg-white/95 backdrop-blur-md shadow-md"
         >
           <div className="px-4 pt-2 pb-3 space-y-1">
             {links.map((link) => (
