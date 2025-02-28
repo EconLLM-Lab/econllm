@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 
 const Navigation = () => {
@@ -33,16 +33,22 @@ const Navigation = () => {
   return (
     <nav
       className={`fixed w-full z-50 transition-all duration-300 ${
-        scrolled ? 'bg-white/90 backdrop-blur-md shadow-sm' : 'bg-transparent'
+        scrolled ? 'bg-white/90 backdrop-blur-md shadow-sm py-2' : 'bg-transparent py-4'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between h-16">
           <div className="flex-shrink-0 flex items-center">
-            <Link to="/" className="text-primary font-semibold text-xl group">
+            <Link to="/" className="text-primary font-semibold text-xl group relative overflow-hidden">
               <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent transition-all duration-300">
                 EconLLM Lab
               </span>
+              <motion.span 
+                className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary to-accent origin-left"
+                initial={{ scaleX: 0 }}
+                whileHover={{ scaleX: 1 }}
+                transition={{ duration: 0.3 }}
+              />
             </Link>
           </div>
 
@@ -62,7 +68,7 @@ const Navigation = () => {
                 {link.name}
                 {location.pathname === link.path && (
                   <motion.div
-                    className="absolute bottom-0 left-0 w-full h-0.5 bg-primary"
+                    className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary to-accent"
                     layoutId="underline"
                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
@@ -85,33 +91,41 @@ const Navigation = () => {
       </div>
 
       {/* Mobile Navigation Menu */}
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0, height: 0 }}
-          animate={{ opacity: 1, height: 'auto' }}
-          exit={{ opacity: 0, height: 0 }}
-          transition={{ duration: 0.3 }}
-          className="md:hidden bg-white/95 backdrop-blur-md shadow-md"
-        >
-          <div className="px-4 pt-2 pb-3 space-y-1">
-            {links.map((link) => (
-              <Link
-                key={link.path}
-                to={link.path}
-                className={`block px-3 py-2 text-base font-medium rounded-md transition-colors
-                  ${
-                    location.pathname === link.path
-                      ? 'text-primary bg-muted'
-                      : 'text-secondary hover:text-primary hover:bg-muted'
-                  }`}
-                onClick={() => setIsOpen(false)}
-              >
-                {link.name}
-              </Link>
-            ))}
-          </div>
-        </motion.div>
-      )}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.3 }}
+            className="md:hidden bg-white/95 backdrop-blur-md shadow-md"
+          >
+            <div className="px-4 pt-2 pb-3 space-y-1">
+              {links.map((link) => (
+                <motion.div
+                  key={link.path}
+                  initial={{ opacity: 0, x: -10 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <Link
+                    to={link.path}
+                    className={`block px-3 py-2 text-base font-medium rounded-md transition-colors
+                      ${
+                        location.pathname === link.path
+                          ? 'text-primary bg-muted'
+                          : 'text-secondary hover:text-primary hover:bg-muted'
+                      }`}
+                    onClick={() => setIsOpen(false)}
+                  >
+                    {link.name}
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   );
 };
