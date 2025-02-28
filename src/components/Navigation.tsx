@@ -31,7 +31,10 @@ const Navigation = () => {
   ];
 
   return (
-    <nav
+    <motion.nav
+      initial={{ y: -100 }}
+      animate={{ y: 0 }}
+      transition={{ duration: 0.5 }}
       className={`fixed w-full z-50 transition-all duration-300 ${
         scrolled ? 'bg-white/90 backdrop-blur-md shadow-sm py-2' : 'bg-transparent py-4'
       }`}
@@ -40,11 +43,11 @@ const Navigation = () => {
         <div className="flex justify-between h-16">
           <div className="flex-shrink-0 flex items-center">
             <Link to="/" className="text-primary font-semibold text-xl group relative overflow-hidden">
-              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent transition-all duration-300">
+              <span className="bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent transition-all duration-300">
                 EconLLM Lab
               </span>
               <motion.span 
-                className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary to-accent origin-left"
+                className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary to-purple-500 origin-left"
                 initial={{ scaleX: 0 }}
                 whileHover={{ scaleX: 1 }}
                 transition={{ duration: 0.3 }}
@@ -68,7 +71,7 @@ const Navigation = () => {
                 {link.name}
                 {location.pathname === link.path && (
                   <motion.div
-                    className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary to-accent"
+                    className="absolute bottom-0 left-0 w-full h-0.5 bg-gradient-to-r from-primary to-purple-500"
                     layoutId="underline"
                     transition={{ type: "spring", bounce: 0.2, duration: 0.6 }}
                   />
@@ -79,13 +82,14 @@ const Navigation = () => {
 
           {/* Mobile Navigation Button */}
           <div className="md:hidden flex items-center">
-            <button
+            <motion.button
               onClick={() => setIsOpen(!isOpen)}
               className="text-primary p-2 rounded-md hover:bg-primary/5 transition-colors"
               aria-label="Toggle menu"
+              whileTap={{ scale: 0.95 }}
             >
               {isOpen ? <X size={24} /> : <Menu size={24} />}
-            </button>
+            </motion.button>
           </div>
         </div>
       </div>
@@ -101,20 +105,20 @@ const Navigation = () => {
             className="md:hidden bg-white/95 backdrop-blur-md shadow-md"
           >
             <div className="px-4 pt-2 pb-3 space-y-1">
-              {links.map((link) => (
+              {links.map((link, index) => (
                 <motion.div
                   key={link.path}
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.2 }}
+                  transition={{ duration: 0.2, delay: index * 0.05 }}
                 >
                   <Link
                     to={link.path}
                     className={`block px-3 py-2 text-base font-medium rounded-md transition-colors
                       ${
                         location.pathname === link.path
-                          ? 'text-primary bg-muted'
-                          : 'text-secondary hover:text-primary hover:bg-muted'
+                          ? 'text-primary bg-primary/5'
+                          : 'text-secondary hover:text-primary hover:bg-primary/5'
                       }`}
                     onClick={() => setIsOpen(false)}
                   >
@@ -126,7 +130,7 @@ const Navigation = () => {
           </motion.div>
         )}
       </AnimatePresence>
-    </nav>
+    </motion.nav>
   );
 };
 
