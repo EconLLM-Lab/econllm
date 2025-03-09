@@ -1,9 +1,7 @@
 
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Loader2 } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
-import { supabase } from "@/integrations/supabase/client";
+import { useDatabaseStatus } from "@/hooks/useDatabaseStatus";
 
 type DatabaseStatusProps = {
   onRetry?: () => void;
@@ -11,41 +9,12 @@ type DatabaseStatusProps = {
 };
 
 const DatabaseStatus = ({ onRetry, compact = false }: DatabaseStatusProps) => {
-  const [isRetrying, setIsRetrying] = useState(false);
-  const { toast } = useToast();
+  const { isChecking, wakeUpDatabase } = useDatabaseStatus();
 
   const handleRetry = async () => {
-    setIsRetrying(true);
-    try {
-      // Make a simple query to wake up the database
-      const { error } = await supabase.from('team_members').select('count(*)', { count: 'exact' }).limit(1);
-      
-      if (error) {
-        toast({
-          title: "Database Error",
-          description: `Failed to connect: ${error.message}`,
-          variant: "destructive",
-        });
-      } else {
-        toast({
-          title: "Success",
-          description: "Database connection restored!",
-          variant: "default",
-        });
-        
-        // Call the onRetry callback if provided
-        if (onRetry) {
-          onRetry();
-        }
-      }
-    } catch (err) {
-      toast({
-        title: "Error",
-        description: "Failed to check database connection",
-        variant: "destructive",
-      });
-    } finally {
-      setIsRetrying(false);
+    const success = await wakeUpDatabase();
+    if (success && onRetry) {
+      onRetry();
     }
   };
 
@@ -62,9 +31,9 @@ const DatabaseStatus = ({ onRetry, compact = false }: DatabaseStatusProps) => {
           size={compact ? "sm" : "default"}
           className="whitespace-nowrap border-red-300 hover:bg-red-100 hover:text-red-800"
           onClick={handleRetry}
-          disabled={isRetrying}
+          disabled={isChecking}
         >
-          {isRetrying ? (
+          {isChecking ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               Waking up...
