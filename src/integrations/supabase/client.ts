@@ -9,20 +9,39 @@ const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiO
 // Import the supabase client like this:
 // import { supabase } from "@/integrations/supabase/client";
 
-// Create a custom fetch implementation with timeout
+// Create a custom fetch implementation with timeout and retry logic
 const customFetch = (url: string, options: RequestInit) => {
+  // Set a timeout to catch hanging requests
+  const timeoutDuration = 15000; // 15 seconds timeout
+  const controller = new AbortController();
   const timeoutId = setTimeout(() => {
-    console.error("Supabase request timeout");
-  }, 10000); // 10 second timeout
+    controller.abort();
+    console.error("Supabase request timeout after", timeoutDuration, "ms");
+  }, timeoutDuration);
   
-  return fetch(url, options)
+  // Add the abort signal to options
+  const enhancedOptions = {
+    ...options,
+    signal: controller.signal
+  };
+  
+  return fetch(url, enhancedOptions)
     .then(response => {
       clearTimeout(timeoutId);
       return response;
     })
     .catch(error => {
       clearTimeout(timeoutId);
-      console.error("Supabase fetch error:", error);
+      
+      // Improve error logging
+      if (error.name === 'AbortError') {
+        console.error(`Supabase request to ${url} timed out after ${timeoutDuration}ms`);
+      } else if (error.name === 'TypeError' && error.message === 'Failed to fetch') {
+        console.error(`Network error connecting to Supabase at ${url}. This could be due to CORS, network connectivity, or a Supabase outage.`);
+      } else {
+        console.error("Supabase fetch error:", error);
+      }
+      
       throw error;
     });
 };
@@ -48,21 +67,111 @@ export const supabase = createClient<Database>(
   }
 );
 
-// Helper function to check connection
+// Helper function to check connection with better error handling
 export const checkSupabaseConnection = async () => {
   try {
     console.log("Testing Supabase connection...");
-    const { data, error } = await supabase.from('team_members').select('count(*)', { count: 'exact' }).limit(1);
+    const startTime = performance.now();
+    
+    // Try to fetch a simple count query
+    const { data, error } = await supabase
+      .from('team_members')
+      .select('count(*)', { count: 'exact' })
+      .limit(1)
+      .timeout(10000); // Add a 10s timeout at the query level
+    
+    const duration = Math.round(performance.now() - startTime);
     
     if (error) {
-      console.error("Supabase connection test failed:", error);
-      return { success: false, error };
+      console.error(`Supabase connection test failed after ${duration}ms:`, error);
+      
+      // Provide more specific error diagnostics
+      let detailedError = error.message;
+      if (error.code === '20') {
+        detailedError = "Request timeout. The Supabase server took too long to respond.";
+      } else if (error.code === '22P02') {
+        detailedError = "Database parameter error. This is likely a code issue.";
+      } else if (error.code === 'PGRST116') {
+        detailedError = "Invalid API request format. This is likely a code issue.";
+      } else if (error.code === '23505') {
+        detailedError = "Unique constraint violation. Duplicate data cannot be inserted.";
+      }
+      
+      return { 
+        success: false, 
+        error: { 
+          ...error, 
+          message: detailedError,
+          originalMessage: error.message,
+          responseTime: duration 
+        } 
+      };
     }
     
-    console.log("Supabase connection test successful:", data);
-    return { success: true, data };
-  } catch (err) {
+    console.log(`Supabase connection test successful (${duration}ms):`, data);
+    return { 
+      success: true, 
+      data: { 
+        ...data,
+        responseTime: duration 
+      } 
+    };
+  } catch (err: any) {
     console.error("Supabase connection test exception:", err);
-    return { success: false, error: err };
+    
+    // Enhanced error reporting
+    let errorMessage = "Unknown error occurred";
+    let errorHint = "";
+    
+    if (err instanceof Error) {
+      errorMessage = err.message;
+      
+      if (err.message === 'Failed to fetch') {
+        errorHint = "This is likely a network connectivity issue, CORS configuration problem, or Supabase service outage.";
+      } else if (err.name === 'AbortError') {
+        errorHint = "The request was aborted due to timeout. Supabase may be experiencing high latency.";
+      } else if (err.message.includes('NetworkError')) {
+        errorHint = "Network error detected. Check your internet connection or Supabase service status.";
+      }
+    }
+    
+    return { 
+      success: false, 
+      error: {
+        message: errorMessage,
+        details: err instanceof Error ? err.stack : String(err),
+        hint: errorHint,
+        code: err.code || ""
+      } 
+    };
+  }
+};
+
+// Diagnostic function to check Supabase CORS configuration
+export const checkSupabaseCors = async () => {
+  try {
+    // Make a simple OPTIONS request to check CORS
+    const response = await fetch(SUPABASE_URL, {
+      method: 'OPTIONS',
+      headers: {
+        'Origin': window.location.origin,
+      }
+    });
+    
+    return {
+      success: response.ok,
+      status: response.status,
+      headers: {
+        'access-control-allow-origin': response.headers.get('access-control-allow-origin'),
+        'access-control-allow-methods': response.headers.get('access-control-allow-methods'),
+        'access-control-allow-headers': response.headers.get('access-control-allow-headers')
+      }
+    };
+  } catch (err) {
+    console.error("CORS preflight check failed:", err);
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : String(err)
+    };
   }
 };

@@ -2,9 +2,9 @@
 import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { supabase, checkSupabaseConnection as checkSupabaseConnectionImport } from "@/integrations/supabase/client";
+import { supabase, checkSupabaseConnection as checkSupabaseConnectionImport, checkSupabaseCors } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { AlertCircle, CheckCircle } from "lucide-react";
+import { AlertCircle, CheckCircle, Wifi, WifiOff, RefreshCw, ExternalLink } from "lucide-react";
 
 const NotFound = () => {
   const location = useLocation();
@@ -12,6 +12,8 @@ const NotFound = () => {
   const [dbStatusDetails, setDbStatusDetails] = useState<string>("");
   const [showDetails, setShowDetails] = useState<boolean>(false);
   const [isChecking, setIsChecking] = useState<boolean>(false);
+  const [corsStatus, setCorsStatus] = useState<string>("");
+  const [connectionDiagnostics, setConnectionDiagnostics] = useState<any>(null);
   const { toast } = useToast();
 
   useEffect(() => {
@@ -29,13 +31,28 @@ const NotFound = () => {
       setIsChecking(true);
       setDbStatus("Checking database connection...");
       
+      // Check CORS first
+      const corsCheck = await checkSupabaseCors();
+      if (!corsCheck.success) {
+        setCorsStatus(`CORS issue detected. Your domain ${window.location.origin} may not be in the allowed list.`);
+      } else {
+        setCorsStatus(`CORS configuration looks good.`);
+      }
+      
       // Simple query to check if Supabase is responsive
       const { success, error, data } = await checkSupabaseConnectionImport();
+      setConnectionDiagnostics({ success, error, data, cors: corsCheck });
       
       if (!success) {
         console.error("Database connection error:", error);
         setDbStatus(`Database connection error`);
-        setDbStatusDetails(error?.message || "Unknown error");
+        
+        // Provide more detailed feedback based on error type
+        if (error?.message?.includes('Failed to fetch')) {
+          setDbStatusDetails("Network connectivity issue. This could be due to CORS, firewall settings, or Supabase availability.");
+        } else {
+          setDbStatusDetails(error?.message || "Unknown error");
+        }
         
         toast({
           variant: "destructive",
@@ -47,7 +64,7 @@ const NotFound = () => {
         setDbStatusDetails("");
         
         toast({
-          title: "Database Connection Restored",
+          title: "Database Connection Test Passed",
           description: "Successfully connected to the database.",
         });
       }
@@ -77,23 +94,42 @@ const NotFound = () => {
           <div className="space-y-4">
             <div className={`text-sm p-3 rounded flex items-center ${dbStatus.includes("OK") ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
               <div className="mr-2">
-                {dbStatus.includes("OK") ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+                {dbStatus.includes("OK") ? 
+                  <CheckCircle className="w-4 h-4" /> : 
+                  <AlertCircle className="w-4 h-4" />
+                }
               </div>
               <div className="flex-1">
-                <p>{dbStatus}</p>
+                <p className="font-medium">{dbStatus}</p>
                 {dbStatusDetails && <p className="text-xs mt-1 opacity-80">{dbStatusDetails}</p>}
+                {corsStatus && <p className="text-xs mt-1 opacity-80">{corsStatus}</p>}
               </div>
-              {!dbStatus.includes("OK") && (
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="ml-2"
-                  onClick={retryConnection}
-                  disabled={isChecking}
-                >
-                  {isChecking ? "Checking..." : "Retry"}
-                </Button>
-              )}
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="ml-2"
+                onClick={retryConnection}
+                disabled={isChecking}
+              >
+                {isChecking ? 
+                  <RefreshCw className="w-3 h-3 mr-1 animate-spin" /> : 
+                  <RefreshCw className="w-3 h-3 mr-1" />
+                }
+                {isChecking ? "Checking..." : "Retry"}
+              </Button>
+            </div>
+            
+            <div className="bg-yellow-50 border border-yellow-200 rounded-md p-3 text-xs text-yellow-800">
+              <p className="flex items-center">
+                <WifiOff className="w-3 h-3 mr-1" /> 
+                <span className="font-medium">Connection issues?</span>
+              </p>
+              <ul className="mt-2 list-disc list-inside space-y-1">
+                <li>Check if Supabase is experiencing an outage</li>
+                <li>Ensure your application domain is allowed in Supabase</li>
+                <li>Your network might be blocking the connection</li>
+                <li>Try accessing from a different network</li>
+              </ul>
             </div>
             
             <div className="flex flex-col space-y-2">
@@ -111,6 +147,15 @@ const NotFound = () => {
               >
                 {showDetails ? "Hide" : "Show"} Debug Info
               </Button>
+              
+              <Button 
+                variant="outline" 
+                className="w-full text-xs flex items-center justify-center"
+                onClick={() => window.open("https://status.supabase.com", "_blank")}
+              >
+                <ExternalLink className="w-3 h-3 mr-1" />
+                Check Supabase Status
+              </Button>
             </div>
             
             {showDetails && (
@@ -123,6 +168,18 @@ const NotFound = () => {
                   <li>Browser: {navigator.userAgent}</li>
                   <li>Connection: {navigator.onLine ? "Online" : "Offline"}</li>
                 </ul>
+                
+                {connectionDiagnostics && (
+                  <div className="mt-2 space-y-1">
+                    <details>
+                      <summary className="font-medium cursor-pointer">Connection Diagnostics</summary>
+                      <pre className="mt-1 bg-gray-100 p-2 rounded overflow-auto text-xs max-h-32">
+                        {JSON.stringify(connectionDiagnostics, null, 2)}
+                      </pre>
+                    </details>
+                  </div>
+                )}
+                
                 <p className="mt-2 text-gray-600">
                   If issues persist, try clearing your browser cache or contacting support.
                 </p>
