@@ -2,7 +2,7 @@
 import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { supabase, checkSupabaseConnection } from "@/integrations/supabase/client";
+import { supabase, checkSupabaseConnection as checkSupabaseConnectionImport } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { AlertCircle, CheckCircle } from "lucide-react";
 
@@ -21,16 +21,16 @@ const NotFound = () => {
     );
     
     // Check Supabase connection
-    checkSupabaseConnection();
+    checkDatabaseConnection();
   }, [location.pathname]);
 
-  const checkSupabaseConnection = async () => {
+  const checkDatabaseConnection = async () => {
     try {
       setIsChecking(true);
       setDbStatus("Checking database connection...");
       
       // Simple query to check if Supabase is responsive
-      const { success, error, data } = await checkSupabaseConnection();
+      const { success, error, data } = await checkSupabaseConnectionImport();
       
       if (!success) {
         console.error("Database connection error:", error);
@@ -61,7 +61,7 @@ const NotFound = () => {
   };
 
   const retryConnection = () => {
-    checkSupabaseConnection();
+    checkDatabaseConnection();
   };
 
   return (
