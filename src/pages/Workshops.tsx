@@ -1,12 +1,14 @@
-
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { BookOpen, Calendar, ExternalLink, Play } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
 import { format } from "date-fns";
+import { DatabaseAlert } from "@/components/DatabaseAlert";
+import { toast } from "sonner";
 
 type Workshop = {
   id: string;
@@ -23,7 +25,44 @@ type Workshop = {
 };
 
 const Workshops = () => {
-  const { data: workshops, isLoading, error } = useQuery({
+  const [isDatabaseAwake, setIsDatabaseAwake] = useState<boolean | null>(null);
+
+  const checkDatabaseConnection = async () => {
+    try {
+      const { error } = await supabase.from("workshops").select("count(*)", { count: "exact" }).limit(1);
+      
+      if (error) {
+        console.error("Database connection error:", error);
+        setIsDatabaseAwake(false);
+        return false;
+      } else {
+        setIsDatabaseAwake(true);
+        return true;
+      }
+    } catch (err) {
+      console.error("Failed to check database connection:", err);
+      setIsDatabaseAwake(false);
+      return false;
+    }
+  };
+
+  useEffect(() => {
+    checkDatabaseConnection();
+  }, []);
+
+  const retryConnection = async () => {
+    toast.info("Retrying database connection...");
+    const success = await checkDatabaseConnection();
+    
+    if (success) {
+      toast.success("Database connection restored!");
+      refetch();
+    } else {
+      toast.error("Database still unavailable. Please try again in a moment.");
+    }
+  };
+
+  const { data: workshops, isLoading, error, refetch } = useQuery({
     queryKey: ["workshops"],
     queryFn: async () => {
       console.log("Fetching workshops...");
@@ -50,6 +89,8 @@ const Workshops = () => {
       if (error) throw error;
       return data as Workshop[];
     },
+    retry: 1,
+    enabled: isDatabaseAwake !== false
   });
 
   const getYouTubeThumbnail = (url: string) => {
@@ -57,7 +98,7 @@ const Workshops = () => {
     return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
   };
 
-  if (error) {
+  if (error && isDatabaseAwake !== false) {
     console.error("Error loading workshops:", error);
     return (
       <div className="min-h-screen pt-24 pb-16">
@@ -70,11 +111,9 @@ const Workshops = () => {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section with Gradient Background */}
       <section className="relative pt-24 pb-12 bg-gradient-to-br from-muted via-muted to-white overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
         
-        {/* Decorative elements */}
         <div className="absolute top-32 right-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
         <div className="absolute bottom-10 left-10 w-48 h-48 bg-primary/5 rounded-full blur-xl"></div>
         
@@ -92,9 +131,12 @@ const Workshops = () => {
               We host and publish a variety of workshops, educational resources, and python notebooks to share our work at EconLLM lab with everyone. We hope this effort serves to democratize information about LLMs in practice and research while empowering curious individuals to develop these skills.
             </p>
           </motion.div>
+
+          {isDatabaseAwake === false && (
+            <DatabaseAlert onRetry={retryConnection} />
+          )}
         </div>
 
-        {/* Curved divider */}
         <div className="absolute bottom-0 left-0 w-full overflow-hidden">
           <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none" className="relative block w-full h-16 text-white">
             <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" className="fill-white"></path>
@@ -104,11 +146,10 @@ const Workshops = () => {
         </div>
       </section>
         
-      {/* Workshops grid section */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-            {isLoading ? (
+            {isLoading || isDatabaseAwake === false ? (
               [...Array(2)].map((_, i) => (
                 <motion.div 
                   key={i}
@@ -211,6 +252,15 @@ const Workshops = () => {
                 <div className="p-8 rounded-lg border border-muted bg-muted/20">
                   <h3 className="text-xl font-medium mb-2">No workshops found</h3>
                   <p>Check back soon for upcoming workshop recordings and resources.</p>
+                  {isDatabaseAwake !== false && (
+                    <Button 
+                      variant="outline" 
+                      className="mt-4"
+                      onClick={retryConnection}
+                    >
+                      Retry Loading Workshops
+                    </Button>
+                  )}
                 </div>
               </div>
             )}
@@ -218,7 +268,6 @@ const Workshops = () => {
         </div>
       </section>
 
-      {/* Call to action section */}
       <section className="py-16 bg-gradient-to-br from-muted/50 to-white relative overflow-hidden">
         <div className="absolute -top-16 -right-16 w-64 h-64 bg-primary/5 rounded-full"></div>
         <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-primary/5 rounded-full"></div>

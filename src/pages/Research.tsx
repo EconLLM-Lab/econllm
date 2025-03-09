@@ -1,6 +1,5 @@
-
 import { motion } from "framer-motion";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,13 +8,51 @@ import ContactSection from "@/components/ContactSection";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import { DatabaseAlert } from "@/components/DatabaseAlert";
+import { toast } from "sonner";
 
 type PaperType = "e-print" | "peer-reviewed" | "opinion" | "blog";
 
 const Research = () => {
   const [selectedType, setSelectedType] = useState<PaperType | "all">("all");
+  const [isDatabaseAwake, setIsDatabaseAwake] = useState<boolean | null>(null);
 
-  const { data: papers = [], isLoading } = useQuery({
+  const checkDatabaseConnection = async () => {
+    try {
+      const { error } = await supabase.from("research_projects").select("count(*)", { count: "exact" }).limit(1);
+      
+      if (error) {
+        console.error("Database connection error:", error);
+        setIsDatabaseAwake(false);
+        return false;
+      } else {
+        setIsDatabaseAwake(true);
+        return true;
+      }
+    } catch (err) {
+      console.error("Failed to check database connection:", err);
+      setIsDatabaseAwake(false);
+      return false;
+    }
+  };
+
+  useEffect(() => {
+    checkDatabaseConnection();
+  }, []);
+
+  const retryConnection = async () => {
+    toast.info("Retrying database connection...");
+    const success = await checkDatabaseConnection();
+    
+    if (success) {
+      toast.success("Database connection restored!");
+      refetch();
+    } else {
+      toast.error("Database still unavailable. Please try again in a moment.");
+    }
+  };
+
+  const { data: papers = [], isLoading, refetch } = useQuery({
     queryKey: ["research-papers"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -42,7 +79,9 @@ const Research = () => {
           (rpa: any) => rpa.team_members.name
         ) || []
       }));
-    }
+    },
+    retry: 1,
+    enabled: isDatabaseAwake !== false
   });
 
   const types: { value: PaperType | "all"; label: string }[] = [
@@ -74,7 +113,6 @@ const Research = () => {
 
   return (
     <div className="min-h-screen overflow-hidden">
-      {/* Gradient Background with Shapes */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute top-0 left-0 right-0 h-[500px] bg-gradient-to-b from-purple-50 to-white dark:from-slate-900 dark:to-background"></div>
         <motion.div
@@ -135,6 +173,10 @@ const Research = () => {
               </blockquote>
             </motion.div>
 
+            {isDatabaseAwake === false && (
+              <DatabaseAlert onRetry={retryConnection} />
+            )}
+
             <div className="flex flex-wrap justify-center gap-2 mb-8">
               {types.map((type) => (
                 <Button
@@ -154,8 +196,7 @@ const Research = () => {
           </motion.div>
 
           <div className="grid gap-8 max-w-4xl mx-auto">
-            {isLoading ? (
-              // Loading skeleton
+            {isLoading || isDatabaseAwake === false ? (
               Array.from({ length: 3 }).map((_, index) => (
                 <Card key={index} className="overflow-hidden border border-purple-100/50 dark:border-slate-700">
                   <CardContent className="p-6">
@@ -175,64 +216,77 @@ const Research = () => {
                   </CardContent>
                 </Card>
               ))
-            ) : filteredPapers.map((paper, index) => (
-              <motion.div
-                key={paper.id}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -5 }}
-                className="transition-all duration-300"
-              >
-                <Card className="overflow-hidden border border-purple-100/50 dark:border-slate-700 hover:shadow-lg hover:shadow-purple-100/20 dark:hover:shadow-slate-800/30 transition-all">
-                  <CardContent className="p-6">
-                    <div className="flex justify-between items-start gap-4">
-                      <div>
-                        <div className="flex items-center gap-2 mb-2">
-                          <div className="flex items-center">
-                            {getIconForPaperType(paper.type)}
-                            <h3 className="text-xl font-semibold ml-2 bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
-                              {paper.title}
-                            </h3>
-                          </div>
-                          <Badge 
-                            variant="secondary" 
-                            className={`capitalize ml-2 ${
-                              paper.type === 'peer-reviewed' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' :
-                              paper.type === 'e-print' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' :
-                              paper.type === 'blog' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
-                              'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200'
-                            }`}
-                          >
-                            {paper.type}
-                          </Badge>
-                        </div>
-                        <p className="text-sm text-muted-foreground mb-4">
-                          {paper.authors.join(", ")}
-                        </p>
-                        <p className="text-secondary mb-4">{paper.description}</p>
-                        {paper.paper_url && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="gap-2 hover:bg-primary/5 transition-colors border-primary/20 hover:border-primary"
-                            asChild
-                          >
-                            <a
-                              href={paper.paper_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
+            ) : papers.length > 0 ? (
+              filteredPapers.map((paper, index) => (
+                <motion.div
+                  key={paper.id}
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                  whileHover={{ y: -5 }}
+                  className="transition-all duration-300"
+                >
+                  <Card className="overflow-hidden border border-purple-100/50 dark:border-slate-700 hover:shadow-lg hover:shadow-purple-100/20 dark:hover:shadow-slate-800/30 transition-all">
+                    <CardContent className="p-6">
+                      <div className="flex justify-between items-start gap-4">
+                        <div>
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="flex items-center">
+                              {getIconForPaperType(paper.type)}
+                              <h3 className="text-xl font-semibold ml-2 bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
+                                {paper.title}
+                              </h3>
+                            </div>
+                            <Badge 
+                              variant="secondary" 
+                              className={`capitalize ml-2 ${
+                                paper.type === 'peer-reviewed' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' :
+                                paper.type === 'e-print' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' :
+                                paper.type === 'blog' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
+                                'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200'
+                              }`}
                             >
-                              Read Paper <ExternalLink className="h-4 w-4" />
-                            </a>
-                          </Button>
-                        )}
+                              {paper.type}
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-muted-foreground mb-4">
+                            {paper.authors.join(", ")}
+                          </p>
+                          <p className="text-secondary mb-4">{paper.description}</p>
+                          {paper.paper_url && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="gap-2 hover:bg-primary/5 transition-colors border-primary/20 hover:border-primary"
+                              asChild
+                            >
+                              <a
+                                href={paper.paper_url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                              >
+                                Read Paper <ExternalLink className="h-4 w-4" />
+                              </a>
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              </motion.div>
-            ))}
+                    </CardContent>
+                  </Card>
+                </motion.div>
+              ))
+            ) : (
+              <div className="py-16 text-center">
+                <p className="text-muted-foreground">No research papers data available.</p>
+                <Button 
+                  variant="outline" 
+                  className="mt-4"
+                  onClick={retryConnection}
+                >
+                  Retry Loading Research Data
+                </Button>
+              </div>
+            )}
           </div>
 
           <ContactSection />

@@ -1,4 +1,3 @@
-
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,11 +10,52 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { LinkedinIcon, Globe, Mail, BookOpenText, Users } from "lucide-react";
+import { LinkedinIcon, Globe, Mail, BookOpenText, Users, AlertCircle } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import { useState, useEffect } from "react";
 
 const Team = () => {
-  const { data: teamMembers, isLoading } = useQuery({
+  const [isDatabaseAwake, setIsDatabaseAwake] = useState<boolean | null>(null);
+
+  const checkDatabaseConnection = async () => {
+    try {
+      const { error } = await supabase.from("team_members").select("count(*)", { count: "exact" }).limit(1);
+      
+      if (error) {
+        console.error("Database connection error:", error);
+        setIsDatabaseAwake(false);
+        toast.error("Database is in sleep mode. Attempting to wake it up...");
+        return false;
+      } else {
+        setIsDatabaseAwake(true);
+        return true;
+      }
+    } catch (err) {
+      console.error("Failed to check database connection:", err);
+      setIsDatabaseAwake(false);
+      return false;
+    }
+  };
+
+  useEffect(() => {
+    checkDatabaseConnection();
+  }, []);
+
+  const retryConnection = async () => {
+    toast.info("Retrying database connection...");
+    const success = await checkDatabaseConnection();
+    
+    if (success) {
+      toast.success("Database connection restored!");
+      refetch();
+    } else {
+      toast.error("Database still unavailable. Please try again in a moment.");
+    }
+  };
+
+  const { data: teamMembers, isLoading, refetch } = useQuery({
     queryKey: ["team-members"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -26,15 +66,15 @@ const Team = () => {
       if (error) throw error;
       return data;
     },
+    retry: 1,
+    enabled: isDatabaseAwake !== false
   });
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section with Gradient Background */}
       <section className="relative pt-24 pb-16 bg-gradient-to-br from-muted via-muted to-white overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
         
-        {/* Decorative elements */}
         <div className="absolute top-32 right-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
         <div className="absolute bottom-10 left-10 w-48 h-48 bg-primary/5 rounded-full blur-xl"></div>
         
@@ -55,7 +95,27 @@ const Team = () => {
           </motion.div>
         </div>
 
-        {/* Curved divider */}
+        {isDatabaseAwake === false && (
+          <div className="max-w-lg mx-auto mb-8 mt-4">
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start">
+              <AlertCircle className="h-5 w-5 text-amber-500 mt-0.5 mr-3 flex-shrink-0" />
+              <div className="space-y-2 flex-1">
+                <p className="text-amber-800 text-sm">
+                  Our database is currently in sleep mode. Team member information may not display correctly.
+                </p>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={retryConnection}
+                  className="bg-white border-amber-300 text-amber-700 hover:bg-amber-50"
+                >
+                  Wake up database
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="absolute bottom-0 left-0 w-full overflow-hidden">
           <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none" className="relative block w-full h-16 text-white">
             <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" className="fill-white"></path>
@@ -65,7 +125,6 @@ const Team = () => {
         </div>
       </section>
 
-      {/* Team Members Grid */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-center mb-12">
@@ -75,7 +134,7 @@ const Team = () => {
             <h2 className="text-2xl font-bold text-primary">Meet Our Experts</h2>
           </div>
 
-          {isLoading ? (
+          {isLoading || isDatabaseAwake === false ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {[...Array(3)].map((_, i) => (
                 <Card key={i} className="h-[420px] animate-pulse">
@@ -101,7 +160,7 @@ const Team = () => {
                 </Card>
               ))}
             </div>
-          ) : (
+          ) : teamMembers && teamMembers.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {teamMembers?.map((member, index) => (
                 <motion.div
@@ -205,11 +264,21 @@ const Team = () => {
                 </motion.div>
               ))}
             </div>
+          ) : (
+            <div className="py-16 text-center">
+              <p className="text-muted-foreground">No team members data available.</p>
+              <Button 
+                variant="outline" 
+                className="mt-4"
+                onClick={retryConnection}
+              >
+                Retry Loading Team Data
+              </Button>
+            </div>
           )}
         </div>
       </section>
 
-      {/* Call to action section */}
       <section className="py-16 bg-gradient-to-br from-muted/50 to-white relative overflow-hidden">
         <div className="absolute -top-16 -right-16 w-64 h-64 bg-primary/5 rounded-full"></div>
         <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-primary/5 rounded-full"></div>
