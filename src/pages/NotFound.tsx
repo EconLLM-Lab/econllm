@@ -3,10 +3,14 @@ import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import DatabaseStatus from "@/components/DatabaseStatus";
+import { toast } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 
 const NotFound = () => {
   const location = useLocation();
-  const [dbStatus, setDbStatus] = useState<string>("Checking database connection...");
+  const [dbStatus, setDbStatus] = useState<"loading" | "error" | "connected">("loading");
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [showDetails, setShowDetails] = useState<boolean>(false);
 
   useEffect(() => {
@@ -21,28 +25,33 @@ const NotFound = () => {
 
   const checkSupabaseConnection = async () => {
     try {
+      setDbStatus("loading");
       // Simple query to check if Supabase is responsive
       const { data, error } = await supabase.from('team_members').select('count(*)', { count: 'exact' }).limit(1);
       
       if (error) {
         console.error("Supabase connection error:", error);
-        setDbStatus(`Database connection error: ${error.message}`);
+        setDbStatus("error");
+        setErrorMessage(error.message);
+        toast.error("Database connection error", {
+          description: error.message,
+        });
       } else {
-        setDbStatus("Database connection: OK");
+        setDbStatus("connected");
+        setErrorMessage(null);
+        console.log("Database connection successful:", data);
       }
     } catch (err) {
       console.error("Failed to check Supabase connection:", err);
-      setDbStatus("Failed to check database connection");
+      setDbStatus("error");
+      setErrorMessage(err instanceof Error ? err.message : "Unknown error");
+      toast.error("Failed to check database connection");
     }
-  };
-
-  const retryConnection = () => {
-    setDbStatus("Retrying connection...");
-    checkSupabaseConnection();
   };
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-100 p-4">
+      <Toaster />
       <div className="bg-white shadow-lg rounded-lg p-6 w-full max-w-md">
         <div className="text-center">
           <h1 className="text-4xl font-bold text-red-500 mb-4">404</h1>
@@ -52,19 +61,21 @@ const NotFound = () => {
           </p>
           
           <div className="space-y-4">
-            <div className={`text-sm p-2 rounded ${dbStatus.includes("OK") ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
-              {dbStatus}
-              {!dbStatus.includes("OK") && (
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="ml-2 mt-1"
-                  onClick={retryConnection}
-                >
-                  Retry
-                </Button>
-              )}
-            </div>
+            {dbStatus === "loading" && (
+              <div className="text-sm p-2 rounded bg-blue-50 text-blue-700">
+                Checking database connection...
+              </div>
+            )}
+            
+            {dbStatus === "error" && (
+              <DatabaseStatus onRetry={checkSupabaseConnection} />
+            )}
+            
+            {dbStatus === "connected" && (
+              <div className="text-sm p-2 rounded bg-green-50 text-green-700">
+                Database connection: OK
+              </div>
+            )}
             
             <div className="flex flex-col space-y-2">
               <Button 
@@ -89,6 +100,8 @@ const NotFound = () => {
                 <ul className="list-disc list-inside space-y-1">
                   <li>URL: {window.location.href}</li>
                   <li>Route: {location.pathname}</li>
+                  <li>Database Status: {dbStatus}</li>
+                  {errorMessage && <li>Error: {errorMessage}</li>}
                   <li>Supabase Project: dszhxybhifpviamyrcxy</li>
                   <li>Browser: {navigator.userAgent}</li>
                 </ul>

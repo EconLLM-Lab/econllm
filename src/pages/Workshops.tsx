@@ -7,6 +7,9 @@ import { Button } from "@/components/ui/button";
 import { BookOpen, Calendar, ExternalLink, Play } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
 import { format } from "date-fns";
+import { useDatabaseStatus } from "@/hooks/useDatabaseStatus";
+import DatabaseStatus from "@/components/DatabaseStatus";
+import { Toaster } from "@/components/ui/sonner";
 
 type Workshop = {
   id: string;
@@ -23,7 +26,9 @@ type Workshop = {
 };
 
 const Workshops = () => {
-  const { data: workshops, isLoading, error } = useQuery({
+  const { status: dbStatus, wakeUpDatabase } = useDatabaseStatus();
+  
+  const { data: workshops, isLoading, error, refetch } = useQuery({
     queryKey: ["workshops"],
     queryFn: async () => {
       console.log("Fetching workshops...");
@@ -50,6 +55,7 @@ const Workshops = () => {
       if (error) throw error;
       return data as Workshop[];
     },
+    enabled: dbStatus === 'connected',
   });
 
   const getYouTubeThumbnail = (url: string) => {
@@ -57,19 +63,16 @@ const Workshops = () => {
     return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
   };
 
-  if (error) {
-    console.error("Error loading workshops:", error);
-    return (
-      <div className="min-h-screen pt-24 pb-16">
-        <div className="container mx-auto px-4 text-center text-red-500">
-          Error loading workshops: {error.message}
-        </div>
-      </div>
-    );
-  }
+  const handleDatabaseWakeUp = async () => {
+    const success = await wakeUpDatabase();
+    if (success) {
+      refetch();
+    }
+  };
 
   return (
     <div className="min-h-screen">
+      <Toaster />
       {/* Hero Section with Gradient Background */}
       <section className="relative pt-24 pb-12 bg-gradient-to-br from-muted via-muted to-white overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
@@ -94,6 +97,13 @@ const Workshops = () => {
           </motion.div>
         </div>
 
+        {/* Database connection status */}
+        {dbStatus === "error" && (
+          <div className="container mx-auto max-w-4xl px-4 mt-4 mb-6">
+            <DatabaseStatus onRetry={handleDatabaseWakeUp} />
+          </div>
+        )}
+
         {/* Curved divider */}
         <div className="absolute bottom-0 left-0 w-full overflow-hidden">
           <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none" className="relative block w-full h-16 text-white">
@@ -108,7 +118,7 @@ const Workshops = () => {
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-            {isLoading ? (
+            {(isLoading || dbStatus === 'loading') ? (
               [...Array(2)].map((_, i) => (
                 <motion.div 
                   key={i}
@@ -130,6 +140,27 @@ const Workshops = () => {
                   </Card>
                 </motion.div>
               ))
+            ) : dbStatus === 'error' ? (
+              <div className="col-span-full text-center py-12">
+                <div className="bg-red-50 p-8 rounded-lg border border-red-200 max-w-md mx-auto">
+                  <h3 className="text-xl font-medium mb-4 text-red-800">Database Connection Issue</h3>
+                  <p className="text-red-700 mb-6">
+                    We're unable to load the workshops due to a database connection issue. 
+                    The database might be in sleep mode.
+                  </p>
+                  <Button 
+                    onClick={handleDatabaseWakeUp} 
+                    variant="outline"
+                    className="bg-white border-red-300 text-red-700 hover:bg-red-50"
+                  >
+                    Retry Connection
+                  </Button>
+                </div>
+              </div>
+            ) : error ? (
+              <div className="col-span-full text-center text-red-500">
+                Error loading workshops: {error instanceof Error ? error.message : "Unknown error"}
+              </div>
             ) : workshops && workshops.length > 0 ? (
               workshops.map((workshop, index) => (
                 <motion.div
