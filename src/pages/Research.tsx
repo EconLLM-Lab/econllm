@@ -9,17 +9,13 @@ import ContactSection from "@/components/ContactSection";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
-import { useDatabaseStatus } from "@/hooks/useDatabaseStatus";
-import DatabaseStatus from "@/components/DatabaseStatus";
-import { Toaster } from "@/components/ui/sonner";
 
 type PaperType = "e-print" | "peer-reviewed" | "opinion" | "blog";
 
 const Research = () => {
   const [selectedType, setSelectedType] = useState<PaperType | "all">("all");
-  const { status: dbStatus, wakeUpDatabase } = useDatabaseStatus();
 
-  const { data: papers = [], isLoading, error, refetch } = useQuery({
+  const { data: papers = [], isLoading } = useQuery({
     queryKey: ["research-papers"],
     queryFn: async () => {
       const { data, error } = await supabase
@@ -46,8 +42,7 @@ const Research = () => {
           (rpa: any) => rpa.team_members.name
         ) || []
       }));
-    },
-    enabled: dbStatus === 'connected',
+    }
   });
 
   const types: { value: PaperType | "all"; label: string }[] = [
@@ -77,16 +72,8 @@ const Research = () => {
     }
   };
 
-  const handleDatabaseWakeUp = async () => {
-    const success = await wakeUpDatabase();
-    if (success) {
-      refetch();
-    }
-  };
-
   return (
     <div className="min-h-screen overflow-hidden">
-      <Toaster />
       {/* Gradient Background with Shapes */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute top-0 left-0 right-0 h-[500px] bg-gradient-to-b from-purple-50 to-white dark:from-slate-900 dark:to-background"></div>
@@ -131,13 +118,6 @@ const Research = () => {
               Discover our ongoing and completed research projects
             </p>
 
-            {/* Database connection status */}
-            {dbStatus === "error" && (
-              <div className="mb-8">
-                <DatabaseStatus onRetry={handleDatabaseWakeUp} />
-              </div>
-            )}
-
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -174,7 +154,7 @@ const Research = () => {
           </motion.div>
 
           <div className="grid gap-8 max-w-4xl mx-auto">
-            {(isLoading || dbStatus === 'loading') ? (
+            {isLoading ? (
               // Loading skeleton
               Array.from({ length: 3 }).map((_, index) => (
                 <Card key={index} className="overflow-hidden border border-purple-100/50 dark:border-slate-700">
@@ -195,27 +175,6 @@ const Research = () => {
                   </CardContent>
                 </Card>
               ))
-            ) : dbStatus === 'error' ? (
-              <div className="col-span-full text-center py-12">
-                <div className="bg-red-50 p-8 rounded-lg border border-red-200 max-w-md mx-auto">
-                  <h3 className="text-xl font-medium mb-4 text-red-800">Database Connection Issue</h3>
-                  <p className="text-red-700 mb-6">
-                    We're unable to load the research papers due to a database connection issue. 
-                    The database might be in sleep mode.
-                  </p>
-                  <Button 
-                    onClick={handleDatabaseWakeUp} 
-                    variant="outline"
-                    className="bg-white border-red-300 text-red-700 hover:bg-red-50"
-                  >
-                    Retry Connection
-                  </Button>
-                </div>
-              </div>
-            ) : error ? (
-              <div className="text-center text-red-500">
-                Error loading research papers: {error instanceof Error ? error.message : "Unknown error"}
-              </div>
             ) : filteredPapers.map((paper, index) => (
               <motion.div
                 key={paper.id}
