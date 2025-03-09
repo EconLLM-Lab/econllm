@@ -2,12 +2,17 @@
 import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, checkSupabaseConnection } from "@/integrations/supabase/client";
+import { useToast } from "@/hooks/use-toast";
+import { AlertCircle, CheckCircle } from "lucide-react";
 
 const NotFound = () => {
   const location = useLocation();
   const [dbStatus, setDbStatus] = useState<string>("Checking database connection...");
+  const [dbStatusDetails, setDbStatusDetails] = useState<string>("");
   const [showDetails, setShowDetails] = useState<boolean>(false);
+  const [isChecking, setIsChecking] = useState<boolean>(false);
+  const { toast } = useToast();
 
   useEffect(() => {
     console.error(
@@ -21,23 +26,41 @@ const NotFound = () => {
 
   const checkSupabaseConnection = async () => {
     try {
-      // Simple query to check if Supabase is responsive
-      const { data, error } = await supabase.from('team_members').select('count(*)', { count: 'exact' }).limit(1);
+      setIsChecking(true);
+      setDbStatus("Checking database connection...");
       
-      if (error) {
-        console.error("Supabase connection error:", error);
-        setDbStatus(`Database connection error: ${error.message}`);
+      // Simple query to check if Supabase is responsive
+      const { success, error, data } = await checkSupabaseConnection();
+      
+      if (!success) {
+        console.error("Database connection error:", error);
+        setDbStatus(`Database connection error`);
+        setDbStatusDetails(error?.message || "Unknown error");
+        
+        toast({
+          variant: "destructive",
+          title: "Database Connection Failed",
+          description: "Could not connect to the database. Please try again later.",
+        });
       } else {
         setDbStatus("Database connection: OK");
+        setDbStatusDetails("");
+        
+        toast({
+          title: "Database Connection Restored",
+          description: "Successfully connected to the database.",
+        });
       }
     } catch (err) {
       console.error("Failed to check Supabase connection:", err);
       setDbStatus("Failed to check database connection");
+      setDbStatusDetails(err instanceof Error ? err.message : "Unknown error");
+    } finally {
+      setIsChecking(false);
     }
   };
 
   const retryConnection = () => {
-    setDbStatus("Retrying connection...");
     checkSupabaseConnection();
   };
 
@@ -52,16 +75,23 @@ const NotFound = () => {
           </p>
           
           <div className="space-y-4">
-            <div className={`text-sm p-2 rounded ${dbStatus.includes("OK") ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
-              {dbStatus}
+            <div className={`text-sm p-3 rounded flex items-center ${dbStatus.includes("OK") ? "bg-green-50 text-green-700" : "bg-red-50 text-red-700"}`}>
+              <div className="mr-2">
+                {dbStatus.includes("OK") ? <CheckCircle className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
+              </div>
+              <div className="flex-1">
+                <p>{dbStatus}</p>
+                {dbStatusDetails && <p className="text-xs mt-1 opacity-80">{dbStatusDetails}</p>}
+              </div>
               {!dbStatus.includes("OK") && (
                 <Button 
                   variant="outline" 
                   size="sm" 
-                  className="ml-2 mt-1"
+                  className="ml-2"
                   onClick={retryConnection}
+                  disabled={isChecking}
                 >
-                  Retry
+                  {isChecking ? "Checking..." : "Retry"}
                 </Button>
               )}
             </div>
@@ -91,6 +121,7 @@ const NotFound = () => {
                   <li>Route: {location.pathname}</li>
                   <li>Supabase Project: dszhxybhifpviamyrcxy</li>
                   <li>Browser: {navigator.userAgent}</li>
+                  <li>Connection: {navigator.onLine ? "Online" : "Offline"}</li>
                 </ul>
                 <p className="mt-2 text-gray-600">
                   If issues persist, try clearing your browser cache or contacting support.

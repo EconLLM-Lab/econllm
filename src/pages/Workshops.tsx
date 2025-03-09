@@ -1,12 +1,12 @@
-
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { BookOpen, Calendar, ExternalLink, Play } from "lucide-react";
+import { BookOpen, Calendar, ExternalLink, Play, RefreshCw, AlertTriangle } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
 import { format } from "date-fns";
+import { useDatabaseStatus } from "@/hooks/useDatabaseStatus";
 
 type Workshop = {
   id: string;
@@ -23,7 +23,14 @@ type Workshop = {
 };
 
 const Workshops = () => {
-  const { data: workshops, isLoading, error } = useQuery({
+  const { isConnected, isChecking, errorMessage, checkConnection } = useDatabaseStatus();
+
+  const { 
+    data: workshops, 
+    isLoading, 
+    error, 
+    refetch 
+  } = useQuery({
     queryKey: ["workshops"],
     queryFn: async () => {
       console.log("Fetching workshops...");
@@ -50,6 +57,9 @@ const Workshops = () => {
       if (error) throw error;
       return data as Workshop[];
     },
+    enabled: isConnected,
+    retry: 1,
+    refetchOnWindowFocus: false,
   });
 
   const getYouTubeThumbnail = (url: string) => {
@@ -57,12 +67,53 @@ const Workshops = () => {
     return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
   };
 
+  if (!isConnected) {
+    return (
+      <div className="min-h-screen pt-24 pb-16">
+        <div className="container mx-auto px-4 text-center">
+          <div className="max-w-md mx-auto bg-white rounded-lg shadow-lg p-8">
+            <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
+            <h2 className="text-2xl font-bold mb-4">Database Connection Issue</h2>
+            <p className="text-gray-600 mb-6">
+              We're having trouble connecting to our database. This might be a temporary issue.
+            </p>
+            <p className="text-sm text-red-500 mb-6">{errorMessage}</p>
+            <Button 
+              onClick={() => {
+                checkConnection().then(success => {
+                  if (success) refetch();
+                });
+              }}
+              className="gap-2"
+              disabled={isChecking}
+            >
+              <RefreshCw className={`w-4 h-4 ${isChecking ? 'animate-spin' : ''}`} />
+              {isChecking ? 'Connecting...' : 'Try Again'}
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (error) {
     console.error("Error loading workshops:", error);
     return (
       <div className="min-h-screen pt-24 pb-16">
         <div className="container mx-auto px-4 text-center text-red-500">
-          Error loading workshops: {error.message}
+          <div className="max-w-md mx-auto bg-white rounded-lg shadow-lg p-8">
+            <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+            <h2 className="text-2xl font-bold mb-4">Error Loading Workshops</h2>
+            <p className="text-gray-600 mb-6">
+              We encountered an error while loading the workshops data.
+            </p>
+            <p className="text-sm text-red-500 mb-6">
+              {error instanceof Error ? error.message : "Unknown error occurred"}
+            </p>
+            <Button onClick={() => refetch()} className="gap-2">
+              <RefreshCw className="w-4 h-4" /> Try Again
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -70,11 +121,9 @@ const Workshops = () => {
 
   return (
     <div className="min-h-screen">
-      {/* Hero Section with Gradient Background */}
       <section className="relative pt-24 pb-12 bg-gradient-to-br from-muted via-muted to-white overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
         
-        {/* Decorative elements */}
         <div className="absolute top-32 right-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
         <div className="absolute bottom-10 left-10 w-48 h-48 bg-primary/5 rounded-full blur-xl"></div>
         
@@ -94,7 +143,6 @@ const Workshops = () => {
           </motion.div>
         </div>
 
-        {/* Curved divider */}
         <div className="absolute bottom-0 left-0 w-full overflow-hidden">
           <svg data-name="Layer 1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 120" preserveAspectRatio="none" className="relative block w-full h-16 text-white">
             <path d="M0,0V46.29c47.79,22.2,103.59,32.17,158,28,70.36-5.37,136.33-33.31,206.8-37.5C438.64,32.43,512.34,53.67,583,72.05c69.27,18,138.3,24.88,209.4,13.08,36.15-6,69.85-17.84,104.45-29.34C989.49,25,1113-14.29,1200,52.47V0Z" opacity=".25" className="fill-white"></path>
@@ -104,7 +152,6 @@ const Workshops = () => {
         </div>
       </section>
         
-      {/* Workshops grid section */}
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
@@ -218,7 +265,6 @@ const Workshops = () => {
         </div>
       </section>
 
-      {/* Call to action section */}
       <section className="py-16 bg-gradient-to-br from-muted/50 to-white relative overflow-hidden">
         <div className="absolute -top-16 -right-16 w-64 h-64 bg-primary/5 rounded-full"></div>
         <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-primary/5 rounded-full"></div>
