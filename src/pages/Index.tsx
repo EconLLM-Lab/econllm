@@ -1,11 +1,10 @@
-
 import { ArrowRight, Play } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { GlassCard } from "@/components/ui/glass-card";
 
 const Home = () => {
   const { data: featuredContent } = useQuery({
@@ -59,8 +58,26 @@ const Home = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section with Gradient Background */}
-      <section className="relative min-h-[90vh] flex items-center justify-center bg-gradient-to-br from-muted via-muted to-white">
+      <section className="relative min-h-[90vh] flex items-center justify-center liquid-gradient overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
+        
+        {/* Animated gradient blobs */}
+        <motion.div
+          className="gradient-blob w-96 h-96 bg-primary/15 -top-20 -left-20"
+          animate={{ x: [0, 20, 0], y: [0, 30, 0] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="gradient-blob w-80 h-80 bg-purple/15 top-1/3 right-10"
+          animate={{ x: [0, -25, 0], y: [0, 20, 0] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="gradient-blob w-72 h-72 bg-accent/10 bottom-20 left-1/4"
+          animate={{ x: [0, 15, 0], y: [0, -20, 0] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        />
+        
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -68,23 +85,23 @@ const Home = () => {
             transition={{ duration: 0.8 }}
             className="text-center max-w-3xl mx-auto"
           >
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 gradient-text">
               Advancing Economic Research Through Language Models
             </h1>
-            <p className="text-lg sm:text-xl text-secondary mb-8 leading-relaxed">
+            <p className="text-lg sm:text-xl text-muted-foreground mb-8 leading-relaxed">
               The EconLLM lab, funded by the BLAIS challenge award, at Claremont Graduate University and Pomona College, is exploring the utility of Large Language Models (LLMs) as computational models of human behavior.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 to="/research"
-                className="inline-flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-md text-white bg-primary hover:bg-primary/90 transition-all duration-300 transform hover:scale-105 shadow-lg"
+                className="inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-md text-white bg-gradient-to-r from-primary to-purple hover:opacity-90 transition-all duration-300 transform hover:scale-105 shadow-lg"
               >
                 Our Research
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
               <Link
                 to="/workshops"
-                className="inline-flex items-center justify-center px-6 py-3 border border-primary text-base font-medium rounded-md text-primary bg-white hover:bg-muted transition-all duration-300 transform hover:scale-105 shadow-md"
+                className="inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-md text-primary glass-card hover:bg-white/60 transition-all duration-300 transform hover:scale-105"
               >
                 View Workshops
               </Link>
@@ -97,14 +114,14 @@ const Home = () => {
             transition={{ duration: 0.8, delay: 0.3 }}
             className="mt-12 mx-auto max-w-2xl text-center"
           >
-            <div className="p-6 bg-white/80 backdrop-blur-sm rounded-xl shadow-xl border border-gray-100">
+            <GlassCard variant="prominent" className="p-6">
               <h2 className="text-xl font-semibold mb-3 text-primary">Our Research Focus</h2>
-              <p className="text-secondary text-sm">
+              <p className="text-muted-foreground text-sm">
                 Through economic games and experiments, we aim to elucidate the potential of LLM technology for economic research, 
                 piloting expensive economic experiments at low cost, and extending agent-based modeling. We also apply game theory methodology 
                 as a novel approach for evaluating LLMs.
               </p>
-            </div>
+            </GlassCard>
           </motion.div>
         </div>
 
@@ -128,14 +145,14 @@ const Home = () => {
             viewport={{ once: true }}
             className="text-center mb-12"
           >
-            <span className="inline-block px-3 py-1 bg-muted text-primary text-sm font-medium rounded-full mb-3">
+            <span className="inline-block px-4 py-1.5 glass-subtle text-primary text-sm font-medium rounded-full mb-3">
               Featured Work
             </span>
-            <h2 className="text-3xl font-bold text-primary mb-4">
+            <h2 className="text-3xl font-bold gradient-text mb-4">
               Our Latest Projects
             </h2>
-            <div className="w-20 h-1 bg-primary mx-auto rounded-full mb-8"></div>
-            <p className="max-w-2xl mx-auto text-secondary">
+            <div className="w-20 h-1 bg-gradient-to-r from-primary to-purple mx-auto rounded-full mb-8"></div>
+            <p className="max-w-2xl mx-auto text-muted-foreground">
               Explore our recent workshops and research projects that are pushing the boundaries 
               of economic research with Large Language Models.
             </p>
@@ -149,10 +166,8 @@ const Home = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: index * 0.1 }}
                 viewport={{ once: true }}
-                whileHover={{ y: -5 }}
-                className="h-full"
               >
-                <Card className="overflow-hidden h-full shadow-lg hover:shadow-xl transition-all duration-300 border-0">
+                <GlassCard className="overflow-hidden h-full">
                   {workshop.youtube_url && (
                     <div className="relative aspect-video">
                       <img
@@ -164,7 +179,7 @@ const Home = () => {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="gap-2 bg-white/20 backdrop-blur-sm text-white hover:bg-white/30 border-white/30"
+                          className="gap-2 glass-card text-white hover:bg-white/30 border-white/30"
                           asChild
                         >
                           <a
@@ -178,12 +193,12 @@ const Home = () => {
                       </div>
                     </div>
                   )}
-                  <CardContent className="flex flex-col flex-grow p-6">
+                  <div className="flex flex-col flex-grow p-6">
                     <div className="mb-2 text-sm font-medium text-muted-foreground">
                       Workshop • {new Date(workshop.date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
                     </div>
-                    <h3 className="text-lg font-semibold mb-2 line-clamp-2">{workshop.title}</h3>
-                    <p className="text-secondary text-sm mb-4 line-clamp-3">
+                    <h3 className="text-lg font-semibold mb-2 line-clamp-2 text-foreground">{workshop.title}</h3>
+                    <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
                       {workshop.description}
                     </p>
                     <div className="mt-auto pt-4">
@@ -194,8 +209,8 @@ const Home = () => {
                         Learn more <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                       </Link>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </GlassCard>
               </motion.div>
             ))}
             {featuredContent?.research.map((project, index) => (
@@ -205,19 +220,17 @@ const Home = () => {
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6, delay: (featuredContent?.workshops.length || 0) * 0.1 + index * 0.1 }}
                 viewport={{ once: true }}
-                whileHover={{ y: -5 }}
-                className="h-full"
               >
-                <Card className="overflow-hidden h-full shadow-lg hover:shadow-xl transition-all duration-300 border-0 bg-gradient-to-br from-muted to-white">
-                  <CardContent className="flex flex-col flex-grow p-6">
+                <GlassCard variant="prominent" className="h-full">
+                  <div className="flex flex-col flex-grow p-6">
                     <div className="mb-2 text-sm font-medium text-muted-foreground flex items-center">
                       <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                       </svg>
                       Research
                     </div>
-                    <h3 className="text-lg font-semibold mb-2">{project.title}</h3>
-                    <p className="text-secondary text-sm mb-4 line-clamp-3">
+                    <h3 className="text-lg font-semibold mb-2 text-foreground">{project.title}</h3>
+                    <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
                       {project.description}
                     </p>
                     <div className="mt-auto pt-4">
@@ -228,15 +241,15 @@ const Home = () => {
                         Learn more <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                       </Link>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </GlassCard>
               </motion.div>
             ))}
           </div>
 
           <div className="mt-16 text-center">
             <Link to="/research">
-              <Button variant="outline" className="text-primary border-primary hover:bg-primary/5 transition-colors">
+              <Button variant="outline" className="glass-subtle text-primary border-primary/20 hover:bg-white/60 transition-colors">
                 View All Research
               </Button>
             </Link>
@@ -245,7 +258,19 @@ const Home = () => {
       </section>
 
       {/* Newsletter/Contact Section */}
-      <section className="py-16 bg-gradient-to-br from-muted/50 to-white relative overflow-hidden">
+      <section className="py-16 liquid-gradient relative overflow-hidden">
+        {/* Animated blobs */}
+        <motion.div
+          className="gradient-blob w-64 h-64 bg-primary/10 -bottom-16 -right-16"
+          animate={{ x: [0, 10, 0], y: [0, -15, 0] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="gradient-blob w-40 h-40 bg-purple/10 -top-8 -left-8"
+          animate={{ x: [0, -10, 0], y: [0, 10, 0] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        />
+        
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -254,24 +279,20 @@ const Home = () => {
             viewport={{ once: true }}
             className="max-w-2xl mx-auto text-center"
           >
-            <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4">
+            <h2 className="text-2xl md:text-3xl font-bold gradient-text mb-4">
               Stay Updated with EconLLM Lab
             </h2>
-            <p className="text-secondary mb-8">
+            <p className="text-muted-foreground mb-8">
               Join our community to receive updates on our latest research, upcoming workshops, 
               and opportunities to collaborate.
             </p>
             <Link to="/team">
-              <Button className="px-8 py-6 rounded-md bg-primary hover:bg-primary/90 text-white transition-all duration-300 transform hover:scale-105 shadow-lg">
+              <Button className="px-8 py-6 rounded-md bg-gradient-to-r from-primary to-purple hover:opacity-90 text-white transition-all duration-300 transform hover:scale-105 shadow-lg">
                 Meet Our Team
               </Button>
             </Link>
           </motion.div>
         </div>
-        
-        {/* Background decorative elements */}
-        <div className="absolute -bottom-16 -right-16 w-64 h-64 bg-primary/5 rounded-full"></div>
-        <div className="absolute -top-8 -left-8 w-32 h-32 bg-primary/5 rounded-full"></div>
       </section>
     </div>
   );

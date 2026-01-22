@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { GlassCard } from "@/components/ui/glass-card";
 import { BookOpen, Calendar, ExternalLink, Play, RefreshCw, AlertTriangle } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
 import { format } from "date-fns";
@@ -69,12 +69,12 @@ const Workshops = () => {
 
   if (!isConnected) {
     return (
-      <div className="min-h-screen pt-24 pb-16">
+      <div className="min-h-screen pt-24 pb-16 liquid-gradient">
         <div className="container mx-auto px-4 text-center">
-          <div className="max-w-md mx-auto bg-white rounded-lg shadow-lg p-8">
+          <GlassCard variant="prominent" className="max-w-md mx-auto p-8">
             <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold mb-4">Database Connection Issue</h2>
-            <p className="text-gray-600 mb-6">
+            <h2 className="text-2xl font-bold mb-4 text-foreground">Database Connection Issue</h2>
+            <p className="text-muted-foreground mb-6">
               We're having trouble connecting to our database. This might be a temporary issue.
             </p>
             <p className="text-sm text-red-500 mb-6">{errorMessage}</p>
@@ -84,13 +84,13 @@ const Workshops = () => {
                   if (success) refetch();
                 });
               }}
-              className="gap-2"
+              className="gap-2 bg-gradient-to-r from-primary to-purple text-white"
               disabled={isChecking}
             >
               <RefreshCw className={`w-4 h-4 ${isChecking ? 'animate-spin' : ''}`} />
               {isChecking ? 'Connecting...' : 'Try Again'}
             </Button>
-          </div>
+          </GlassCard>
         </div>
       </div>
     );
@@ -99,21 +99,21 @@ const Workshops = () => {
   if (error) {
     console.error("Error loading workshops:", error);
     return (
-      <div className="min-h-screen pt-24 pb-16">
-        <div className="container mx-auto px-4 text-center text-red-500">
-          <div className="max-w-md mx-auto bg-white rounded-lg shadow-lg p-8">
+      <div className="min-h-screen pt-24 pb-16 liquid-gradient">
+        <div className="container mx-auto px-4 text-center">
+          <GlassCard variant="prominent" className="max-w-md mx-auto p-8">
             <AlertTriangle className="w-12 h-12 text-red-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold mb-4">Error Loading Workshops</h2>
-            <p className="text-gray-600 mb-6">
+            <h2 className="text-2xl font-bold mb-4 text-foreground">Error Loading Workshops</h2>
+            <p className="text-muted-foreground mb-6">
               We encountered an error while loading the workshops data.
             </p>
             <p className="text-sm text-red-500 mb-6">
               {error instanceof Error ? error.message : "Unknown error occurred"}
             </p>
-            <Button onClick={() => refetch()} className="gap-2">
+            <Button onClick={() => refetch()} className="gap-2 bg-gradient-to-r from-primary to-purple text-white">
               <RefreshCw className="w-4 h-4" /> Try Again
             </Button>
-          </div>
+          </GlassCard>
         </div>
       </div>
     );
@@ -121,11 +121,20 @@ const Workshops = () => {
 
   return (
     <div className="min-h-screen">
-      <section className="relative pt-24 pb-12 bg-gradient-to-br from-muted via-muted to-white overflow-hidden">
+      <section className="relative pt-24 pb-12 liquid-gradient overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
         
-        <div className="absolute top-32 right-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-10 left-10 w-48 h-48 bg-primary/5 rounded-full blur-xl"></div>
+        {/* Animated gradient blobs */}
+        <motion.div
+          className="gradient-blob w-80 h-80 bg-primary/15 top-20 right-10"
+          animate={{ x: [0, -20, 0], y: [0, 15, 0] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="gradient-blob w-64 h-64 bg-purple/15 bottom-10 left-10"
+          animate={{ x: [0, 15, 0], y: [0, -20, 0] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        />
         
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
@@ -134,10 +143,13 @@ const Workshops = () => {
             transition={{ duration: 0.6 }}
             className="max-w-3xl mx-auto text-center mb-12"
           >
-            <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-6">
+            <span className="inline-block px-4 py-1.5 mb-6 text-sm font-medium rounded-full glass-subtle text-primary">
+              Learn & Grow
+            </span>
+            <h1 className="text-4xl sm:text-5xl font-bold gradient-text mb-6">
               Workshops & Resources
             </h1>
-            <p className="text-lg text-secondary leading-relaxed">
+            <p className="text-lg text-muted-foreground leading-relaxed">
               We host and publish a variety of workshops, educational resources, and python notebooks to share our work at EconLLM lab with everyone. We hope this effort serves to democratize information about LLMs in practice and research while empowering curious individuals to develop these skills.
             </p>
           </motion.div>
@@ -163,9 +175,9 @@ const Workshops = () => {
                   animate={{ opacity: 1 }}
                   transition={{ duration: 0.5 }}
                 >
-                  <Card className="h-full animate-pulse overflow-hidden shadow-lg border-0">
-                    <div className="aspect-video bg-muted rounded-t-lg" />
-                    <CardContent className="p-6 space-y-4">
+                  <GlassCard className="h-full animate-pulse overflow-hidden">
+                    <div className="aspect-video bg-muted/50 rounded-t-lg" />
+                    <div className="p-6 space-y-4">
                       <div className="h-7 bg-muted/70 rounded-md w-3/4" />
                       <div className="h-4 bg-muted/50 rounded w-1/3" />
                       <div className="space-y-2">
@@ -173,8 +185,8 @@ const Workshops = () => {
                         <div className="h-4 bg-muted/50 rounded w-full" />
                         <div className="h-4 bg-muted/50 rounded w-5/6" />
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </GlassCard>
                 </motion.div>
               ))
             ) : workshops && workshops.length > 0 ? (
@@ -184,10 +196,9 @@ const Workshops = () => {
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.5, delay: index * 0.1 }}
-                  whileHover={{ y: -5 }}
                   className="h-full"
                 >
-                  <Card className="overflow-hidden h-full shadow-lg hover:shadow-xl transition-all duration-300 border-0 bg-white">
+                  <GlassCard className="overflow-hidden h-full group">
                     {workshop.youtube_url && (
                       <div className="relative aspect-video">
                         <img
@@ -199,7 +210,7 @@ const Workshops = () => {
                           <Button
                             variant="outline"
                             size="sm"
-                            className="gap-2 bg-white/20 backdrop-blur-sm text-white hover:bg-white/30 border-white/30 scale-95 group-hover:scale-100 transition-transform duration-300"
+                            className="gap-2 glass-card text-white hover:bg-white/30 border-white/30 scale-95 group-hover:scale-100 transition-transform duration-300"
                             asChild
                           >
                             <a
@@ -214,21 +225,21 @@ const Workshops = () => {
                       </div>
                     )}
                     <div className="p-6 flex flex-col flex-grow">
-                      <h2 className="text-xl font-semibold mb-2 group-hover:text-primary transition-colors">
+                      <h2 className="text-xl font-semibold mb-2 text-foreground group-hover:text-primary transition-colors">
                         {workshop.title}
                       </h2>
                       <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
                         <Calendar className="w-4 h-4" />
                         {format(new Date(workshop.date), 'MMMM d, yyyy')}
                       </div>
-                      <p className="text-secondary mb-4 flex-grow leading-relaxed">
+                      <p className="text-muted-foreground mb-4 flex-grow leading-relaxed">
                         {workshop.description}
                       </p>
                       <div className="mt-4 flex flex-wrap gap-2">
                         {workshop.workshop_presenters?.map((presenter, idx) => (
                           <div
                             key={idx}
-                            className="flex items-center gap-2 text-sm text-muted-foreground bg-muted/50 px-3 py-1 rounded-full"
+                            className="flex items-center gap-2 text-sm text-muted-foreground glass-subtle px-3 py-1 rounded-full"
                           >
                             <BookOpen className="w-4 h-4" />
                             <span>{presenter.team_members.name}</span>
@@ -250,24 +261,32 @@ const Workshops = () => {
                         </div>
                       )}
                     </div>
-                  </Card>
+                  </GlassCard>
                 </motion.div>
               ))
             ) : (
-              <div className="col-span-full text-center text-secondary py-16">
-                <div className="p-8 rounded-lg border border-muted bg-muted/20">
-                  <h3 className="text-xl font-medium mb-2">No workshops found</h3>
-                  <p>Check back soon for upcoming workshop recordings and resources.</p>
-                </div>
+              <div className="col-span-full text-center py-16">
+                <GlassCard className="p-8">
+                  <h3 className="text-xl font-medium mb-2 text-foreground">No workshops found</h3>
+                  <p className="text-muted-foreground">Check back soon for upcoming workshop recordings and resources.</p>
+                </GlassCard>
               </div>
             )}
           </div>
         </div>
       </section>
 
-      <section className="py-16 bg-gradient-to-br from-muted/50 to-white relative overflow-hidden">
-        <div className="absolute -top-16 -right-16 w-64 h-64 bg-primary/5 rounded-full"></div>
-        <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-primary/5 rounded-full"></div>
+      <section className="py-16 liquid-gradient relative overflow-hidden">
+        <motion.div
+          className="gradient-blob w-64 h-64 bg-primary/10 -top-16 -right-16"
+          animate={{ x: [0, -15, 0], y: [0, 20, 0] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="gradient-blob w-40 h-40 bg-purple/10 -bottom-8 -left-8"
+          animate={{ x: [0, 10, 0], y: [0, -15, 0] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        />
         
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
@@ -277,10 +296,10 @@ const Workshops = () => {
             viewport={{ once: true }}
             className="max-w-2xl mx-auto text-center"
           >
-            <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4">
+            <h2 className="text-2xl md:text-3xl font-bold gradient-text mb-4">
               Interested in Upcoming Workshops?
             </h2>
-            <p className="text-secondary mb-8">
+            <p className="text-muted-foreground mb-8">
               Join our community to get notifications about future workshops, educational resources, 
               and opportunities to collaborate with the EconLLM Lab.
             </p>
