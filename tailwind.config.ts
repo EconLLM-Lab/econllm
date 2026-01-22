@@ -26,20 +26,25 @@ export default {
         background: "hsl(var(--background))",
         foreground: "hsl(var(--foreground))",
         primary: {
-          DEFAULT: "#403E43",
-          foreground: "#FFFFFF",
+          DEFAULT: "hsl(221 83% 53%)",
+          foreground: "hsl(0 0% 100%)",
         },
         secondary: {
-          DEFAULT: "#2C3E50",
-          foreground: "#FFFFFF",
+          DEFAULT: "hsl(224 71% 35%)",
+          foreground: "hsl(0 0% 100%)",
         },
         muted: {
-          DEFAULT: "#F6F6F7",
-          foreground: "#403E43",
+          DEFAULT: "hsl(210 40% 96%)",
+          foreground: "hsl(224 71% 35%)",
         },
         accent: {
-          DEFAULT: "#9F9EA1",
-          foreground: "#FFFFFF",
+          DEFAULT: "hsl(199 89% 60%)",
+          foreground: "hsl(0 0% 100%)",
+        },
+        purple: {
+          DEFAULT: "hsl(270 70% 60%)",
+          light: "hsl(270 70% 95%)",
+          dark: "hsl(270 70% 40%)",
         },
       },
       fontFamily: {

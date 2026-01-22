@@ -1,10 +1,9 @@
-
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { GlassCard } from "@/components/ui/glass-card";
 import {
   Tooltip,
   TooltipContent,
@@ -31,12 +30,20 @@ const Team = () => {
   return (
     <div className="min-h-screen">
       {/* Hero Section with Gradient Background */}
-      <section className="relative pt-24 pb-16 bg-gradient-to-br from-muted via-muted to-white overflow-hidden">
+      <section className="relative pt-24 pb-16 liquid-gradient overflow-hidden">
         <div className="absolute inset-0 bg-grid-pattern opacity-5"></div>
         
-        {/* Decorative elements */}
-        <div className="absolute top-32 right-10 w-64 h-64 bg-primary/5 rounded-full blur-3xl"></div>
-        <div className="absolute bottom-10 left-10 w-48 h-48 bg-primary/5 rounded-full blur-xl"></div>
+        {/* Animated gradient blobs */}
+        <motion.div
+          className="gradient-blob w-80 h-80 bg-primary/15 top-20 right-10"
+          animate={{ x: [0, -15, 0], y: [0, 20, 0] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="gradient-blob w-64 h-64 bg-purple/15 bottom-10 left-10"
+          animate={{ x: [0, 20, 0], y: [0, -15, 0] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        />
         
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
@@ -45,11 +52,14 @@ const Team = () => {
             transition={{ duration: 0.6 }}
             className="max-w-3xl mx-auto text-center mb-12"
           >
-            <h1 className="text-4xl sm:text-5xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent mb-6">
+            <span className="inline-block px-4 py-1.5 mb-6 text-sm font-medium rounded-full glass-subtle text-primary">
+              Meet the Team
+            </span>
+            <h1 className="text-4xl sm:text-5xl font-bold gradient-text mb-6">
               Our Team
             </h1>
             <h2 className="text-2xl text-primary/80 mb-6">Dedication. Expertise. Passion.</h2>
-            <p className="text-lg text-secondary">
+            <p className="text-lg text-muted-foreground">
               Welcome to the EconLLM Lab, a research lab dedicated to furthering the understanding of human behavior and social dynamics. We believe in the power of collaboration to achieve our research goals. That's why we're always looking for new members and collaborators to work with us. Our interdisciplinary team is composed of economists, game theorists, data scientists, neuroscientists, political scientists, and computer scientists, all working together to bring unique skills and perspectives.
             </p>
           </motion.div>
@@ -69,25 +79,25 @@ const Team = () => {
       <section className="py-16 bg-white">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-center mb-12">
-            <div className="w-12 h-12 rounded-full bg-muted/50 flex items-center justify-center mr-4">
+            <div className="w-12 h-12 rounded-full glass-subtle flex items-center justify-center mr-4">
               <Users className="w-6 h-6 text-primary" />
             </div>
-            <h2 className="text-2xl font-bold text-primary">Meet Our Experts</h2>
+            <h2 className="text-2xl font-bold gradient-text">Meet Our Experts</h2>
           </div>
 
           {isLoading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {[...Array(3)].map((_, i) => (
-                <Card key={i} className="h-[420px] animate-pulse">
-                  <CardHeader className="text-center pb-2">
+                <GlassCard key={i} className="h-[420px] animate-pulse p-6">
+                  <div className="text-center pb-2">
                     <div className="flex justify-center mb-4">
                       <Skeleton className="w-32 h-32 rounded-full" />
                     </div>
                     <Skeleton className="h-6 w-2/3 mx-auto mb-2" />
                     <Skeleton className="h-4 w-1/2 mx-auto mb-2" />
                     <Skeleton className="h-4 w-3/4 mx-auto" />
-                  </CardHeader>
-                  <CardContent>
+                  </div>
+                  <div>
                     <div className="space-y-3">
                       <Skeleton className="h-4 w-full" />
                       <Skeleton className="h-4 w-2/3" />
@@ -97,8 +107,8 @@ const Team = () => {
                         <Skeleton className="w-6 h-6 rounded-full" />
                       </div>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </GlassCard>
               ))}
             </div>
           ) : (
@@ -111,9 +121,9 @@ const Team = () => {
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                   className="h-full"
                 >
-                  <Card className="overflow-hidden h-full transition-all duration-300 hover:shadow-lg hover:-translate-y-2 bg-white/50 backdrop-blur-sm border-opacity-50 group">
-                    <CardHeader className="text-center pb-2 relative">
-                      <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                  <GlassCard className="h-full p-6 group">
+                    <div className="text-center pb-2 relative">
+                      <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></div>
                       <Avatar className="w-32 h-32 mx-auto mb-4 ring-2 ring-primary/10 ring-offset-2 group-hover:ring-primary/30 transition-all duration-300">
                         <AvatarImage
                           src={`https://dszhxybhifpviamyrcxy.supabase.co/storage/v1/object/public/team_profile_images/${member.profile_image_url}`}
@@ -136,8 +146,8 @@ const Team = () => {
                           {member.institution}
                         </p>
                       )}
-                    </CardHeader>
-                    <CardContent>
+                    </div>
+                    <div>
                       <div className="flex justify-center space-x-4 mt-4">
                         <TooltipProvider>
                           {member.linkedin_url && (
@@ -200,8 +210,8 @@ const Team = () => {
                           )}
                         </TooltipProvider>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+                  </GlassCard>
                 </motion.div>
               ))}
             </div>
@@ -210,9 +220,17 @@ const Team = () => {
       </section>
 
       {/* Call to action section */}
-      <section className="py-16 bg-gradient-to-br from-muted/50 to-white relative overflow-hidden">
-        <div className="absolute -top-16 -right-16 w-64 h-64 bg-primary/5 rounded-full"></div>
-        <div className="absolute -bottom-8 -left-8 w-32 h-32 bg-primary/5 rounded-full"></div>
+      <section className="py-16 liquid-gradient relative overflow-hidden">
+        <motion.div
+          className="gradient-blob w-64 h-64 bg-primary/10 -top-16 -right-16"
+          animate={{ x: [0, -10, 0], y: [0, 15, 0] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="gradient-blob w-40 h-40 bg-purple/10 -bottom-8 -left-8"
+          animate={{ x: [0, 15, 0], y: [0, -10, 0] }}
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+        />
         
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
@@ -222,10 +240,10 @@ const Team = () => {
             viewport={{ once: true }}
             className="max-w-2xl mx-auto text-center"
           >
-            <h2 className="text-2xl md:text-3xl font-bold text-primary mb-4">
+            <h2 className="text-2xl md:text-3xl font-bold gradient-text mb-4">
               Join Our Research Team
             </h2>
-            <p className="text-secondary mb-8">
+            <p className="text-muted-foreground mb-8">
               We're always looking for passionate researchers and collaborators to join our team.
               If you're interested in working with us, reach out today!
             </p>

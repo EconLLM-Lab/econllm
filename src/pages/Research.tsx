@@ -1,11 +1,11 @@
-
 import { motion } from "framer-motion";
 import { useState } from "react";
-import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, Quote, BookOpenText, FlaskConical, Brain } from "lucide-react";
+import { ExternalLink, BookOpenText, FlaskConical, Brain } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
+import QuoteCarousel from "@/components/QuoteCarousel";
+import { GlassCard } from "@/components/ui/glass-card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -62,9 +62,9 @@ const Research = () => {
       case 'e-print':
         return <BookOpenText className="h-5 w-5 text-primary" />;
       case 'peer-reviewed':
-        return <FlaskConical className="h-5 w-5 text-purple-500" />;
+        return <FlaskConical className="h-5 w-5 text-purple" />;
       case 'blog':
-        return <ExternalLink className="h-5 w-5 text-blue-500" />;
+        return <ExternalLink className="h-5 w-5 text-accent" />;
       case 'opinion':
         return <Brain className="h-5 w-5 text-orange-500" />;
       default:
@@ -74,29 +74,41 @@ const Research = () => {
 
   return (
     <div className="min-h-screen overflow-hidden">
-      {/* Gradient Background with Shapes */}
+      {/* Gradient Background with Animated Blobs */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
-        <div className="absolute top-0 left-0 right-0 h-[500px] bg-gradient-to-b from-purple-50 to-white dark:from-slate-900 dark:to-background"></div>
+        <div className="absolute top-0 left-0 right-0 h-[600px] liquid-gradient"></div>
         <motion.div
-          className="absolute top-20 left-[10%] w-72 h-72 rounded-full bg-primary/5 blur-3xl"
+          className="gradient-blob w-96 h-96 bg-primary/10 top-20 left-[10%]"
           animate={{
-            x: [0, 10, 0],
-            y: [0, 15, 0],
+            x: [0, 15, 0],
+            y: [0, 20, 0],
           }}
           transition={{
-            duration: 8,
+            duration: 10,
             repeat: Infinity,
             ease: "easeInOut",
           }}
         />
         <motion.div
-          className="absolute top-40 right-[15%] w-64 h-64 rounded-full bg-indigo-300/10 blur-3xl"
+          className="gradient-blob w-80 h-80 bg-purple/15 top-40 right-[15%]"
           animate={{
             x: [0, -20, 0],
-            y: [0, 10, 0],
+            y: [0, 15, 0],
           }}
           transition={{
             duration: 12,
+            repeat: Infinity,
+            ease: "easeInOut",
+          }}
+        />
+        <motion.div
+          className="gradient-blob w-64 h-64 bg-accent/10 bottom-20 left-[30%]"
+          animate={{
+            x: [0, 10, 0],
+            y: [0, -15, 0],
+          }}
+          transition={{
+            duration: 8,
             repeat: Infinity,
             ease: "easeInOut",
           }}
@@ -111,28 +123,24 @@ const Research = () => {
             transition={{ duration: 0.6 }}
             className="max-w-3xl mx-auto text-center mb-12"
           >
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-purple-500 bg-clip-text text-transparent mb-4">
+            <span className="inline-block px-4 py-1.5 mb-6 text-sm font-medium rounded-full glass-subtle text-primary">
+              Our Research
+            </span>
+            <h1 className="text-4xl font-bold gradient-text mb-4">
               Research
             </h1>
-            <p className="text-lg text-secondary mb-8">
+            <p className="text-lg text-muted-foreground mb-8">
               Discover our ongoing and completed research projects
             </p>
 
+            {/* Quote Carousel */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="relative p-8 my-8 bg-white dark:bg-slate-800 rounded-lg shadow-sm border border-purple-100 dark:border-slate-700"
+              className="my-8"
             >
-              <Quote className="absolute text-primary/10 w-16 h-16 -top-5 -left-5" />
-              <blockquote className="relative z-10">
-                <p className="text-xl italic font-serif text-secondary">
-                  "Research is seeing what everybody else has seen and thinking what nobody else has thought."
-                </p>
-                <footer className="mt-3 text-sm text-muted-foreground">
-                  - Albert Szent-Györgyi
-                </footer>
-              </blockquote>
+              <QuoteCarousel />
             </motion.div>
 
             <div className="flex flex-wrap justify-center gap-2 mb-8">
@@ -143,8 +151,8 @@ const Research = () => {
                   onClick={() => setSelectedType(type.value)}
                   className={`transition-all ${
                     selectedType === type.value
-                      ? "bg-gradient-to-r from-primary to-purple-600"
-                      : ""
+                      ? "bg-gradient-to-r from-primary to-purple text-white"
+                      : "glass-subtle hover:bg-white/50"
                   }`}
                 >
                   {type.label}
@@ -157,23 +165,21 @@ const Research = () => {
             {isLoading ? (
               // Loading skeleton
               Array.from({ length: 3 }).map((_, index) => (
-                <Card key={index} className="overflow-hidden border border-purple-100/50 dark:border-slate-700">
-                  <CardContent className="p-6">
-                    <div className="flex justify-between items-start gap-4">
-                      <div className="w-full">
-                        <div className="flex items-center gap-2 mb-4">
-                          <Skeleton className="h-8 w-3/4" />
-                          <Skeleton className="h-6 w-20 rounded-full" />
-                        </div>
-                        <Skeleton className="h-4 w-1/3 mb-4" />
-                        <Skeleton className="h-4 w-full mb-2" />
-                        <Skeleton className="h-4 w-full mb-2" />
-                        <Skeleton className="h-4 w-2/3 mb-4" />
-                        <Skeleton className="h-10 w-32 rounded-md" />
+                <GlassCard key={index} className="overflow-hidden p-6">
+                  <div className="flex justify-between items-start gap-4">
+                    <div className="w-full">
+                      <div className="flex items-center gap-2 mb-4">
+                        <Skeleton className="h-8 w-3/4" />
+                        <Skeleton className="h-6 w-20 rounded-full" />
                       </div>
+                      <Skeleton className="h-4 w-1/3 mb-4" />
+                      <Skeleton className="h-4 w-full mb-2" />
+                      <Skeleton className="h-4 w-full mb-2" />
+                      <Skeleton className="h-4 w-2/3 mb-4" />
+                      <Skeleton className="h-10 w-32 rounded-md" />
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </GlassCard>
               ))
             ) : filteredPapers.map((paper, index) => (
               <motion.div
@@ -181,56 +187,52 @@ const Research = () => {
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: index * 0.1 }}
-                whileHover={{ y: -5 }}
-                className="transition-all duration-300"
               >
-                <Card className="overflow-hidden border border-purple-100/50 dark:border-slate-700 hover:shadow-lg hover:shadow-purple-100/20 dark:hover:shadow-slate-800/30 transition-all">
-                  <CardContent className="p-6">
-                    <div className="flex justify-between items-start gap-4">
-                      <div>
-                        <div className="flex items-center gap-2 mb-2">
-                          <div className="flex items-center">
-                            {getIconForPaperType(paper.type)}
-                            <h3 className="text-xl font-semibold ml-2 bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300 bg-clip-text text-transparent">
-                              {paper.title}
-                            </h3>
-                          </div>
-                          <Badge 
-                            variant="secondary" 
-                            className={`capitalize ml-2 ${
-                              paper.type === 'peer-reviewed' ? 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200' :
-                              paper.type === 'e-print' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200' :
-                              paper.type === 'blog' ? 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200' :
-                              'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200'
-                            }`}
-                          >
-                            {paper.type}
-                          </Badge>
+                <GlassCard className="p-6">
+                  <div className="flex justify-between items-start gap-4">
+                    <div>
+                      <div className="flex items-center gap-2 mb-2 flex-wrap">
+                        <div className="flex items-center">
+                          {getIconForPaperType(paper.type)}
+                          <h3 className="text-xl font-semibold ml-2 text-foreground">
+                            {paper.title}
+                          </h3>
                         </div>
-                        <p className="text-sm text-muted-foreground mb-4">
-                          {paper.authors.join(", ")}
-                        </p>
-                        <p className="text-secondary mb-4">{paper.description}</p>
-                        {paper.paper_url && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="gap-2 hover:bg-primary/5 transition-colors border-primary/20 hover:border-primary"
-                            asChild
-                          >
-                            <a
-                              href={paper.paper_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              Read Paper <ExternalLink className="h-4 w-4" />
-                            </a>
-                          </Button>
-                        )}
+                        <Badge 
+                          variant="secondary" 
+                          className={`capitalize ml-2 ${
+                            paper.type === 'peer-reviewed' ? 'bg-purple/20 text-purple-dark' :
+                            paper.type === 'e-print' ? 'bg-primary/20 text-primary' :
+                            paper.type === 'blog' ? 'bg-accent/20 text-accent' :
+                            'bg-orange-100 text-orange-800'
+                          }`}
+                        >
+                          {paper.type}
+                        </Badge>
                       </div>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        {paper.authors.join(", ")}
+                      </p>
+                      <p className="text-foreground/80 mb-4">{paper.description}</p>
+                      {paper.paper_url && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="gap-2 glass-subtle hover:bg-white/60 transition-colors border-primary/20 hover:border-primary"
+                          asChild
+                        >
+                          <a
+                            href={paper.paper_url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                          >
+                            Read Paper <ExternalLink className="h-4 w-4" />
+                          </a>
+                        </Button>
+                      )}
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </GlassCard>
               </motion.div>
             ))}
           </div>
