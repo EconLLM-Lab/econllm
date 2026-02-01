@@ -126,7 +126,11 @@ const Team = () => {
                       <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></div>
                       <Avatar className="w-32 h-32 mx-auto mb-4 ring-2 ring-primary/10 ring-offset-2 group-hover:ring-primary/30 transition-all duration-300">
                         <AvatarImage
-                          src={`https://dszhxybhifpviamyrcxy.supabase.co/storage/v1/object/public/team_profile_images/${member.profile_image_url}`}
+                          src={member.profile_image_url 
+                            ? (member.profile_image_url.startsWith('http') 
+                              ? member.profile_image_url 
+                              : `https://rianylnoaoohrxhokexb.supabase.co/storage/v1/object/public/team-profile-images/${member.profile_image_url}`)
+                            : undefined}
                           alt={member.name}
                           className="object-cover"
                         />
