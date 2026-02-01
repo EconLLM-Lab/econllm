@@ -62,7 +62,7 @@ export default function AdminLogin() {
       });
 
       navigate(from, { replace: true });
-    } catch (err) {
+    } catch {
       toast({
         title: 'Error',
         description: 'An unexpected error occurred. Please try again.',

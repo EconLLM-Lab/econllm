@@ -1,6 +1,5 @@
-
 import { useState, useEffect, useCallback } from 'react';
-import { checkSupabaseConnection } from '@/integrations/supabase/client';
+import { supabase } from '@/integrations/supabase/client';
 import { useToast } from './use-toast';
 
 interface DatabaseStatus {
@@ -10,6 +9,40 @@ interface DatabaseStatus {
   lastChecked: Date | null;
   checkConnection: () => Promise<boolean>;
 }
+
+const checkSupabaseConnection = async () => {
+  try {
+    const startTime = performance.now();
+    
+    const { error } = await supabase
+      .from('team_members')
+      .select('*', { count: 'exact', head: true })
+      .limit(1);
+    
+    const duration = Math.round(performance.now() - startTime);
+    
+    if (error) {
+      console.error(`Database connection test failed after ${duration}ms:`, error);
+      return { 
+        success: false, 
+        error: { 
+          message: error.message,
+          responseTime: duration 
+        } 
+      };
+    }
+    
+    return { success: true, data: { responseTime: duration } };
+  } catch (err: unknown) {
+    console.error("Database connection test exception:", err);
+    return { 
+      success: false, 
+      error: {
+        message: err instanceof Error ? err.message : 'Unknown error occurred',
+      } 
+    };
+  }
+};
 
 export const useDatabaseStatus = (autoCheck = true): DatabaseStatus => {
   const [isConnected, setIsConnected] = useState<boolean>(false);
@@ -29,7 +62,6 @@ export const useDatabaseStatus = (autoCheck = true): DatabaseStatus => {
         setIsConnected(false);
         setErrorMessage(error?.message || "Failed to connect to database");
         
-        // Only show toast if we've already done a check before
         if (lastChecked) {
           toast({
             variant: "destructive",
@@ -40,7 +72,6 @@ export const useDatabaseStatus = (autoCheck = true): DatabaseStatus => {
         
         return false;
       } else {
-        // Was previously disconnected
         if (lastChecked && !isConnected) {
           toast({
             title: "Database Connection Restored",
@@ -63,7 +94,6 @@ export const useDatabaseStatus = (autoCheck = true): DatabaseStatus => {
     }
   }, [isConnected, lastChecked, toast]);
 
-  // Initial check
   useEffect(() => {
     let isActive = true;
     
@@ -73,12 +103,11 @@ export const useDatabaseStatus = (autoCheck = true): DatabaseStatus => {
       });
     }
     
-    // Periodically check connection if not connected
     const interval = setInterval(() => {
       if (!isConnected && autoCheck) {
         checkConnection();
       }
-    }, 15000); // Check every 15 seconds if disconnected
+    }, 15000);
     
     return () => {
       isActive = false;
