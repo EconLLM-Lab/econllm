@@ -129,6 +129,15 @@ export default function AdminLogin() {
                 'Sign In'
               )}
             </Button>
+
+            <div className="text-center">
+              <a
+                href="/admin/forgot-password"
+                className="text-sm text-muted-foreground hover:text-primary transition-colors"
+              >
+                Forgot password?
+              </a>
+            </div>
           </form>
 
           <div className="mt-6 text-center">

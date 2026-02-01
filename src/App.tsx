@@ -12,6 +12,8 @@ import Research from "./pages/Research";
 import Team from "./pages/Team";
 import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/admin/Login";
+import ForgotPassword from "./pages/admin/ForgotPassword";
+import ResetPassword from "./pages/admin/ResetPassword";
 import AdminDashboard from "./pages/admin/Index";
 import TeamAdmin from "./pages/admin/TeamAdmin";
 import ResearchAdmin from "./pages/admin/ResearchAdmin";
@@ -55,6 +57,8 @@ const App = () => (
             
             {/* Admin routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin/forgot-password" element={<ForgotPassword />} />
+            <Route path="/admin/reset-password" element={<ResetPassword />} />
             <Route path="/admin" element={
               <ProtectedRoute><AdminDashboard /></ProtectedRoute>
             } />
