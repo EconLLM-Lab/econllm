@@ -3,9 +3,11 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
-import { BookOpen, Calendar, ExternalLink, Play, RefreshCw, AlertTriangle } from "lucide-react";
+import { BookOpen, Calendar, ExternalLink, Play, RefreshCw, AlertTriangle, Youtube } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
 import { format } from "date-fns";
+
+const YOUTUBE_PLAYLIST_URL = "https://youtube.com/playlist?list=PLkIKkAhIlVXWhT-EiqZz_G9z1P6MXbSb3";
 import { useDatabaseStatus } from "@/hooks/useDatabaseStatus";
 
 type Workshop = {
@@ -152,6 +154,17 @@ const Workshops = () => {
             <p className="text-lg text-muted-foreground leading-relaxed">
               We host and publish a variety of workshops, educational resources, and python notebooks to share our work at EconLLM lab with everyone. We hope this effort serves to democratize information about LLMs in practice and research while empowering curious individuals to develop these skills.
             </p>
+            <div className="mt-6">
+              <Button
+                asChild
+                className="gap-2 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white"
+              >
+                <a href={YOUTUBE_PLAYLIST_URL} target="_blank" rel="noopener noreferrer">
+                  <Youtube className="w-5 h-5" />
+                  View All on YouTube
+                </a>
+              </Button>
+            </div>
           </motion.div>
         </div>
 
