@@ -1,43 +1,91 @@
 
 
-## Password Reset Feature Using Native Authentication
+## Research Papers & Admin Implementation
 
-This plan implements password reset using the built-in authentication system, requiring no external email services.
+I'll add the two research papers to the database and build a complete Research Admin page so you can manage papers going forward.
 
-### How It Works
+---
 
-1. User clicks "Forgot password?" on the login page
-2. User enters their email on a reset request page
-3. The system sends a password reset email automatically
-4. User clicks the link in their email, which redirects them to the app
-5. User enters their new password and it's updated
+### Papers to Add
+
+**Paper 1: SSRN E-print**
+- **Title**: LLMs Model Non-WEIRD Populations: Experiments with Synthetic Cultural Agents
+- **Type**: e-print
+- **Authors**: C. Monica Capra, Augusto Gonzalez-Bonorino, Emilio Pantoja
+- **Description**: A study introducing a methodology using Large Language Models to create Synthetic Cultural Agents (SCAs) representing non-WEIRD populations. SCAs were tested in dictator and ultimatum games, showing cross-cultural variability matching real human subjects.
+- **URL**: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=5082714
+
+**Paper 2: Medium Blog**
+- **Title**: GPT4o is WEIRD!
+- **Type**: blog
+- **Author**: Augusto Gonzalez-Bonorino
+- **Description**: Using World Values Survey data as a proxy of cultural traits, this analysis demonstrates that GPT4o-mini generates responses very similar to Western Educated Industrialized Rich and Democratic (WEIRD) countries.
+- **URL**: https://medium.com/econllm-lab/gpt4o-is-weird-2f5c31aa0629
+
+---
+
+### Author Linking Note
+
+The paper authors (C. Monica Capra, Augusto Gonzalez-Bonorino, Emilio Pantoja) are not currently in your team database. Once you add them via the Team Admin page, I can link them to these papers.
+
+---
+
+### Research Admin Page Features
+
+Building a full-featured admin page modeled after the Team Admin page:
+
+**Core Features**
+- List all research papers with title, type, authors, and URL
+- Search/filter papers by title or type
+- Add new papers via a form dialog
+- Edit existing papers
+- Delete papers with confirmation dialog
+- Multi-select author assignment from existing team members
+
+**Form Fields**
+- Title (required)
+- Type dropdown: e-print, peer-reviewed, opinion, blog (required)
+- Description (required)
+- Paper URL (optional)
+- Authors multi-select (from team members)
+
+---
 
 ### Files to Create
 
-**1. Forgot Password Page** (`src/pages/admin/ForgotPassword.tsx`)
-- Simple form with email input
-- Calls `supabase.auth.resetPasswordForEmail()` with redirect URL
-- Shows success message after submission
-
-**2. Reset Password Page** (`src/pages/admin/ResetPassword.tsx`)
-- Form with new password and confirm password fields
-- Validates passwords match and meet requirements
-- Calls `supabase.auth.updateUser()` to set new password
-- Redirects to login on success
+1. **`src/components/admin/ResearchPaperForm.tsx`**
+   - Dialog form component for adding/editing papers
+   - Form validation with zod
+   - Multi-select for authors using existing team members
+   - Type dropdown selection
 
 ### Files to Modify
 
-**1. Login Page** (`src/pages/admin/Login.tsx`)
-- Add "Forgot password?" link below the form
+2. **`src/pages/admin/ResearchAdmin.tsx`**
+   - Complete rewrite with full CRUD functionality
+   - Table displaying all papers with actions
+   - Search functionality
+   - Delete confirmation dialog
 
-**2. App Router** (`src/App.tsx`)
-- Add routes for `/admin/forgot-password` and `/admin/reset-password`
-
-**3. Auth Context** (`src/contexts/AuthContext.tsx`)
-- Add `resetPassword()` function for requesting reset emails
-- Add `updatePassword()` function for setting new password
+---
 
 ### Technical Details
 
-The redirect URL will be set to `window.location.origin + '/admin/reset-password'` so that when users click the email link, they land on the password update page with the necessary tokens in the URL hash.
+```text
++------------------+     +-------------------------+     +------------------+
+|                  |     |                         |     |                  |
+| research_projects|---->| research_project_authors|<----| team_members     |
+|                  |     |                         |     |                  |
+| - id             |     | - research_project_id   |     | - id             |
+| - title          |     | - team_member_id        |     | - name           |
+| - type           |     |                         |     |                  |
+| - description    |     +-------------------------+     +------------------+
+| - paper_url      |
++------------------+
+```
+
+The form will:
+1. Insert into `research_projects` table first
+2. Then insert author links into `research_project_authors` junction table
+3. For updates: delete existing author links, then re-insert new selections
 
