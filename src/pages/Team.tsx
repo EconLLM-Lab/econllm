@@ -167,7 +167,7 @@ const Team = () => {
                               : `https://rianylnoaoohrxhokexb.supabase.co/storage/v1/object/public/team-profile-images/${member.profile_image_url}`)
                             : undefined}
                           alt={member.name}
-                          className="object-cover"
+                          className="object-cover object-top"
                         />
                         <AvatarFallback className="bg-primary/5 text-primary text-xl">
                           {member.name
