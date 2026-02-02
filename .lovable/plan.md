@@ -1,52 +1,40 @@
 
 
-## Delete Old Sample Data from Database
+## Remove Sample Team Members & Add Real Lab Members
 
-Remove placeholder/sample data that was added during initial setup while keeping your real content.
+Remove the remaining sample team member and add all 10 real lab members to the database.
 
 ---
 
 ### Data to DELETE
 
-**Team Members (2 sample entries)**
-- Alex Thompson (Research Fellow) - placeholder
-- Sarah Chen (PhD Candidate) - placeholder
+**Team Members (1 remaining sample)**
+- Joshua C. Yang (Principal Investigator) - ID: `35feecd4-a94c-4067-80eb-46fbbc104b9b`
 
-**Workshops (3 sample entries with fake URLs)**
-- "Introduction to LLMs for Economic Research" - fake YouTube URL
-- "Game Theory and AI Agents" - fake YouTube URL
-- "Python Notebooks for LLM Experiments" - placeholder content
-
-**Research Papers (3 sample entries)**
-- "Playing Repeated Games with Large Language Models" - fake arXiv link
-- "LLMs as Economic Agents: A Framework for Behavioral Analysis" - fake arXiv link
-- "The Promise and Pitfalls of AI in Economic Research" - placeholder
+Note: Dr. Cynthia Wen appears to have already been removed from the database.
 
 ---
 
-### Data to KEEP (your real content)
+### Data to ADD (10 members)
 
-**Team Members**
-- Joshua C. Yang (Principal Investigator)
-- Dr. Cynthia Wen (Co-Principal Investigator)
-
-**Workshops**
-- "Introduction to Prompt Engineering in Python" - real YouTube link
-- "Introduction to Agent-Based Modeling (ABM) with NetLogo" - real YouTube link
-
-**Research Papers**
-- "LLMs Model Non-WEIRD Populations" - real SSRN paper
-- "GPT4o is WEIRD!" - real Medium blog
+| Name | Position | Institution |
+|------|----------|-------------|
+| Monica Capra | PI & co-founder | Claremont Graduate University |
+| Augusto Gonzalez-Bonorino | Lead Graduate Researcher & Co-founder | Arizona State University |
+| Nathan Fraser | Lead Graduate Researcher | Claremont Graduate University |
+| Sujing Luo | Graduate Researcher | Claremont Graduate University |
+| Alexis Parker | Graduate Researcher | Claremont Graduate University |
+| Joey Lim | Undergraduate Researcher | Pomona College |
+| Vaidehi Srinivasan | Undergraduate Researcher | Pomona College |
+| Josephine Panner | Undergraduate Researcher | Pitzer College |
+| Ian Palmer | Undergraduate Researcher | Pomona College |
+| William Walz | Undergraduate Researcher | Pomona College |
 
 ---
 
 ### Implementation Steps
 
-1. Delete sample workshop presenters from `workshop_presenters` junction table (linked to sample workshops)
-2. Delete sample workshops from `workshops` table
-3. Delete sample research project authors from `research_project_authors` junction table
-4. Delete sample research papers from `research_projects` table  
-5. Delete sample team members from `team_members` table
-
-All deletions will use the database insert tool with DELETE statements targeting specific record IDs.
+1. Delete Joshua C. Yang from `team_members` table
+2. Insert all 10 new team members with their profile information
+3. Profile images left as null (you can add them later via Team Admin)
 
