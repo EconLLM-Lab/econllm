@@ -37,11 +37,11 @@ export function ImageUpload({ value, onChange, bucket, folder = '', className }:
       return;
     }
 
-    // Validate file size (max 5MB)
-    if (file.size > 5 * 1024 * 1024) {
+    // Validate file size (max 15MB)
+    if (file.size > 15 * 1024 * 1024) {
       toast({
         title: 'File too large',
-        description: 'Please select an image smaller than 5MB',
+        description: 'Please select an image smaller than 15MB',
         variant: 'destructive',
       });
       return;
@@ -124,7 +124,7 @@ export function ImageUpload({ value, onChange, bucket, folder = '', className }:
           <img
             src={displayUrl}
             alt="Preview"
-            className="w-32 h-32 object-cover rounded-full border-2 border-border"
+            className="w-32 h-32 object-cover object-top rounded-full border-2 border-border"
           />
           <Button
             type="button"
@@ -157,7 +157,7 @@ export function ImageUpload({ value, onChange, bucket, folder = '', className }:
 
       {!displayUrl && !isUploading && (
         <p className="text-xs text-muted-foreground">
-          JPG, PNG, GIF, WebP. Max 5MB.
+          JPG, PNG, GIF, WebP. Max 15MB.
         </p>
       )}
     </div>
