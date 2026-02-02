@@ -13,17 +13,52 @@ import {
 import { LinkedinIcon, Globe, Mail, BookOpenText, Users } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
 
+// Helper to determine position priority for sorting
+const getPositionPriority = (position: string): number => {
+  const lowerPosition = position.toLowerCase();
+  
+  // Co-founders first (PI, co-founder, founder)
+  if (lowerPosition.includes("co-founder") || lowerPosition.includes("founder") || lowerPosition.includes("pi")) {
+    return 1;
+  }
+  // Graduate researchers second
+  if (lowerPosition.includes("graduate") && !lowerPosition.includes("undergraduate")) {
+    // Lead graduate researchers before regular graduate researchers
+    if (lowerPosition.includes("lead")) {
+      return 2;
+    }
+    return 3;
+  }
+  // Undergraduate researchers last
+  if (lowerPosition.includes("undergraduate")) {
+    return 4;
+  }
+  // Default for any other positions
+  return 5;
+};
+
 const Team = () => {
   const { data: teamMembers, isLoading } = useQuery({
     queryKey: ["team-members"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("team_members")
-        .select("*")
-        .order("position");
+        .select("*");
       
       if (error) throw error;
-      return data;
+      
+      // Sort by position priority, then alphabetically by name
+      return data.sort((a, b) => {
+        const priorityA = getPositionPriority(a.position);
+        const priorityB = getPositionPriority(b.position);
+        
+        if (priorityA !== priorityB) {
+          return priorityA - priorityB;
+        }
+        
+        // Same priority - sort alphabetically by name
+        return a.name.localeCompare(b.name);
+      });
     },
   });
 
