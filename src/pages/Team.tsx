@@ -102,10 +102,10 @@ const Team = () => {
                 Dedication. Expertise. Passion.
               </span>
             </h2>
-            <p className="text-lg text-white/60 leading-relaxed max-w-2xl mx-auto">The EconLLM Lab brings together reseachers working at the intersection of behavioral and experimental economics, artificial intelligence, and computational methodology. 
+            <p className="text-lg text-white/60 leading-relaxed max-w-2xl mx-auto">The EconLLM Lab brings together reseachers working at the intersection of behavioral and experimental economics, artificial intelligence, and computational methodology.  Our team spans institutions and training levels, united by the commitment to rigorous research. We value curiosity, independence, and the willingness to experiment.
 
 
-Our team spans institutions and training levels, united by the commitment to rigorous research.</p>
+            </p>
           </motion.div>
         </div>
       </section>
