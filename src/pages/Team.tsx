@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -10,7 +11,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { LinkedinIcon, Globe, Mail, BookOpenText, Users } from "lucide-react";
+import { LinkedinIcon, Globe, Mail, BookOpenText, Users, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import ContactSection from "@/components/ContactSection";
 
 // Helper to determine position priority for sorting
@@ -293,6 +295,21 @@ const Team = () => {
                 </ul>
               </motion.div>
             </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.3 }}
+              viewport={{ once: true }}
+              className="mt-12 text-center"
+            >
+              <Link to="/contact">
+                <Button className="px-8 py-3 rounded-xl bg-gradient-to-r from-[hsl(221,83%,53%)] to-[hsl(270,70%,60%)] text-white border-0 hover:opacity-90 hover:shadow-[0_8px_30px_-6px_hsl(221,83%,53%,0.4)] transition-all duration-300">
+                  Get in Touch
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Button>
+              </Link>
+            </motion.div>
           </div>
         </section>
 
