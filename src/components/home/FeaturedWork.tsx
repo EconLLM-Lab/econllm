@@ -9,24 +9,12 @@ const FeaturedWork = () => {
   const { data: featuredContent } = useQuery({
     queryKey: ["featured-content"],
     queryFn: async () => {
-      const [{ data: workshops }, { data: research }] = await Promise.all([
-        supabase
-          .from("workshops")
-          .select(`id, title, description, youtube_url, date,
-            workshop_presenters(team_members(name, position))`)
-          .order("date", { ascending: false })
-          .limit(2),
-        supabase.from("research_projects").select("*").limit(1),
-      ]);
+      const { data: research } = await supabase
+        .from("research_projects")
+        .select("*")
+        .limit(3);
 
       return {
-        workshops:
-          workshops?.map((w) => ({
-            ...w,
-            type: "workshop" as const,
-            presenters:
-              w.workshop_presenters?.map((wp: any) => wp.team_members) || [],
-          })) || [],
         research:
           research?.map((p) => ({ ...p, type: "research" as const })) || [],
       };
