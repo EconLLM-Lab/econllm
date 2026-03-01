@@ -109,7 +109,7 @@ const Team = () => {
                 <Users className="w-6 h-6 text-[hsl(200,80%,60%)]" />
               </div>
               <h2 className="text-2xl font-bold bg-gradient-to-r from-[hsl(200,80%,60%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">
-                Meet Our Experts
+                Meet Our Team
               </h2>
             </div>
 
