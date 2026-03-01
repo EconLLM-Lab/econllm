@@ -111,13 +111,14 @@ const Team = () => {
       </section>
 
       {/* Team Members Grid */}
-      <section className="py-16 bg-white">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="py-16 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[hsl(222,47%,11%)] via-[hsl(222,47%,14%)] to-[hsl(221,83%,15%)]" />
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex items-center justify-center mb-12">
-            <div className="w-12 h-12 rounded-full glass-subtle flex items-center justify-center mr-4">
-              <Users className="w-6 h-6 text-primary" />
+            <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mr-4">
+              <Users className="w-6 h-6 text-[hsl(200,80%,60%)]" />
             </div>
-            <h2 className="text-2xl font-bold gradient-text">Meet Our Experts</h2>
+            <h2 className="text-2xl font-bold bg-gradient-to-r from-[hsl(200,80%,60%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">Meet Our Experts</h2>
           </div>
 
           {isLoading ? <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
@@ -155,7 +156,7 @@ const Team = () => {
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className="h-full">
 
-                  <GlassCard className="h-full p-6 group">
+                  <GlassCard className="h-full p-6 group border-white/10 bg-white/5 backdrop-blur-sm">
                     <div className="text-center pb-2 relative">
                       <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></div>
                       <Avatar className="w-32 h-32 mx-auto mb-4 ring-2 ring-primary/10 ring-offset-2 group-hover:ring-primary/30 transition-all duration-300">
@@ -175,12 +176,12 @@ const Team = () => {
                       join("")}
                         </AvatarFallback>
                       </Avatar>
-                      <h3 className="text-xl font-semibold text-primary group-hover:text-primary/90 transition-colors">
+                      <h3 className="text-xl font-semibold text-white group-hover:text-white/90 transition-colors">
                         {member.name}
                       </h3>
-                      <p className="text-accent font-medium">{member.position}</p>
+                      <p className="text-[hsl(200,80%,60%)] font-medium">{member.position}</p>
                       {member.institution &&
-                  <p className="text-sm text-muted-foreground mt-1">
+                  <p className="text-sm text-white/50 mt-1">
                           {member.institution}
                         </p>
                   }
