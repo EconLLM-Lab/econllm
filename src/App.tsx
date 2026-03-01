@@ -7,7 +7,7 @@ import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/admin/ProtectedRoute";
 import Navigation from "./components/Navigation";
 import Home from "./pages/Index";
-import About from "./pages/About";
+
 import Workshops from "./pages/Workshops";
 import Research from "./pages/Research";
 import Team from "./pages/Team";
@@ -37,12 +37,8 @@ const App = () => (
                 <div className="pt-16"><Home /></div>
               </div>
             } />
-            <Route path="/about" element={
-              <div className="min-h-screen bg-white">
-                <Navigation />
-                <div className="pt-16"><About /></div>
-              </div>
-            } />
+
+
             <Route path="/workshops" element={
               <div className="min-h-screen bg-white">
                 <Navigation />

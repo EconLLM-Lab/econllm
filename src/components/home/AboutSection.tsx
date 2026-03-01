@@ -56,56 +56,24 @@ const researchAreas = [
   },
 ];
 
-const About = () => {
+const AboutSection = () => {
   return (
-    <div className="min-h-screen">
-      {/* Hero */}
-      <section className="relative py-28 md:py-36 overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-br from-[hsl(222,47%,11%)] via-[hsl(221,83%,15%)] to-[hsl(270,50%,20%)]" />
-        <div className="absolute inset-0 bg-grid-pattern opacity-[0.03]" />
-        <motion.div
-          className="absolute w-[400px] h-[400px] rounded-full blur-[100px] bg-[hsl(221,83%,53%)] opacity-20 -top-20 -right-20"
-          animate={{ x: [0, -30, 0], y: [0, 40, 0] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-        />
-
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center max-w-3xl">
-          <motion.span
-            {...fadeUp}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-white/90 text-sm font-medium mb-6"
-          >
-            <FlaskConical className="w-4 h-4 text-[hsl(200,80%,60%)]" />
-            About the Lab
-          </motion.span>
-
-          <motion.h1
-            {...fadeUp}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white leading-[1.05] tracking-tight mb-6"
-          >
-            Expanding the{" "}
-            <span className="bg-gradient-to-r from-[hsl(200,80%,60%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">
-              Frontier
-            </span>{" "}
-            of Economic Research
-          </motion.h1>
-
-          <motion.p
-            {...fadeUp}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-lg md:text-xl text-white/70 leading-relaxed font-light"
-          >
-            Most of what we know about human decision-making comes from a narrow
-            slice of the world's population, studied with methods that have
-            changed little in decades.
-          </motion.p>
-        </div>
-      </section>
-
+    <>
       {/* Mission */}
       <section className="py-20 md:py-28 bg-background">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+          <motion.div {...fadeUp} className="text-center mb-12">
+            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[hsl(221,83%,53%,0.1)] text-[hsl(221,83%,53%)] text-sm font-semibold mb-4 tracking-wide uppercase">
+              <FlaskConical className="w-4 h-4" />
+              About the Lab
+            </span>
+          </motion.div>
           <motion.div {...fadeUp} className="space-y-6 text-lg text-muted-foreground leading-relaxed">
+            <p>
+              Most of what we know about human decision-making comes from a narrow
+              slice of the world's population, studied with methods that have
+              changed little in decades.
+            </p>
             <p>
               The <strong className="text-foreground">EconLLM Lab</strong> integrates pre-trained AI
               models—particularly large language models (LLMs)—into economics
@@ -227,8 +195,8 @@ const About = () => {
           </div>
         </div>
       </section>
-    </div>
+    </>
   );
 };
 
-export default About;
+export default AboutSection;

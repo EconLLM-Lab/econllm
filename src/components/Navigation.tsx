@@ -24,10 +24,9 @@ const Navigation = () => {
 
   const links = [
     { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
-    { name: 'Workshops', path: '/workshops' },
     { name: 'Research', path: '/research' },
     { name: 'Team', path: '/team' },
+    { name: 'Workshops', path: '/workshops' },
   ];
 
   return (
