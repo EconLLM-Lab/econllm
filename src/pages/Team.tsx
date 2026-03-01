@@ -156,7 +156,7 @@ const Team = () => {
               transition={{ duration: 0.5, delay: index * 0.1 }}
               className="h-full">
 
-                  <GlassCard className="h-full p-6 group">
+                  <GlassCard className="h-full p-6 group border-white/10 bg-white/5 backdrop-blur-sm">
                     <div className="text-center pb-2 relative">
                       <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 rounded-xl"></div>
                       <Avatar className="w-32 h-32 mx-auto mb-4 ring-2 ring-primary/10 ring-offset-2 group-hover:ring-primary/30 transition-all duration-300">
