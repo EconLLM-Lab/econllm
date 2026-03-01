@@ -11,7 +11,8 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { LinkedinIcon, Globe, Mail, BookOpenText, Users } from "lucide-react";
+import { LinkedinIcon, Globe, Mail, BookOpenText, Users, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import ContactSection from "@/components/ContactSection";
 
 // Helper to determine position priority for sorting
