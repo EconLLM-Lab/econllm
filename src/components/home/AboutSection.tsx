@@ -106,6 +106,38 @@ const AboutSection = () => {
         </div>
       </section>
 
+      {/* Our Mission */}
+      <section className="py-20 md:py-28 bg-muted/40">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+          <motion.div {...fadeUp} className="text-center mb-12">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(270,70%,60%,0.1)] text-[hsl(270,70%,60%)] text-sm font-semibold mb-4 tracking-wide uppercase">
+              Our Mission
+            </span>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground">
+              Our Mission
+            </h2>
+          </motion.div>
+          <motion.div {...fadeUp} className="space-y-6 text-lg text-muted-foreground leading-relaxed">
+            <p>
+              To advance rigorous, AI-integrated economic research by:
+            </p>
+            <ul className="space-y-3 pl-1">
+              {[
+                "Expanding representation in behavioral and experimental economics",
+                "Developing and validating AI-based agents that simulate heterogeneous populations",
+                "Embedding language and multimodal data within formal econometric and theoretical frameworks",
+                "Strengthening transparency and reproducibility in computational research",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3">
+                  <span className="mt-1.5 h-2 w-2 rounded-full bg-gradient-to-br from-[hsl(270,70%,60%)] to-[hsl(221,83%,53%)] shrink-0" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        </div>
+      </section>
+
       {/* What We Do */}
       <section className="py-20 md:py-28 bg-muted/40">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
