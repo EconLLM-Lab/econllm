@@ -38,7 +38,7 @@ const FeaturedWork = () => {
             See What We're Building
           </h2>
           <p className="max-w-2xl mx-auto text-muted-foreground text-lg">
-            From cutting-edge workshops to published research, explore our latest contributions.
+            Explore our latest contributions.
           </p>
         </motion.div>
 
