@@ -11,9 +11,9 @@ const Home = () => {
     queryKey: ["featured-content"],
     queryFn: async () => {
       const [{ data: workshops }, { data: research }] = await Promise.all([
-        supabase
-          .from("workshops")
-          .select(`
+      supabase.
+      from("workshops").
+      select(`
             id,
             title,
             description,
@@ -25,24 +25,24 @@ const Home = () => {
                 position
               )
             )
-          `)
-          .order('date', { ascending: false })
-          .limit(2),
-        supabase
-          .from("research_projects")
-          .select("*")
-          .limit(1)
-      ]);
+          `).
+      order('date', { ascending: false }).
+      limit(2),
+      supabase.
+      from("research_projects").
+      select("*").
+      limit(1)]
+      );
 
       return {
-        workshops: workshops?.map(workshop => ({
+        workshops: workshops?.map((workshop) => ({
           ...workshop,
           type: 'workshop' as const,
           presenters: workshop.workshop_presenters?.map(
             (wp: any) => wp.team_members
           ) || []
         })) || [],
-        research: research?.map(project => ({
+        research: research?.map((project) => ({
           ...project,
           type: 'research' as const
         })) || []
@@ -65,44 +65,44 @@ const Home = () => {
         <motion.div
           className="gradient-blob w-96 h-96 bg-primary/15 -top-20 -left-20"
           animate={{ x: [0, 20, 0], y: [0, 30, 0] }}
-          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-        />
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }} />
+
         <motion.div
           className="gradient-blob w-80 h-80 bg-purple/15 top-1/3 right-10"
           animate={{ x: [0, -25, 0], y: [0, 20, 0] }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-        />
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }} />
+
         <motion.div
           className="gradient-blob w-72 h-72 bg-accent/10 bottom-20 left-1/4"
           animate={{ x: [0, 15, 0], y: [0, -20, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        />
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }} />
+
         
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8 }}
-            className="text-center max-w-3xl mx-auto"
-          >
+            className="text-center max-w-3xl mx-auto">
+
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 gradient-text">
               Advancing Economic Research Through Language Models
             </h1>
-            <p className="text-lg sm:text-xl text-muted-foreground mb-8 leading-relaxed">
-              The EconLLM lab, funded by the BLAIS challenge award, at Claremont Graduate University and Pomona College, is exploring the utility of Large Language Models (LLMs) as computational models of human behavior.
+            <p className="text-lg sm:text-xl text-muted-foreground mb-8 leading-relaxed text-center">The EconLLM Lab develops AI-integrated research methods that expand representation, strengthen empirical rigor, and position economic science at the frontier of computational innovation.
+
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
                 to="/research"
-                className="inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-md text-white bg-gradient-to-r from-primary to-purple hover:opacity-90 transition-all duration-300 transform hover:scale-105 shadow-lg"
-              >
+                className="inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-md text-white bg-gradient-to-r from-primary to-purple hover:opacity-90 transition-all duration-300 transform hover:scale-105 shadow-lg">
+
                 Our Research
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Link>
               <Link
                 to="/workshops"
-                className="inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-md text-primary glass-card hover:bg-white/60 transition-all duration-300 transform hover:scale-105"
-              >
+                className="inline-flex items-center justify-center px-6 py-3 text-base font-medium rounded-md text-primary glass-card hover:bg-white/60 transition-all duration-300 transform hover:scale-105">
+
                 View Workshops
               </Link>
             </div>
@@ -112,8 +112,8 @@ const Home = () => {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.3 }}
-            className="mt-12 mx-auto max-w-2xl text-center"
-          >
+            className="mt-12 mx-auto max-w-2xl text-center">
+
             <GlassCard variant="prominent" className="p-6">
               <h2 className="text-xl font-semibold mb-3 text-primary">Our Research Focus</h2>
               <p className="text-muted-foreground text-sm">
@@ -143,8 +143,8 @@ const Home = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="text-center mb-12"
-          >
+            className="text-center mb-12">
+
             <span className="inline-block px-4 py-1.5 glass-subtle text-primary text-sm font-medium rounded-full mb-3">
               Featured Work
             </span>
@@ -159,40 +159,40 @@ const Home = () => {
           </motion.div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {featuredContent?.workshops.map((workshop, index) => (
-              <motion.div
-                key={workshop.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: index * 0.1 }}
-                viewport={{ once: true }}
-              >
+            {featuredContent?.workshops.map((workshop, index) =>
+            <motion.div
+              key={workshop.id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: index * 0.1 }}
+              viewport={{ once: true }}>
+
                 <GlassCard className="overflow-hidden h-full">
-                  {workshop.youtube_url && (
-                    <div className="relative aspect-video">
+                  {workshop.youtube_url &&
+                <div className="relative aspect-video">
                       <img
-                        src={getYouTubeThumbnail(workshop.youtube_url)}
-                        alt={workshop.title}
-                        className="w-full h-full object-cover"
-                      />
+                    src={getYouTubeThumbnail(workshop.youtube_url)}
+                    alt={workshop.title}
+                    className="w-full h-full object-cover" />
+
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex items-center justify-center">
                         <Button
-                          variant="outline"
-                          size="sm"
-                          className="gap-2 glass-card text-white hover:bg-white/30 border-white/30"
-                          asChild
-                        >
+                      variant="outline"
+                      size="sm"
+                      className="gap-2 glass-card text-white hover:bg-white/30 border-white/30"
+                      asChild>
+
                           <a
-                            href={workshop.youtube_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
+                        href={workshop.youtube_url}
+                        target="_blank"
+                        rel="noopener noreferrer">
+
                             <Play className="w-4 h-4" /> Watch Recording
                           </a>
                         </Button>
                       </div>
                     </div>
-                  )}
+                }
                   <div className="flex flex-col flex-grow p-6">
                     <div className="mb-2 text-sm font-medium text-muted-foreground">
                       Workshop • {new Date(workshop.date).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}
@@ -203,24 +203,24 @@ const Home = () => {
                     </p>
                     <div className="mt-auto pt-4">
                       <Link
-                        to="/workshops"
-                        className="text-primary hover:text-primary/80 font-medium inline-flex items-center gap-1 group"
-                      >
+                      to="/workshops"
+                      className="text-primary hover:text-primary/80 font-medium inline-flex items-center gap-1 group">
+
                         Learn more <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                       </Link>
                     </div>
                   </div>
                 </GlassCard>
               </motion.div>
-            ))}
-            {featuredContent?.research.map((project, index) => (
-              <motion.div
-                key={project.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: (featuredContent?.workshops.length || 0) * 0.1 + index * 0.1 }}
-                viewport={{ once: true }}
-              >
+            )}
+            {featuredContent?.research.map((project, index) =>
+            <motion.div
+              key={project.id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: (featuredContent?.workshops.length || 0) * 0.1 + index * 0.1 }}
+              viewport={{ once: true }}>
+
                 <GlassCard variant="prominent" className="h-full">
                   <div className="flex flex-col flex-grow p-6">
                     <div className="mb-2 text-sm font-medium text-muted-foreground flex items-center">
@@ -235,16 +235,16 @@ const Home = () => {
                     </p>
                     <div className="mt-auto pt-4">
                       <Link
-                        to="/research"
-                        className="text-primary hover:text-primary/80 font-medium inline-flex items-center gap-1 group"
-                      >
+                      to="/research"
+                      className="text-primary hover:text-primary/80 font-medium inline-flex items-center gap-1 group">
+
                         Learn more <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1" />
                       </Link>
                     </div>
                   </div>
                 </GlassCard>
               </motion.div>
-            ))}
+            )}
           </div>
 
           <div className="mt-16 text-center">
@@ -263,13 +263,13 @@ const Home = () => {
         <motion.div
           className="gradient-blob w-64 h-64 bg-primary/10 -bottom-16 -right-16"
           animate={{ x: [0, 10, 0], y: [0, -15, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        />
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }} />
+
         <motion.div
           className="gradient-blob w-40 h-40 bg-purple/10 -top-8 -left-8"
           animate={{ x: [0, -10, 0], y: [0, 10, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        />
+          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }} />
+
         
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
@@ -277,8 +277,8 @@ const Home = () => {
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="max-w-2xl mx-auto text-center"
-          >
+            className="max-w-2xl mx-auto text-center">
+
             <h2 className="text-2xl md:text-3xl font-bold gradient-text mb-4">
               Stay Updated with EconLLM Lab
             </h2>
@@ -294,8 +294,8 @@ const Home = () => {
           </motion.div>
         </div>
       </section>
-    </div>
-  );
+    </div>);
+
 };
 
 export default Home;
