@@ -111,7 +111,8 @@ const Team = () => {
       </section>
 
       {/* Team Members Grid */}
-      <section className="py-16 bg-white">
+      <section className="py-16 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-b from-[hsl(222,47%,11%)] via-[hsl(222,47%,14%)] to-[hsl(221,83%,15%)]" />
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-center mb-12">
             <div className="w-12 h-12 rounded-full glass-subtle flex items-center justify-center mr-4">
