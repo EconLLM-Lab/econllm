@@ -11,6 +11,7 @@ import Home from "./pages/Index";
 import Workshops from "./pages/Workshops";
 import Research from "./pages/Research";
 import Team from "./pages/Team";
+import Contact from "./pages/Contact";
 import NotFound from "./pages/NotFound";
 import AdminLogin from "./pages/admin/Login";
 import ForgotPassword from "./pages/admin/ForgotPassword";
