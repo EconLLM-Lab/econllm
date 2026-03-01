@@ -123,6 +123,31 @@ export function ResearchPaperForm({
     }
   }, [paper, existingAuthorIds, form]);
 
+  const generateSummary = async () => {
+    const title = form.getValues('title');
+    if (!title?.trim()) {
+      toast({ title: 'Title required', description: 'Enter a paper title first to generate a summary.', variant: 'destructive' });
+      return;
+    }
+    setIsGenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('summarize-paper', {
+        body: { title, currentDescription: form.getValues('description') },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      if (data?.summary) {
+        form.setValue('description', data.summary, { shouldValidate: true });
+        toast({ title: 'Summary generated', description: 'AI-generated summary has been added to the description field.' });
+      }
+    } catch (err: any) {
+      console.error('Generate summary error:', err);
+      toast({ title: 'Generation failed', description: err.message || 'Could not generate summary.', variant: 'destructive' });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
     try {
