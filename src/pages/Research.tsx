@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { ExternalLink, BookOpenText, FlaskConical, Brain, ArrowUpRight } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
 import QuoteCarousel from "@/components/QuoteCarousel";
+import { GlassCard } from "@/components/ui/glass-card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -59,54 +60,54 @@ const Research = () => {
   const getIconForPaperType = (type: string) => {
     switch(type) {
       case 'e-print':
-        return <BookOpenText className="h-5 w-5 text-[hsl(200,80%,60%)]" />;
+        return <BookOpenText className="h-5 w-5 text-primary" />;
       case 'peer-reviewed':
-        return <FlaskConical className="h-5 w-5 text-[hsl(270,70%,65%)]" />;
+        return <FlaskConical className="h-5 w-5 text-purple" />;
       case 'blog':
-        return <ExternalLink className="h-5 w-5 text-[hsl(199,89%,60%)]" />;
+        return <ExternalLink className="h-5 w-5 text-accent" />;
       case 'opinion':
-        return <Brain className="h-5 w-5 text-[hsl(30,90%,60%)]" />;
+        return <Brain className="h-5 w-5 text-orange-500" />;
       default:
-        return <BookOpenText className="h-5 w-5 text-[hsl(200,80%,60%)]" />;
+        return <BookOpenText className="h-5 w-5 text-primary" />;
     }
   };
 
   const getBadgeStyle = (type: string) => {
     switch(type) {
       case 'peer-reviewed':
-        return 'bg-[hsl(270,70%,60%)]/15 text-[hsl(270,70%,75%)] border-[hsl(270,70%,60%)]/20';
+        return 'bg-purple/10 text-purple-dark border-purple/20';
       case 'e-print':
-        return 'bg-[hsl(221,83%,53%)]/15 text-[hsl(200,80%,70%)] border-[hsl(221,83%,53%)]/20';
+        return 'bg-primary/10 text-primary border-primary/20';
       case 'blog':
-        return 'bg-[hsl(199,89%,60%)]/15 text-[hsl(199,89%,70%)] border-[hsl(199,89%,60%)]/20';
+        return 'bg-accent/10 text-accent border-accent/20';
       case 'opinion':
-        return 'bg-[hsl(30,90%,60%)]/15 text-[hsl(30,90%,70%)] border-[hsl(30,90%,60%)]/20';
+        return 'bg-orange-100 text-orange-700 border-orange-200';
       default:
-        return 'bg-white/10 text-white/60 border-white/10';
+        return 'bg-muted text-muted-foreground border-border';
     }
   };
 
   return (
-    <div className="min-h-screen relative">
-      {/* Dark gradient background matching Team page */}
-      <div className="absolute inset-0 bg-gradient-to-b from-[hsl(222,47%,11%)] via-[hsl(221,83%,13%)] to-[hsl(270,50%,15%)]" />
-
-      {/* Animated glow orbs */}
-      <motion.div
-        className="absolute w-[600px] h-[600px] rounded-full blur-[160px] bg-[hsl(221,83%,53%)] opacity-[0.08] top-0 right-0"
-        animate={{ scale: [1, 1.15, 1], x: [0, -30, 0] }}
-        transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="absolute w-[500px] h-[500px] rounded-full blur-[140px] bg-[hsl(270,70%,60%)] opacity-[0.06] top-[40%] left-[-10%]"
-        animate={{ scale: [1, 1.2, 1], y: [0, -20, 0] }}
-        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        className="absolute w-[400px] h-[400px] rounded-full blur-[120px] bg-[hsl(200,80%,50%)] opacity-[0.06] bottom-[10%] right-[-5%]"
-        animate={{ scale: [1, 1.18, 1], x: [0, 15, 0] }}
-        transition={{ duration: 9, repeat: Infinity, ease: "easeInOut" }}
-      />
+    <div className="min-h-screen overflow-hidden">
+      {/* Light gradient background matching homepage */}
+      <div className="absolute inset-0 -z-10 overflow-hidden">
+        <div className="absolute top-0 left-0 right-0 h-[600px] liquid-gradient" />
+        <motion.div
+          className="gradient-blob w-96 h-96 bg-primary/10 top-20 left-[10%]"
+          animate={{ x: [0, 15, 0], y: [0, 20, 0] }}
+          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="gradient-blob w-80 h-80 bg-purple/15 top-40 right-[15%]"
+          animate={{ x: [0, -20, 0], y: [0, 15, 0] }}
+          transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+        />
+        <motion.div
+          className="gradient-blob w-64 h-64 bg-accent/10 bottom-20 left-[30%]"
+          animate={{ x: [0, 10, 0], y: [0, -15, 0] }}
+          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        />
+      </div>
 
       <div className="relative z-10">
         {/* Hero Section */}
@@ -122,18 +123,16 @@ const Research = () => {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.4, delay: 0.1 }}
-                className="inline-block px-4 py-1.5 mb-6 text-sm font-medium rounded-full border border-white/15 bg-white/5 backdrop-blur-sm text-white/70"
+                className="inline-block px-4 py-1.5 mb-6 text-sm font-medium rounded-full glass-subtle text-primary"
               >
                 Our Research
               </motion.span>
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-4">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold gradient-text mb-4">
                 Research
               </h1>
-              <h2 className="text-xl sm:text-2xl font-medium mb-6">
-                <span className="bg-gradient-to-r from-[hsl(200,80%,60%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">
-                  Discover our ongoing and completed research projects
-                </span>
-              </h2>
+              <p className="text-lg text-muted-foreground mb-8">
+                Discover our ongoing and completed research projects
+              </p>
             </motion.div>
 
             {/* Quote Carousel */}
@@ -141,17 +140,12 @@ const Research = () => {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="max-w-2xl mx-auto mt-8"
+              className="max-w-2xl mx-auto mt-4"
             >
               <QuoteCarousel />
             </motion.div>
           </div>
         </section>
-
-        {/* Divider */}
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-        </div>
 
         {/* Filter + Papers Section */}
         <section className="py-16">
@@ -161,12 +155,12 @@ const Research = () => {
               {types.map((type) => (
                 <Button
                   key={type.value}
-                  variant="outline"
+                  variant={selectedType === type.value ? "default" : "outline"}
                   onClick={() => setSelectedType(type.value)}
-                  className={`transition-all duration-300 border ${
+                  className={`transition-all duration-300 ${
                     selectedType === type.value
-                      ? "bg-gradient-to-r from-[hsl(221,83%,53%)] to-[hsl(270,70%,60%)] text-white border-transparent"
-                      : "border-white/15 bg-white/5 text-white/60 hover:bg-white/10 hover:text-white/80"
+                      ? "bg-gradient-to-r from-primary to-purple text-white border-transparent"
+                      : "glass-subtle hover:bg-white/60"
                   }`}
                 >
                   {type.label}
@@ -178,18 +172,18 @@ const Research = () => {
             <div className="grid gap-6 max-w-4xl mx-auto">
               {isLoading ? (
                 Array.from({ length: 3 }).map((_, index) => (
-                  <div key={index} className="rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-sm p-6 animate-pulse">
+                  <GlassCard key={index} className="p-6">
                     <div className="flex items-center gap-3 mb-4">
-                      <Skeleton className="h-10 w-10 rounded-xl bg-white/10" />
+                      <Skeleton className="h-10 w-10 rounded-xl" />
                       <div className="flex-1">
-                        <Skeleton className="h-5 w-3/4 bg-white/10 mb-2" />
-                        <Skeleton className="h-3 w-1/3 bg-white/10" />
+                        <Skeleton className="h-5 w-3/4 mb-2" />
+                        <Skeleton className="h-3 w-1/3" />
                       </div>
-                      <Skeleton className="h-6 w-20 rounded-full bg-white/10" />
+                      <Skeleton className="h-6 w-20 rounded-full" />
                     </div>
-                    <Skeleton className="h-4 w-full bg-white/10 mb-2" />
-                    <Skeleton className="h-4 w-2/3 bg-white/10" />
-                  </div>
+                    <Skeleton className="h-4 w-full mb-2" />
+                    <Skeleton className="h-4 w-2/3" />
+                  </GlassCard>
                 ))
               ) : filteredPapers.map((paper, index) => (
                 <motion.div
@@ -199,18 +193,18 @@ const Research = () => {
                   transition={{ duration: 0.5, delay: index * 0.08 }}
                   viewport={{ once: true }}
                 >
-                  <div className="group rounded-2xl border border-white/10 bg-white/[0.04] backdrop-blur-sm p-6 hover:bg-white/[0.07] transition-all duration-300 hover:border-white/15">
+                  <GlassCard className="p-6 group hover:shadow-xl transition-all duration-300">
                     {/* Header row */}
                     <div className="flex items-start gap-4 mb-4">
-                      <div className="w-10 h-10 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center shrink-0 group-hover:border-[hsl(200,80%,60%)]/30 transition-colors">
+                      <div className="w-10 h-10 rounded-xl glass-subtle flex items-center justify-center shrink-0 group-hover:border-primary/30 transition-colors">
                         {getIconForPaperType(paper.type)}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-semibold text-white group-hover:text-white/90 transition-colors leading-tight mb-1">
+                        <h3 className="text-lg font-semibold text-foreground group-hover:text-foreground/80 transition-colors leading-tight mb-1">
                           {paper.title}
                         </h3>
                         {paper.authors.length > 0 && (
-                          <p className="text-sm text-white/40">
+                          <p className="text-sm text-muted-foreground">
                             {paper.authors.join(", ")}
                           </p>
                         )}
@@ -223,7 +217,7 @@ const Research = () => {
                     </div>
 
                     {/* Description */}
-                    <p className="text-white/60 text-sm leading-relaxed mb-5 pl-14">
+                    <p className="text-muted-foreground text-sm leading-relaxed mb-5 pl-14">
                       {paper.description}
                     </p>
 
@@ -234,14 +228,14 @@ const Research = () => {
                           href={paper.paper_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-[hsl(200,80%,60%)] hover:text-[hsl(200,80%,70%)] transition-colors group/link"
+                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors group/link"
                         >
                           Read Paper
                           <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
                         </a>
                       </div>
                     )}
-                  </div>
+                  </GlassCard>
                 </motion.div>
               ))}
 
@@ -251,17 +245,12 @@ const Research = () => {
                   animate={{ opacity: 1 }}
                   className="text-center py-16"
                 >
-                  <p className="text-white/40 text-lg">No papers found for this category.</p>
+                  <p className="text-muted-foreground text-lg">No papers found for this category.</p>
                 </motion.div>
               )}
             </div>
           </div>
         </section>
-
-        {/* Divider */}
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="h-px bg-gradient-to-r from-transparent via-white/10 to-transparent" />
-        </div>
 
         <ContactSection />
       </div>
