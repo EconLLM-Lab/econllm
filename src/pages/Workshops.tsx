@@ -270,6 +270,17 @@ const Workshops = () => {
               </div>
             )}
           </div>
+          <div className="flex justify-center mt-10">
+            <Button
+              asChild
+              className="gap-2 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white"
+            >
+              <a href={YOUTUBE_PLAYLIST_URL} target="_blank" rel="noopener noreferrer">
+                <Youtube className="w-5 h-5" />
+                View All on YouTube
+              </a>
+            </Button>
+          </div>
         </div>
       </section>
 
