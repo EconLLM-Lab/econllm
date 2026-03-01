@@ -195,36 +195,7 @@ const AboutSection = () => {
             </h2>
           </motion.div>
 
-          <div className="space-y-10">
-            {[
-              {
-                quote: "What I cannot create, I do not understand.",
-                author: "Richard Feynman",
-              },
-              {
-                quote:
-                  "The real voyage of discovery consists not in seeking new landscapes, but in having new eyes.",
-                author: "Marcel Proust",
-              },
-            ].map((q, i) => (
-              <motion.blockquote
-                key={q.author}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, delay: i * 0.15 }}
-                viewport={{ once: true }}
-                className="relative p-8 rounded-2xl border border-border bg-card"
-              >
-                <Quote className="w-8 h-8 text-[hsl(221,83%,53%,0.2)] mb-4 mx-auto" />
-                <p className="text-xl md:text-2xl font-medium text-foreground italic leading-relaxed mb-4">
-                  "{q.quote}"
-                </p>
-                <cite className="text-muted-foreground not-italic font-medium">
-                  — {q.author}
-                </cite>
-              </motion.blockquote>
-            ))}
-          </div>
+          <QuoteCarouselHome />
         </div>
       </section>
     </>
