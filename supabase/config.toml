@@ -1,1 +1,4 @@
 project_id = "rianylnoaoohrxhokexb"
+
+[functions.summarize-paper]
+verify_jwt = false

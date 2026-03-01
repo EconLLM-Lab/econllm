@@ -4,6 +4,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { Sparkles, Loader2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import {
   Dialog,
   DialogContent,
@@ -74,7 +76,9 @@ export function ResearchPaperForm({
   onSuccess,
 }: ResearchPaperFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const isEditing = !!paper;
+  const { toast } = useToast();
 
   const { data: teamMembers = [] } = useQuery({
     queryKey: ['team-members'],
@@ -118,6 +122,31 @@ export function ResearchPaperForm({
       });
     }
   }, [paper, existingAuthorIds, form]);
+
+  const generateSummary = async () => {
+    const title = form.getValues('title');
+    if (!title?.trim()) {
+      toast({ title: 'Title required', description: 'Enter a paper title first to generate a summary.', variant: 'destructive' });
+      return;
+    }
+    setIsGenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('summarize-paper', {
+        body: { title, currentDescription: form.getValues('description') },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      if (data?.summary) {
+        form.setValue('description', data.summary, { shouldValidate: true });
+        toast({ title: 'Summary generated', description: 'AI-generated summary has been added to the description field.' });
+      }
+    } catch (err: any) {
+      console.error('Generate summary error:', err);
+      toast({ title: 'Generation failed', description: err.message || 'Could not generate summary.', variant: 'destructive' });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
 
   const onSubmit = async (values: FormValues) => {
     setIsSubmitting(true);
@@ -230,7 +259,23 @@ export function ResearchPaperForm({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description *</FormLabel>
+                  <div className="flex items-center justify-between">
+                    <FormLabel>Description *</FormLabel>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={generateSummary}
+                      disabled={isGenerating}
+                      className="h-7 text-xs gap-1"
+                    >
+                      {isGenerating ? (
+                        <><Loader2 className="h-3 w-3 animate-spin" /> Generating...</>
+                      ) : (
+                        <><Sparkles className="h-3 w-3" /> AI Summary</>
+                      )}
+                    </Button>
+                  </div>
                   <FormControl>
                     <Textarea
                       placeholder="Brief description of the paper"
