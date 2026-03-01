@@ -176,12 +176,12 @@ const Team = () => {
                       join("")}
                         </AvatarFallback>
                       </Avatar>
-                      <h3 className="text-xl font-semibold text-primary group-hover:text-primary/90 transition-colors">
+                      <h3 className="text-xl font-semibold text-white group-hover:text-white/90 transition-colors">
                         {member.name}
                       </h3>
-                      <p className="text-accent font-medium">{member.position}</p>
+                      <p className="text-[hsl(200,80%,60%)] font-medium">{member.position}</p>
                       {member.institution &&
-                  <p className="text-sm text-muted-foreground mt-1">
+                  <p className="text-sm text-white/50 mt-1">
                           {member.institution}
                         </p>
                   }
