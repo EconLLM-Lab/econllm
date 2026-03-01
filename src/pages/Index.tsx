@@ -88,7 +88,7 @@ const Home = () => {
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6 gradient-text">
               Advancing Economic Research Through Language Models
             </h1>
-            <p className="text-lg sm:text-xl text-muted-foreground mb-8 leading-relaxed text-center">The EconLLM Lab develops AI-integrated research methods that expand representation, strengthen empirical rigor, and position economic science at the frontier of computational innovation.
+            <p className="text-lg sm:text-xl text-muted-foreground mb-8 leading-relaxed text-center">The EconLLM Lab integrates pre-trained AI models—particularly large language models (LLMs)—into economics research to expand both who gets studied and how they are studied.
 
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
