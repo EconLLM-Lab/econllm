@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, BookOpenText, FlaskConical, Brain, ArrowUpRight } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
-import QuoteCarousel from "@/components/QuoteCarousel";
+
 import { GlassCard } from "@/components/ui/glass-card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
