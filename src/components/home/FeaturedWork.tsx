@@ -50,7 +50,7 @@ const FeaturedWork = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{
                 duration: 0.5,
-                delay: (featuredContent?.workshops.length || 0) * 0.1 + index * 0.1,
+                delay: index * 0.1,
               }}
               viewport={{ once: true }}
               className="group rounded-2xl overflow-hidden border-2 border-[hsl(221,83%,53%,0.15)] bg-gradient-to-br from-[hsl(221,83%,53%,0.03)] to-[hsl(270,70%,60%,0.03)] hover:shadow-xl transition-all duration-500 hover:-translate-y-1"
