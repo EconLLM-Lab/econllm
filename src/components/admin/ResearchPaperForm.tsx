@@ -76,7 +76,9 @@ export function ResearchPaperForm({
   onSuccess,
 }: ResearchPaperFormProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGenerating, setIsGenerating] = useState(false);
   const isEditing = !!paper;
+  const { toast } = useToast();
 
   const { data: teamMembers = [] } = useQuery({
     queryKey: ['team-members'],
