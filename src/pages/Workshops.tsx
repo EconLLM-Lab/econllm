@@ -305,12 +305,20 @@ const Workshops = () => {
             className="max-w-2xl mx-auto text-center"
           >
             <h2 className="text-2xl md:text-3xl font-bold gradient-text mb-4">
-              Interested in Upcoming Workshops?
+              Want to Learn With Us?
             </h2>
             <p className="text-muted-foreground mb-8">
-              Join our community to get notifications about future workshops, educational resources, 
-              and opportunities to collaborate with the EconLLM Lab.
+              Reach out to request a workshop topic, propose a collaboration, or get notified when we publish new resources.
             </p>
+            <Button
+              asChild
+              className="gap-2 bg-gradient-to-r from-primary to-purple text-white"
+            >
+              <a href="/contact">
+                Get in Touch
+                <ExternalLink className="w-4 h-4" />
+              </a>
+            </Button>
           </motion.div>
         </div>
       </section>
