@@ -1,4 +1,4 @@
-import { ArrowRight, Play } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
@@ -9,34 +9,17 @@ const FeaturedWork = () => {
   const { data: featuredContent } = useQuery({
     queryKey: ["featured-content"],
     queryFn: async () => {
-      const [{ data: workshops }, { data: research }] = await Promise.all([
-        supabase
-          .from("workshops")
-          .select(`id, title, description, youtube_url, date,
-            workshop_presenters(team_members(name, position))`)
-          .order("date", { ascending: false })
-          .limit(2),
-        supabase.from("research_projects").select("*").limit(1),
-      ]);
+      const { data: research } = await supabase
+        .from("research_projects")
+        .select("*")
+        .limit(3);
 
       return {
-        workshops:
-          workshops?.map((w) => ({
-            ...w,
-            type: "workshop" as const,
-            presenters:
-              w.workshop_presenters?.map((wp: any) => wp.team_members) || [],
-          })) || [],
         research:
           research?.map((p) => ({ ...p, type: "research" as const })) || [],
       };
     },
   });
-
-  const getYouTubeThumbnail = (url: string) => {
-    const videoId = url.split("v=")[1];
-    return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
-  };
 
   return (
     <section className="py-24 bg-[hsl(210,40%,98%)] relative">
@@ -59,66 +42,7 @@ const FeaturedWork = () => {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {featuredContent?.workshops.map((workshop, index) => (
-            <motion.div
-              key={workshop.id}
-              initial={{ opacity: 0, y: 25 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              viewport={{ once: true }}
-              className="group rounded-2xl overflow-hidden bg-card border border-border hover:shadow-xl transition-all duration-500 hover:-translate-y-1"
-            >
-              {workshop.youtube_url && (
-                <div className="relative aspect-video overflow-hidden">
-                  <img
-                    src={getYouTubeThumbnail(workshop.youtube_url)}
-                    alt={workshop.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="gap-2 text-white border-white/40 bg-white/10 backdrop-blur-sm hover:bg-white/20"
-                      asChild
-                    >
-                      <a
-                        href={workshop.youtube_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <Play className="w-4 h-4" /> Watch
-                      </a>
-                    </Button>
-                  </div>
-                </div>
-              )}
-              <div className="p-6">
-                <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
-                  Workshop •{" "}
-                  {new Date(workshop.date).toLocaleDateString("en-US", {
-                    month: "short",
-                    year: "numeric",
-                  })}
-                </div>
-                <h3 className="text-lg font-bold text-foreground mb-2 line-clamp-2">
-                  {workshop.title}
-                </h3>
-                <p className="text-muted-foreground text-sm mb-4 line-clamp-3">
-                  {workshop.description}
-                </p>
-                <Link
-                  to="/workshops"
-                  className="text-[hsl(221,83%,53%)] hover:text-[hsl(221,83%,45%)] font-semibold inline-flex items-center gap-1 group/link text-sm"
-                >
-                  Learn more{" "}
-                  <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/link:translate-x-1" />
-                </Link>
-              </div>
-            </motion.div>
-          ))}
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-4xl mx-auto">
           {featuredContent?.research.map((project, index) => (
             <motion.div
               key={project.id}
@@ -126,7 +50,7 @@ const FeaturedWork = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{
                 duration: 0.5,
-                delay: (featuredContent?.workshops.length || 0) * 0.1 + index * 0.1,
+                delay: index * 0.1,
               }}
               viewport={{ once: true }}
               className="group rounded-2xl overflow-hidden border-2 border-[hsl(221,83%,53%,0.15)] bg-gradient-to-br from-[hsl(221,83%,53%,0.03)] to-[hsl(270,70%,60%,0.03)] hover:shadow-xl transition-all duration-500 hover:-translate-y-1"
