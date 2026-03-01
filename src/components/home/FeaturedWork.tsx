@@ -21,11 +21,6 @@ const FeaturedWork = () => {
     },
   });
 
-  const getYouTubeThumbnail = (url: string) => {
-    const videoId = url.split("v=")[1];
-    return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
-  };
-
   return (
     <section className="py-24 bg-[hsl(210,40%,98%)] relative">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
