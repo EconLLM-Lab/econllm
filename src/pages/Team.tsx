@@ -92,14 +92,14 @@ const Team = () => {
               >
                 Meet the Team
               </motion.span>
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-4">
-                Our Team
-              </h1>
-              <h2 className="text-xl sm:text-2xl font-medium mb-6">
-                <span className="bg-gradient-to-r from-[hsl(200,80%,60%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">
-                  Dedication. Expertise. Passion.
+              <h1 className="text-4xl sm:text-5xl font-bold mb-6">
+                <span className="bg-gradient-to-r from-[hsl(200,80%,60%)] via-[hsl(221,83%,65%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">
+                  Our Team
                 </span>
-              </h2>
+              </h1>
+              <p className="text-lg text-white/70 leading-relaxed mb-6">
+                Dedication. Expertise. Passion.
+              </p>
               <p className="text-lg text-white/60 leading-relaxed max-w-2xl mx-auto">
                 The EconLLM Lab brings together reseachers working at the intersection of behavioral and experimental economics, artificial intelligence, and computational methodology. Our team spans institutions and training levels, united by the commitment to rigorous research. We value curiosity, independence, and the willingness to experiment.
               </p>
