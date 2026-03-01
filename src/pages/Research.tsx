@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, BookOpenText, FlaskConical, Brain, ArrowUpRight } from "lucide-react";
 import ContactSection from "@/components/ContactSection";
-import QuoteCarousel from "@/components/QuoteCarousel";
+
 import { GlassCard } from "@/components/ui/glass-card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -143,19 +143,45 @@ const Research = () => {
                   Research
                 </span>
               </h1>
-              <p className="text-lg text-white/70 leading-relaxed mb-8">
+              <p className="text-lg text-white/70 leading-relaxed mb-2">
                 Discover our ongoing and completed research projects
               </p>
             </motion.div>
 
-            {/* Quote Carousel */}
+            {/* SCA Flagship Section */}
             <motion.div
-              initial={{ opacity: 0, y: 10 }}
+              initial={{ opacity: 0, y: 15 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.3 }}
-              className="max-w-2xl mx-auto mt-4"
+              className="max-w-2xl mx-auto mt-8"
             >
-              <QuoteCarousel />
+              <div className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-md p-6 sm:p-8 text-left">
+                <span className="inline-block px-3 py-1 text-xs font-semibold tracking-wide uppercase rounded-full bg-[hsl(270,70%,65%)]/20 text-[hsl(270,70%,75%)] border border-[hsl(270,70%,65%)]/20 mb-4">
+                  Flagship Program
+                </span>
+                <h2 className="text-xl sm:text-2xl font-bold text-white mb-3">
+                  Synthetic Cultural Agents
+                </h2>
+                <p className="text-white/60 leading-relaxed mb-6">
+                  Synthetic Cultural Agents (SCAs) are LLM-based agents constructed to simulate target populations by incorporating cultural, linguistic, and behavioral profiling.
+                </p>
+                <p className="text-sm text-white/50 mb-4">We explore three levels of intervention:</p>
+                <div className="space-y-3">
+                  {[
+                    { label: "Prompting & Retrieval", desc: "Scalable and rapid prototyping" },
+                    { label: "Fine-Tuning", desc: "Data-driven alignment with population traits" },
+                    { label: "Activation Engineering", desc: "Representation-level steering of model behavior" },
+                  ].map((item) => (
+                    <div key={item.label} className="flex items-start gap-3 text-sm">
+                      <div className="mt-1.5 w-1.5 h-1.5 rounded-full bg-[hsl(221,83%,65%)] shrink-0" />
+                      <p className="text-white/80">
+                        <span className="font-semibold text-white">{item.label}</span>
+                        <span className="text-white/50"> — {item.desc}</span>
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </motion.div>
           </div>
         </section>
