@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
-import { Brain, FlaskConical, BarChart3, Globe, Microscope, Quote } from "lucide-react";
+import { Brain, FlaskConical, BarChart3, Globe, Microscope } from "lucide-react";
+import QuoteCarouselHome from "./QuoteCarouselHome";
 
 const fadeUp = {
   initial: { opacity: 0, y: 24 },
