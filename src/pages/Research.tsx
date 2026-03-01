@@ -138,13 +138,13 @@ const Research = () => {
               >
                 Our Research
               </motion.span>
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-4">
-                Research
-              </h1>
-              <p className="text-lg font-medium mb-8">
-                <span className="bg-gradient-to-r from-[hsl(200,80%,60%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">
-                  Discover our ongoing and completed research projects
+              <h1 className="text-4xl sm:text-5xl font-bold mb-6">
+                <span className="bg-gradient-to-r from-[hsl(200,80%,60%)] via-[hsl(221,83%,65%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">
+                  Research
                 </span>
+              </h1>
+              <p className="text-lg text-white/70 leading-relaxed mb-8">
+                Discover our ongoing and completed research projects
               </p>
             </motion.div>
 
