@@ -167,8 +167,7 @@ const FeaturedWork = () => {
         >
           <Link to="/research">
             <Button
-              variant="outline"
-              className="px-8 py-3 rounded-xl border-border text-foreground hover:border-[hsl(221,83%,53%,0.5)] hover:text-[hsl(221,83%,53%)] transition-all duration-300"
+              className="px-8 py-3 rounded-xl bg-gradient-to-r from-[hsl(221,83%,53%)] to-[hsl(270,70%,60%)] text-white border-0 hover:opacity-90 hover:shadow-[0_8px_30px_-6px_hsl(221,83%,53%,0.4)] transition-all duration-300"
             >
               View All Research
               <ArrowRight className="ml-2 w-4 h-4" />
