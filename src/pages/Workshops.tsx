@@ -155,7 +155,7 @@ const Workshops = () => {
               </span>
             </h1>
             <p className="text-lg text-white/70 leading-relaxed">
-              We host and publish a variety of workshops, educational resources, and python notebooks to share our work at EconLLM lab with everyone. We hope this effort serves to democratize information about LLMs in practice and research while empowering curious individuals to develop these skills.
+              Explore our recorded workshops, hands-on Python notebooks, and open educational materials — designed to help researchers, students, and practitioners learn how to apply large language models in economics and social science.
             </p>
           </motion.div>
         </div>
