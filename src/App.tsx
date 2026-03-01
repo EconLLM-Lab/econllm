@@ -58,6 +58,12 @@ const App = () => (
                 <div className="pt-16"><Team /></div>
               </div>
             } />
+            <Route path="/contact" element={
+              <div className="min-h-screen bg-white">
+                <Navigation />
+                <div className="pt-16"><Contact /></div>
+              </div>
+            } />
             
             {/* Admin routes */}
             <Route path="/admin/login" element={<AdminLogin />} />
