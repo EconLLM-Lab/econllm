@@ -113,12 +113,12 @@ const Team = () => {
       {/* Team Members Grid */}
       <section className="py-16 relative overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-[hsl(222,47%,11%)] via-[hsl(222,47%,14%)] to-[hsl(221,83%,15%)]" />
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <div className="flex items-center justify-center mb-12">
-            <div className="w-12 h-12 rounded-full glass-subtle flex items-center justify-center mr-4">
-              <Users className="w-6 h-6 text-primary" />
+            <div className="w-12 h-12 rounded-full bg-white/5 border border-white/10 flex items-center justify-center mr-4">
+              <Users className="w-6 h-6 text-[hsl(200,80%,60%)]" />
             </div>
-            <h2 className="text-2xl font-bold gradient-text">Meet Our Experts</h2>
+            <h2 className="text-2xl font-bold bg-gradient-to-r from-[hsl(200,80%,60%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">Meet Our Experts</h2>
           </div>
 
           {isLoading ? <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
