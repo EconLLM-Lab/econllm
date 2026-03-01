@@ -110,9 +110,20 @@ const Research = () => {
       </div>
 
       <div className="relative z-10">
-        {/* Hero Section */}
-        <section className="pt-32 pb-16">
-          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Dark Hero Section */}
+        <section className="relative pt-32 pb-16 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-[hsl(222,47%,11%)] via-[hsl(221,83%,15%)] to-[hsl(270,50%,20%)]" />
+          <motion.div
+            className="absolute w-[500px] h-[500px] rounded-full blur-[120px] bg-[hsl(221,83%,53%)] opacity-20 -top-32 -left-32"
+            animate={{ x: [0, 40, 0], y: [0, 60, 0] }}
+            transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <motion.div
+            className="absolute w-[400px] h-[400px] rounded-full blur-[100px] bg-[hsl(270,70%,60%)] opacity-15 top-1/3 right-0"
+            animate={{ x: [0, -50, 0], y: [0, 30, 0] }}
+            transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
+          />
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
@@ -123,14 +134,14 @@ const Research = () => {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.4, delay: 0.1 }}
-                className="inline-block px-4 py-1.5 mb-6 text-sm font-medium rounded-full glass-subtle text-primary"
+                className="inline-block px-4 py-1.5 mb-6 text-sm font-medium rounded-full border border-white/15 bg-white/10 backdrop-blur-md text-white/90"
               >
                 Our Research
               </motion.span>
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold gradient-text mb-4">
+              <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold text-white mb-4">
                 Research
               </h1>
-              <p className="text-lg text-muted-foreground mb-8">
+              <p className="text-lg text-white/60 mb-8">
                 Discover our ongoing and completed research projects
               </p>
             </motion.div>
