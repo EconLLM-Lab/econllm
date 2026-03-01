@@ -157,17 +157,6 @@ const Workshops = () => {
             <p className="text-lg text-white/70 leading-relaxed">
               We host and publish a variety of workshops, educational resources, and python notebooks to share our work at EconLLM lab with everyone. We hope this effort serves to democratize information about LLMs in practice and research while empowering curious individuals to develop these skills.
             </p>
-            <div className="mt-6">
-              <Button
-                asChild
-                className="gap-2 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white"
-              >
-                <a href={YOUTUBE_PLAYLIST_URL} target="_blank" rel="noopener noreferrer">
-                  <Youtube className="w-5 h-5" />
-                  View All on YouTube
-                </a>
-              </Button>
-            </div>
           </motion.div>
         </div>
       </section>
@@ -280,6 +269,17 @@ const Workshops = () => {
                 </GlassCard>
               </div>
             )}
+          </div>
+          <div className="flex justify-center mt-10">
+            <Button
+              asChild
+              className="gap-2 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white"
+            >
+              <a href={YOUTUBE_PLAYLIST_URL} target="_blank" rel="noopener noreferrer">
+                <Youtube className="w-5 h-5" />
+                View All on YouTube
+              </a>
+            </Button>
           </div>
         </div>
       </section>
