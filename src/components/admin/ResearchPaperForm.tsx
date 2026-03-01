@@ -259,7 +259,23 @@ export function ResearchPaperForm({
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description *</FormLabel>
+                  <div className="flex items-center justify-between">
+                    <FormLabel>Description *</FormLabel>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={generateSummary}
+                      disabled={isGenerating}
+                      className="h-7 text-xs gap-1"
+                    >
+                      {isGenerating ? (
+                        <><Loader2 className="h-3 w-3 animate-spin" /> Generating...</>
+                      ) : (
+                        <><Sparkles className="h-3 w-3" /> AI Summary</>
+                      )}
+                    </Button>
+                  </div>
                   <FormControl>
                     <Textarea
                       placeholder="Brief description of the paper"
