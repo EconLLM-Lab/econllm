@@ -258,35 +258,89 @@ const Team = () => {
         </div>
       </section>
 
-      {/* Call to action section */}
-      <section className="py-16 liquid-gradient relative overflow-hidden">
-        <motion.div
-          className="gradient-blob w-64 h-64 bg-primary/10 -top-16 -right-16"
-          animate={{ x: [0, -10, 0], y: [0, 15, 0] }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        />
-        <motion.div
-          className="gradient-blob w-40 h-40 bg-purple/10 -bottom-8 -left-8"
-          animate={{ x: [0, 15, 0], y: [0, -10, 0] }}
-          transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-        />
+      {/* Join the Lab Section */}
+      <section className="py-20 relative overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-[hsl(222,47%,11%)] via-[hsl(221,83%,15%)] to-[hsl(270,50%,18%)]" />
         
+        <motion.div
+          className="absolute w-[400px] h-[400px] rounded-full blur-[120px] bg-[hsl(221,83%,53%)] opacity-15 -bottom-32 -right-32"
+          animate={{ scale: [1, 1.2, 1] }}
+          transition={{ duration: 8, repeat: Infinity }}
+        />
+        <motion.div
+          className="absolute w-[300px] h-[300px] rounded-full blur-[100px] bg-[hsl(270,70%,60%)] opacity-10 -top-20 -left-20"
+          animate={{ scale: [1, 1.15, 1] }}
+          transition={{ duration: 6, repeat: Infinity }}
+        />
+
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
             viewport={{ once: true }}
-            className="max-w-2xl mx-auto text-center"
+            className="text-center mb-14"
           >
-            <h2 className="text-2xl md:text-3xl font-bold gradient-text mb-4">
-              Join Our Research Team
+            <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
+              Join the{" "}
+              <span className="bg-gradient-to-r from-[hsl(200,80%,60%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">
+                EconLLM Lab
+              </span>
             </h2>
-            <p className="text-muted-foreground mb-8">
-              We're always looking for passionate researchers and collaborators to join our team.
-              If you're interested in working with us, reach out today!
-            </p>
           </motion.div>
+
+          <div className="grid md:grid-cols-2 gap-10 max-w-4xl mx-auto">
+            {/* Interested In */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.1 }}
+              viewport={{ once: true }}
+              className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-8"
+            >
+              <p className="text-white/70 mb-6">
+                We are always looking for researchers interested in:
+              </p>
+              <ul className="space-y-3">
+                {[
+                  "Behavioral and experimental economics",
+                  "AI alignment and interpretability",
+                  "Cultural measurement",
+                  "High-dimensional econometrics",
+                  "Open-source scientific infrastructure",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="mt-1.5 h-2 w-2 rounded-full bg-gradient-to-br from-[hsl(221,83%,53%)] to-[hsl(270,70%,60%)] shrink-0" />
+                    <span className="text-white/80">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+
+            {/* What We Offer */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              viewport={{ once: true }}
+              className="rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm p-8"
+            >
+              <h3 className="text-xl font-semibold text-white mb-6">What We Offer</h3>
+              <ul className="space-y-3">
+                {[
+                  "Hands-on research experience",
+                  "Training in prompt engineering and AI methodology",
+                  "Collaborative, interdisciplinary mentorship",
+                  "Public-facing, reproducible research projects",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-3">
+                    <span className="mt-1.5 h-2 w-2 rounded-full bg-gradient-to-br from-[hsl(200,80%,60%)] to-[hsl(270,70%,65%)] shrink-0" />
+                    <span className="text-white/80">{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </div>
         </div>
       </section>
 
