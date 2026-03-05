@@ -31,6 +31,7 @@ const researchAreas = [
       "When do LLMs approximate human behavior?",
       "Where do they systematically deviate?",
       "Can multi-agent LLM systems simulate collective dynamics?",
+      "Do mathematical equivalences exist between the AI-LLM and empirical economics/econometrics?",
     ],
   },
   {
