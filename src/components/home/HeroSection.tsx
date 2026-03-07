@@ -157,8 +157,8 @@ const HeroSection = () => {
         style={
           !isMobile
             ? {
-                left: useTransform(orb3X, (v) => `calc(33% + ${v}px)`),
-                bottom: useTransform(orb3Y, (v) => `calc(80px + ${-v}px)`),
+                left: orb3Left,
+                bottom: orb3Bottom,
               }
             : undefined
         }
