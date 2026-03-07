@@ -135,8 +135,8 @@ const HeroSection = () => {
         style={
           !isMobile
             ? {
-                right: useTransform(orb2X, (v) => -v),
-                top: useTransform(orb2Y, (v) => `calc(33% + ${v}px)`),
+                right: orb2Right,
+                top: orb2Top,
               }
             : undefined
         }
