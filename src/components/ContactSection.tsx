@@ -28,7 +28,7 @@ const ContactSection = () => {
             <div className="flex items-center gap-2 text-foreground/70">
               <GithubIcon className="h-4 w-4 text-primary" />
               <a 
-                href="https://github.com/Bonorinoa/EconLLM_Lab"
+                href="https://github.com/orgs/EconLLM-Lab/repositories"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="text-sm hover:text-primary transition-colors"
