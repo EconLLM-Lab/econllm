@@ -48,6 +48,19 @@ const HeroSection = () => {
   const gridMaskX = useTransform(glowX, (v) => `${v * 100}%`);
   const gridMaskY = useTransform(glowY, (v) => `${v * 100}%`);
 
+  // Pre-compute mask image as a motion value (hooks can't be called in JSX)
+  const gridMaskImage = useTransform(
+    [gridMaskX, gridMaskY],
+    ([x, y]) =>
+      `radial-gradient(600px circle at ${x} ${y}, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.03) 50%, transparent 80%)`
+  );
+
+  // Pre-compute orb2/orb3 derived styles
+  const orb2Right = useTransform(orb2X, (v) => -v);
+  const orb2Top = useTransform(orb2Y, (v) => `calc(33% + ${v}px)`);
+  const orb3Left = useTransform(orb3X, (v) => `calc(33% + ${v}px)`);
+  const orb3Bottom = useTransform(orb3Y, (v) => `calc(80px + ${-v}px)`);
+
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {
       if (isMobile) return;
