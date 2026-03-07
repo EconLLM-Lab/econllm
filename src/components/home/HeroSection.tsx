@@ -86,16 +86,8 @@ const HeroSection = () => {
         <motion.div
           className="absolute inset-0 bg-grid-pattern"
           style={{
-            WebkitMaskImage: useTransform(
-              [gridMaskX, gridMaskY],
-              ([x, y]) =>
-                `radial-gradient(600px circle at ${x} ${y}, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.03) 50%, transparent 80%)`
-            ),
-            maskImage: useTransform(
-              [gridMaskX, gridMaskY],
-              ([x, y]) =>
-                `radial-gradient(600px circle at ${x} ${y}, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.03) 50%, transparent 80%)`
-            ),
+            WebkitMaskImage: gridMaskImage,
+            maskImage: gridMaskImage,
           }}
         />
       ) : (
