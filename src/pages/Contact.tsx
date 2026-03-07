@@ -145,7 +145,7 @@ const Contact = () => {
                   </div>
                   <div className="flex items-center gap-3 text-foreground/70">
                     <GithubIcon className="h-5 w-5 text-primary shrink-0" />
-                    <a href="https://github.com/Bonorinoa/EconLLM_Lab" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
+                    <a href="https://github.com/orgs/EconLLM-Lab/repositories" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
                       GitHub Repository
                     </a>
                   </div>
