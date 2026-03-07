@@ -261,11 +261,11 @@ const Team = () => {
                 className="block"
               >
                 <GlassCard className="p-6 h-full group hover:shadow-xl transition-all duration-300 flex flex-col items-center text-center">
-                  <div className="relative w-full h-32 rounded-lg overflow-hidden mb-5 bg-gradient-to-br from-[hsl(200,50%,18%)] to-[hsl(210,60%,25%)]">
+                  <div className="relative w-full h-44 rounded-lg overflow-hidden mb-5 bg-gradient-to-br from-[hsl(200,50%,18%)] to-[hsl(210,60%,25%)]">
                     <img
                       src="/ttm-circuit.png"
                       alt=""
-                      className="absolute inset-0 w-full h-full object-cover opacity-100 transition-opacity duration-300"
+                      className="absolute inset-0 w-full h-full object-cover scale-125 transition-transform duration-300"
                     />
                     <img
                       src="/ttm-logo.png"
