@@ -228,6 +228,58 @@ const Team = () => {
           </div>
         </section>
 
+        {/* Affiliate Labs Section */}
+        <section className="py-20">
+          <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-4">
+                Affiliate{" "}
+                <span className="bg-gradient-to-r from-primary to-purple bg-clip-text text-transparent">
+                  Labs
+                </span>
+              </h2>
+              <p className="text-muted-foreground max-w-2xl mx-auto">
+                Research groups and labs we collaborate with
+              </p>
+            </motion.div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-4xl mx-auto">
+              <motion.a
+                href="https://talkingtomachines.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.5 }}
+                viewport={{ once: true }}
+                className="block"
+              >
+                <GlassCard className="p-6 h-full group hover:shadow-xl transition-all duration-300 flex flex-col items-center text-center">
+                  <div className="w-full h-32 rounded-lg overflow-hidden mb-5 bg-gradient-to-br from-[hsl(190,60%,35%)] to-[hsl(200,70%,45%)]">
+                    <img
+                      src="/ttm-logo.png"
+                      alt="Talking to Machines Lab"
+                      className="w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  <h3 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors mb-2">
+                    Talking to Machines
+                  </h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    Harnessing AI to enhance the power of experimental social science research to improve the human condition.
+                  </p>
+                </GlassCard>
+              </motion.a>
+            </div>
+          </div>
+        </section>
+
         {/* Join the Lab Section */}
         <section className="py-20 bg-[hsl(210,40%,98%)]">
           <div className="container mx-auto px-4 sm:px-6 lg:px-8">
