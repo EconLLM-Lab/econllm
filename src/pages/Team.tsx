@@ -18,12 +18,23 @@ import ContactSection from "@/components/ContactSection";
 // Helper to determine position priority for sorting
 const getPositionPriority = (position: string): number => {
   const lowerPosition = position.toLowerCase();
-  if (lowerPosition.includes("co-founder") || lowerPosition.includes("founder") || lowerPosition.includes("pi")) return 1;
+  if (lowerPosition.includes("co-founder") || lowerPosition.includes("founder") || lowerPosition.includes("pi") || lowerPosition.includes("director")) return 1;
   if (lowerPosition.includes("graduate") && !lowerPosition.includes("undergraduate")) {
     return lowerPosition.includes("lead") ? 2 : 3;
   }
   if (lowerPosition.includes("undergraduate")) return 4;
   return 5;
+};
+
+// Group label for section headers
+const getGroupLabel = (priority: number): string => {
+  switch (priority) {
+    case 1: return "Leadership";
+    case 2:
+    case 3: return "Graduate Researchers";
+    case 4: return "Undergraduate Researchers";
+    default: return "Team Members";
+  }
 };
 
 const Team = () => {
