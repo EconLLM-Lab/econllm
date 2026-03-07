@@ -265,7 +265,7 @@ const Team = () => {
                     <img
                       src="/ttm-circuit.png"
                       alt=""
-                      className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-55 transition-opacity duration-300"
+                      className="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:opacity-75 transition-opacity duration-300"
                     />
                     <img
                       src="/ttm-logo.png"
