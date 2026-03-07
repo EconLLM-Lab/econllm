@@ -270,7 +270,7 @@ const Team = () => {
                     <img
                       src="/ttm-logo.png"
                       alt="Talking to Machines Lab"
-                      className="relative w-3/4 h-3/4 mx-auto mt-3 object-contain opacity-95 group-hover:scale-105 transition-transform duration-300 drop-shadow-lg"
+                      className="relative w-full h-full object-cover opacity-95 group-hover:scale-105 transition-transform duration-300 drop-shadow-lg"
                     />
                   </div>
                   <h3 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors mb-2">
