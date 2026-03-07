@@ -18,23 +18,12 @@ import ContactSection from "@/components/ContactSection";
 // Helper to determine position priority for sorting
 const getPositionPriority = (position: string): number => {
   const lowerPosition = position.toLowerCase();
-  if (lowerPosition.includes("co-founder") || lowerPosition.includes("founder") || lowerPosition.includes("pi") || lowerPosition.includes("director")) return 1;
+  if (lowerPosition.includes("co-founder") || lowerPosition.includes("founder") || lowerPosition.includes("pi")) return 1;
   if (lowerPosition.includes("graduate") && !lowerPosition.includes("undergraduate")) {
     return lowerPosition.includes("lead") ? 2 : 3;
   }
   if (lowerPosition.includes("undergraduate")) return 4;
   return 5;
-};
-
-// Group label for section headers
-const getGroupLabel = (priority: number): string => {
-  switch (priority) {
-    case 1: return "Leadership";
-    case 2:
-    case 3: return "Graduate Researchers";
-    case 4: return "Undergraduate Researchers";
-    default: return "Team Members";
-  }
 };
 
 const Team = () => {
@@ -146,132 +135,95 @@ const Team = () => {
                 ))}
               </div>
             ) : (
-              (() => {
-                // Group members by their display group
-                const groups: { label: string; members: typeof teamMembers }[] = [];
-                let currentLabel = "";
-                teamMembers?.forEach((member) => {
-                  const priority = getPositionPriority(member.position);
-                  // Merge priorities 2 & 3 into one group
-                  const label = getGroupLabel(priority);
-                  if (label !== currentLabel) {
-                    groups.push({ label, members: [] });
-                    currentLabel = label;
-                  }
-                  groups[groups.length - 1].members!.push(member);
-                });
-
-                let globalIndex = 0;
-                return groups.map((group, groupIdx) => (
-                  <div key={group.label} className={groupIdx > 0 ? "mt-16" : ""}>
-                    <motion.div
-                      initial={{ opacity: 0, y: 10 }}
-                      whileInView={{ opacity: 1, y: 0 }}
-                      transition={{ duration: 0.4 }}
-                      viewport={{ once: true }}
-                      className="flex items-center gap-4 mb-8"
-                    >
-                      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
-                      <h3 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground whitespace-nowrap">
-                        {group.label}
-                      </h3>
-                      <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
-                    </motion.div>
-                    <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 ${group.label === "Leadership" ? "justify-items-center max-w-3xl mx-auto lg:grid-cols-2" : ""}`}>
-                      {group.members!.map((member) => {
-                        const idx = globalIndex++;
-                        return (
-                          <motion.div
-                            key={member.id}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.5, delay: (idx % 3) * 0.08 }}
-                            viewport={{ once: true }}
-                            className="h-full"
-                          >
-                            <GlassCard className="h-full p-6 group hover:shadow-xl transition-all duration-300">
-                              <div className="text-center pb-2 relative">
-                                <Avatar className="w-32 h-32 mx-auto mb-4 ring-2 ring-border ring-offset-2 ring-offset-background group-hover:ring-primary/30 transition-all duration-300">
-                                  <AvatarImage
-                                    src={
-                                      member.profile_image_url
-                                        ? member.profile_image_url.startsWith("http")
-                                          ? member.profile_image_url
-                                          : `https://rianylnoaoohrxhokexb.supabase.co/storage/v1/object/public/team-profile-images/${member.profile_image_url}`
-                                        : undefined
-                                    }
-                                    alt={member.name}
-                                    className="object-cover object-top"
-                                  />
-                                  <AvatarFallback className="bg-muted text-muted-foreground text-xl">
-                                    {member.name
-                                      .split(" ")
-                                      .map((n) => n[0])
-                                      .join("")}
-                                  </AvatarFallback>
-                                </Avatar>
-                                <h3 className="text-xl font-semibold text-foreground group-hover:text-foreground/90 transition-colors">
-                                  {member.name}
-                                </h3>
-                                <p className="text-primary font-medium">{member.position}</p>
-                                {member.institution && (
-                                  <p className="text-sm text-muted-foreground mt-1">{member.institution}</p>
-                                )}
-                              </div>
-                              <div>
-                                <div className="flex justify-center space-x-4 mt-4">
-                                  <TooltipProvider>
-                                    {member.linkedin_url && (
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <a href={member.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
-                                            <LinkedinIcon className="w-5 h-5" />
-                                          </a>
-                                        </TooltipTrigger>
-                                        <TooltipContent>LinkedIn Profile</TooltipContent>
-                                      </Tooltip>
-                                    )}
-                                    {member.website_url && (
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <a href={member.website_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
-                                            <Globe className="w-5 h-5" />
-                                          </a>
-                                        </TooltipTrigger>
-                                        <TooltipContent>Personal Website</TooltipContent>
-                                      </Tooltip>
-                                    )}
-                                    {member.email && (
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <a href={`mailto:${member.email}`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
-                                            <Mail className="w-5 h-5" />
-                                          </a>
-                                        </TooltipTrigger>
-                                        <TooltipContent>Email</TooltipContent>
-                                      </Tooltip>
-                                    )}
-                                    {member.medium_url && (
-                                      <Tooltip>
-                                        <TooltipTrigger asChild>
-                                          <a href={member.medium_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
-                                            <BookOpenText className="w-5 h-5" />
-                                          </a>
-                                        </TooltipTrigger>
-                                        <TooltipContent>Medium Blog</TooltipContent>
-                                      </Tooltip>
-                                    )}
-                                  </TooltipProvider>
-                                </div>
-                              </div>
-                            </GlassCard>
-                          </motion.div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                ));
-              })()
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                {teamMembers?.map((member, index) => (
+                  <motion.div
+                    key={member.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.5, delay: index * 0.08 }}
+                    viewport={{ once: true }}
+                    className="h-full"
+                  >
+                    <GlassCard className="h-full p-6 group hover:shadow-xl transition-all duration-300">
+                      <div className="text-center pb-2 relative">
+                        <Avatar className="w-32 h-32 mx-auto mb-4 ring-2 ring-border ring-offset-2 ring-offset-background group-hover:ring-primary/30 transition-all duration-300">
+                          <AvatarImage
+                            src={
+                              member.profile_image_url
+                                ? member.profile_image_url.startsWith("http")
+                                  ? member.profile_image_url
+                                  : `https://rianylnoaoohrxhokexb.supabase.co/storage/v1/object/public/team-profile-images/${member.profile_image_url}`
+                                : undefined
+                            }
+                            alt={member.name}
+                            className="object-cover object-top"
+                          />
+                          <AvatarFallback className="bg-muted text-muted-foreground text-xl">
+                            {member.name
+                              .split(" ")
+                              .map((n) => n[0])
+                              .join("")}
+                          </AvatarFallback>
+                        </Avatar>
+                        <h3 className="text-xl font-semibold text-foreground group-hover:text-foreground/90 transition-colors">
+                          {member.name}
+                        </h3>
+                        <p className="text-primary font-medium">{member.position}</p>
+                        {member.institution && (
+                          <p className="text-sm text-muted-foreground mt-1">{member.institution}</p>
+                        )}
+                      </div>
+                      <div>
+                        <div className="flex justify-center space-x-4 mt-4">
+                          <TooltipProvider>
+                            {member.linkedin_url && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <a href={member.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                    <LinkedinIcon className="w-5 h-5" />
+                                  </a>
+                                </TooltipTrigger>
+                                <TooltipContent>LinkedIn Profile</TooltipContent>
+                              </Tooltip>
+                            )}
+                            {member.website_url && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <a href={member.website_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                    <Globe className="w-5 h-5" />
+                                  </a>
+                                </TooltipTrigger>
+                                <TooltipContent>Personal Website</TooltipContent>
+                              </Tooltip>
+                            )}
+                            {member.email && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <a href={`mailto:${member.email}`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                    <Mail className="w-5 h-5" />
+                                  </a>
+                                </TooltipTrigger>
+                                <TooltipContent>Email</TooltipContent>
+                              </Tooltip>
+                            )}
+                            {member.medium_url && (
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <a href={member.medium_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                    <BookOpenText className="w-5 h-5" />
+                                  </a>
+                                </TooltipTrigger>
+                                <TooltipContent>Medium Blog</TooltipContent>
+                              </Tooltip>
+                            )}
+                          </TooltipProvider>
+                        </div>
+                      </div>
+                    </GlassCard>
+                  </motion.div>
+                ))}
+              </div>
             )}
           </div>
         </section>
