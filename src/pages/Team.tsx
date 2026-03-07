@@ -177,7 +177,7 @@ const Team = () => {
                       </h3>
                       <div className="h-px flex-1 bg-gradient-to-r from-transparent via-border to-transparent" />
                     </motion.div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div className={`grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 ${group.label === "Leadership" ? "justify-items-center max-w-3xl mx-auto lg:grid-cols-2" : ""}`}>
                       {group.members!.map((member) => {
                         const idx = globalIndex++;
                         return (
