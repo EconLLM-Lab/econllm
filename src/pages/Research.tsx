@@ -9,10 +9,12 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 type PaperType = "e-print" | "peer-reviewed" | "opinion" | "blog";
 
 const Research = () => {
+  usePageTitle("Research");
   const [selectedType, setSelectedType] = useState<PaperType | "all">("all");
 
   const { data: papers = [], isLoading } = useQuery({

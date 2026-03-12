@@ -26,6 +26,7 @@ type Workshop = {
 };
 
 const Workshops = () => {
+  usePageTitle("Workshops");
   const { isConnected, isChecking, errorMessage, checkConnection } = useDatabaseStatus();
 
   const { 

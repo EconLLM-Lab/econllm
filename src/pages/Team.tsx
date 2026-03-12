@@ -212,7 +212,7 @@ const Team = () => {
                             {member.medium_url && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <a href={member.medium_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                  <a href={member.medium_url} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} Medium blog`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
                                     <BookOpenText className="w-5 h-5" />
                                   </a>
                                 </TooltipTrigger>
