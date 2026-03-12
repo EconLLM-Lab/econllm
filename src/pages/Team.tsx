@@ -182,7 +182,7 @@ const Team = () => {
                             {member.linkedin_url && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <a href={member.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                  <a href={member.linkedin_url} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} LinkedIn profile`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
                                     <LinkedinIcon className="w-5 h-5" />
                                   </a>
                                 </TooltipTrigger>
