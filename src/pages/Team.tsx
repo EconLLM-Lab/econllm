@@ -192,7 +192,7 @@ const Team = () => {
                             {member.website_url && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <a href={member.website_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                  <a href={member.website_url} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} personal website`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
                                     <Globe className="w-5 h-5" />
                                   </a>
                                 </TooltipTrigger>
