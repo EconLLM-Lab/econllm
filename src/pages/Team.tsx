@@ -266,7 +266,7 @@ const Team = () => {
                   <div className="relative w-full h-32 rounded-lg overflow-hidden mb-5 bg-gradient-to-br from-[hsl(190,60%,35%)] to-[hsl(200,70%,45%)]">
                     <img
                       src="/ttm-circuit.png"
-                      alt=""
+                      alt="Decorative circuit board pattern"
                       className="absolute top-0 left-0 w-3/4 h-auto opacity-90 group-hover:opacity-100 transition-opacity duration-300"
                     />
                     <img
