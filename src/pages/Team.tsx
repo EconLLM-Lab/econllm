@@ -14,6 +14,7 @@ import {
 import { LinkedinIcon, Globe, Mail, BookOpenText, Users, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ContactSection from "@/components/ContactSection";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // Helper to determine position priority for sorting
 const getPositionPriority = (position: string): number => {
@@ -27,6 +28,7 @@ const getPositionPriority = (position: string): number => {
 };
 
 const Team = () => {
+  usePageTitle("Team");
   const { data: teamMembers, isLoading } = useQuery({
     queryKey: ["team-members"],
     queryFn: async () => {
@@ -180,7 +182,7 @@ const Team = () => {
                             {member.linkedin_url && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <a href={member.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                  <a href={member.linkedin_url} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} LinkedIn profile`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
                                     <LinkedinIcon className="w-5 h-5" />
                                   </a>
                                 </TooltipTrigger>
@@ -190,7 +192,7 @@ const Team = () => {
                             {member.website_url && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <a href={member.website_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                  <a href={member.website_url} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} personal website`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
                                     <Globe className="w-5 h-5" />
                                   </a>
                                 </TooltipTrigger>
@@ -200,7 +202,7 @@ const Team = () => {
                             {member.email && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <a href={`mailto:${member.email}`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                  <a href={`mailto:${member.email}`} aria-label={`Email ${member.name}`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
                                     <Mail className="w-5 h-5" />
                                   </a>
                                 </TooltipTrigger>
@@ -210,7 +212,7 @@ const Team = () => {
                             {member.medium_url && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <a href={member.medium_url} target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                  <a href={member.medium_url} target="_blank" rel="noopener noreferrer" aria-label={`${member.name} Medium blog`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
                                     <BookOpenText className="w-5 h-5" />
                                   </a>
                                 </TooltipTrigger>
@@ -264,7 +266,7 @@ const Team = () => {
                   <div className="relative w-full h-32 rounded-lg overflow-hidden mb-5 bg-gradient-to-br from-[hsl(190,60%,35%)] to-[hsl(200,70%,45%)]">
                     <img
                       src="/ttm-circuit.png"
-                      alt=""
+                      alt="Decorative circuit board pattern"
                       className="absolute top-0 left-0 w-3/4 h-auto opacity-90 group-hover:opacity-100 transition-opacity duration-300"
                     />
                     <img
