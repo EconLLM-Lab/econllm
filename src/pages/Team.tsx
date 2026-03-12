@@ -28,6 +28,7 @@ const getPositionPriority = (position: string): number => {
 };
 
 const Team = () => {
+  usePageTitle("Team");
   const { data: teamMembers, isLoading } = useQuery({
     queryKey: ["team-members"],
     queryFn: async () => {
