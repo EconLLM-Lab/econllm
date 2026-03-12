@@ -9,6 +9,7 @@ import { format } from "date-fns";
 
 const YOUTUBE_PLAYLIST_URL = "https://youtube.com/playlist?list=PLkIKkAhIlVXWhT-EiqZz_G9z1P6MXbSb3";
 import { useDatabaseStatus } from "@/hooks/useDatabaseStatus";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 type Workshop = {
   id: string;
