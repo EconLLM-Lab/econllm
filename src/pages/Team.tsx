@@ -14,6 +14,7 @@ import {
 import { LinkedinIcon, Globe, Mail, BookOpenText, Users, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ContactSection from "@/components/ContactSection";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 // Helper to determine position priority for sorting
 const getPositionPriority = (position: string): number => {
