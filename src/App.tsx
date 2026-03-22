@@ -44,7 +44,7 @@ const App = () => (
               <Route path="/" element={
                 <div className="min-h-screen bg-white">
                   <Navigation />
-                  <div className="pt-16"><Home /></div>
+                  <Home />
                 </div>
               } />
 
