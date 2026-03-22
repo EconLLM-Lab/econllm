@@ -76,7 +76,7 @@ const HeroSection = () => {
     <section
       ref={sectionRef}
       onMouseMove={handleMouseMove}
-      className="relative min-h-[95vh] flex items-center justify-center overflow-hidden"
+      className="relative min-h-[95vh] flex items-center justify-center overflow-hidden pt-20"
     >
       {/* Dynamic gradient background */}
       <div className="absolute inset-0 bg-gradient-to-br from-[hsl(222,47%,11%)] via-[hsl(221,83%,15%)] to-[hsl(270,50%,20%)]" />
