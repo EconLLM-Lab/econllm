@@ -54,9 +54,6 @@ const Workshops = () => {
         `)
         .order('date', { ascending: false });
 
-      console.log("Workshops data:", data);
-      console.log("Workshops error:", error);
-
       if (error) throw error;
       return data as Workshop[];
     },
