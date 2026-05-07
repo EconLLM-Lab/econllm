@@ -65,8 +65,10 @@ const Navigation = () => {
                 className={`relative px-1 py-2 text-sm font-medium transition-colors
                   ${
                     location.pathname === link.path
-                      ? 'text-primary'
-                      : 'text-foreground/70 hover:text-primary'
+                      ? scrolled ? 'text-primary' : 'text-white'
+                      : scrolled
+                        ? 'text-foreground/70 hover:text-primary'
+                        : 'text-white/80 hover:text-white'
                   }`}
               >
                 {link.name}
