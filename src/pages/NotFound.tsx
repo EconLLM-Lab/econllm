@@ -79,7 +79,7 @@ const NotFound = () => {
               </div>
               <div className="flex-1 text-left">
                 <p className="font-medium">{dbStatus}</p>
-                {dbStatusDetails && <p className="text-xs mt-1 opacity-80">{dbStatusDetails}</p>}
+                {dbStatusDetails && <p className="text-xs mt-1 opacity-80">Database temporarily unavailable.</p>}
               </div>
               <Button 
                 variant="outline" 
