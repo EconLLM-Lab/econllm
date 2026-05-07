@@ -37,7 +37,6 @@ const Workshops = () => {
   } = useQuery({
     queryKey: ["workshops"],
     queryFn: async () => {
-      console.log("Fetching workshops...");
       const { data, error } = await supabase
         .from("workshops")
         .select(`
