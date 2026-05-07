@@ -37,7 +37,6 @@ const Workshops = () => {
   } = useQuery({
     queryKey: ["workshops"],
     queryFn: async () => {
-      console.log("Fetching workshops...");
       const { data, error } = await supabase
         .from("workshops")
         .select(`
@@ -54,9 +53,6 @@ const Workshops = () => {
           )
         `)
         .order('date', { ascending: false });
-
-      console.log("Workshops data:", data);
-      console.log("Workshops error:", error);
 
       if (error) throw error;
       return data as Workshop[];
