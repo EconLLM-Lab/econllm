@@ -34,10 +34,10 @@ const Navigation = () => {
       initial={{ y: -100 }}
       animate={{ y: 0 }}
       transition={{ duration: 0.5 }}
-      className={`fixed w-full z-50 transition-all duration-300 ${
-        scrolled 
-          ? 'glass-prominent py-2' 
-          : 'bg-transparent py-4'
+      className={`fixed w-full z-50 transition-all duration-300 backdrop-blur-md border-b ${
+        scrolled
+          ? 'glass-prominent py-2 border-white/40'
+          : 'bg-[hsl(222,47%,11%)]/30 border-white/10 py-4'
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
