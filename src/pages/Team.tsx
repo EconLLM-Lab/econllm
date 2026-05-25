@@ -201,10 +201,10 @@ const Team = () => {
                                 <TooltipContent>Personal Website</TooltipContent>
                               </Tooltip>
                             )}
-                            {member.email && (
+                            {'email' in member && (member as { email?: string }).email && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <a href={`mailto:${member.email}`} aria-label={`Email ${member.name}`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                  <a href={`mailto:${(member as { email?: string }).email}`} aria-label={`Email ${member.name}`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
                                     <Mail className="w-5 h-5" />
                                   </a>
                                 </TooltipTrigger>
