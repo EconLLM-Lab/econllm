@@ -32,7 +32,9 @@ const Team = () => {
   const { data: teamMembers, isLoading } = useQuery({
     queryKey: ["team-members"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("team_members").select("*");
+      const { data, error } = await supabase
+        .from("team_members")
+        .select("id, name, position, institution, profile_image_url, linkedin_url, website_url, medium_url, created_at, updated_at");
       if (error) throw error;
       return data.sort((a, b) => {
         const priorityA = getPositionPriority(a.position);
