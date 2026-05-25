@@ -32,7 +32,9 @@ const Team = () => {
   const { data: teamMembers, isLoading } = useQuery({
     queryKey: ["team-members"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("team_members").select("*");
+      const { data, error } = await supabase
+        .from("team_members")
+        .select("id, name, position, institution, profile_image_url, linkedin_url, website_url, medium_url, created_at, updated_at");
       if (error) throw error;
       return data.sort((a, b) => {
         const priorityA = getPositionPriority(a.position);
@@ -199,10 +201,10 @@ const Team = () => {
                                 <TooltipContent>Personal Website</TooltipContent>
                               </Tooltip>
                             )}
-                            {member.email && (
+                            {'email' in member && (member as { email?: string }).email && (
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <a href={`mailto:${member.email}`} aria-label={`Email ${member.name}`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
+                                  <a href={`mailto:${(member as { email?: string }).email}`} aria-label={`Email ${member.name}`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
                                     <Mail className="w-5 h-5" />
                                   </a>
                                 </TooltipTrigger>
