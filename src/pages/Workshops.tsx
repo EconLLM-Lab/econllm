@@ -130,6 +130,21 @@ const Workshops = () => {
 
   return (
     <div className="min-h-screen">
+      <Seo
+        title="Workshops"
+        description="Recorded talks, tutorials, and conference workshops from EconLLM Lab on integrating large language models into economics research."
+        path="/workshops"
+        jsonLd={(workshops || []).map((w: Workshop) => ({
+          "@context": "https://schema.org",
+          "@type": "VideoObject",
+          name: w.title,
+          description: w.description,
+          uploadDate: w.date,
+          contentUrl: w.youtube_url || undefined,
+          embedUrl: w.youtube_url || undefined,
+          thumbnailUrl: w.youtube_url ? getYouTubeThumbnail(w.youtube_url) : undefined,
+        }))}
+      />
       <section className="relative pt-24 pb-20 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-[hsl(222,47%,11%)] via-[hsl(221,83%,15%)] to-[hsl(270,50%,20%)]" />
         <div className="absolute inset-0 bg-grid-pattern opacity-[0.04]" />
