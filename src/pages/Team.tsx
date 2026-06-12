@@ -258,39 +258,53 @@ const Team = () => {
               </p>
             </motion.div>
 
-            <div className="flex justify-center max-w-4xl mx-auto">
-              <motion.a
-                href="https://talkingtomachines.org/"
-                target="_blank"
-                rel="noopener noreferrer"
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5 }}
-                viewport={{ once: true }}
-                className="block"
-              >
-                <GlassCard className="p-6 h-full group hover:shadow-xl transition-all duration-300 flex flex-col items-center text-center">
-                  <div className="relative w-full h-32 rounded-lg overflow-hidden mb-5 bg-gradient-to-br from-[hsl(190,60%,35%)] to-[hsl(200,70%,45%)]">
-                    <img
-                      src="/ttm-circuit.png"
-                      alt="Decorative circuit board pattern"
-                      className="absolute top-0 left-0 w-3/4 h-auto opacity-90 group-hover:opacity-100 transition-opacity duration-300"
-                    />
-                    <img
-                      src="/ttm-logo.png"
-                      alt="Talking to Machines Lab"
-                      className="relative w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-300"
-                    />
-                  </div>
-                  <h3 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors mb-2">
-                    Talking to Machines
-                  </h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    Harnessing AI to enhance the power of experimental social science research to improve the human condition.
-                  </p>
-                </GlassCard>
-              </motion.a>
-            </div>
+            {affiliateLabs.length === 0 ? (
+              <p className="text-center text-sm text-muted-foreground">No affiliate labs listed yet.</p>
+            ) : (
+              <div className={`grid gap-6 max-w-4xl mx-auto ${affiliateLabs.length === 1 ? 'sm:max-w-md' : 'sm:grid-cols-2'}`}>
+                {affiliateLabs.map((lab, idx) => {
+                  const CardWrap: any = lab.url ? motion.a : motion.div;
+                  const linkProps = lab.url
+                    ? { href: lab.url, target: "_blank", rel: "noopener noreferrer" }
+                    : {};
+                  return (
+                    <CardWrap
+                      key={lab.id}
+                      {...linkProps}
+                      initial={{ opacity: 0, y: 20 }}
+                      whileInView={{ opacity: 1, y: 0 }}
+                      transition={{ duration: 0.5, delay: idx * 0.08 }}
+                      viewport={{ once: true }}
+                      className="block"
+                    >
+                      <GlassCard className="p-6 h-full group hover:shadow-xl transition-all duration-300 flex flex-col items-center text-center">
+                        <div className="relative w-full h-32 rounded-lg overflow-hidden mb-5 bg-gradient-to-br from-[hsl(190,60%,35%)] to-[hsl(200,70%,45%)]">
+                          {lab.image_url ? (
+                            <img
+                              src={lab.image_url}
+                              alt={lab.name}
+                              className="relative w-full h-full object-cover opacity-90 group-hover:scale-105 transition-transform duration-300"
+                            />
+                          ) : (
+                            <div className="absolute inset-0 flex items-center justify-center text-white/80 font-semibold text-lg">
+                              {lab.name}
+                            </div>
+                          )}
+                        </div>
+                        <h3 className="text-lg font-semibold text-foreground group-hover:text-primary transition-colors mb-2">
+                          {lab.name}
+                        </h3>
+                        {lab.description && (
+                          <p className="text-sm text-muted-foreground leading-relaxed">
+                            {lab.description}
+                          </p>
+                        )}
+                      </GlassCard>
+                    </CardWrap>
+                  );
+                })}
+              </div>
+            )}
           </div>
         </section>
 
