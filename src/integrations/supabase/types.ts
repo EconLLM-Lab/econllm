@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      affiliate_labs: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          image_url: string | null
+          name: string
+          sort_order: number
+          updated_at: string
+          url: string | null
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name: string
+          sort_order?: number
+          updated_at?: string
+          url?: string | null
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          name?: string
+          sort_order?: number
+          updated_at?: string
+          url?: string | null
+        }
+        Relationships: []
+      }
       contact_submissions: {
         Row: {
           created_at: string
@@ -76,31 +109,43 @@ export type Database = {
       }
       research_projects: {
         Row: {
+          arxiv_id: string | null
           created_at: string
           description: string
+          doi: string | null
           id: string
           paper_url: string | null
+          published_year: number | null
           title: string
           type: string
           updated_at: string
+          venue: string | null
         }
         Insert: {
+          arxiv_id?: string | null
           created_at?: string
           description: string
+          doi?: string | null
           id?: string
           paper_url?: string | null
+          published_year?: number | null
           title: string
           type: string
           updated_at?: string
+          venue?: string | null
         }
         Update: {
+          arxiv_id?: string | null
           created_at?: string
           description?: string
+          doi?: string | null
           id?: string
           paper_url?: string | null
+          published_year?: number | null
           title?: string
           type?: string
           updated_at?: string
+          venue?: string | null
         }
         Relationships: []
       }
