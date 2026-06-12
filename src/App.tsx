@@ -22,6 +22,7 @@ const AdminDashboard = lazy(() => import("./pages/admin/Index"));
 const TeamAdmin = lazy(() => import("./pages/admin/TeamAdmin"));
 const ResearchAdmin = lazy(() => import("./pages/admin/ResearchAdmin"));
 const WorkshopsAdmin = lazy(() => import("./pages/admin/WorkshopsAdmin"));
+const SubmissionsAdmin = lazy(() => import("./pages/admin/SubmissionsAdmin"));
 
 const queryClient = new QueryClient();
 
@@ -88,6 +89,9 @@ const App = () => (
               } />
               <Route path="/admin/workshops" element={
                 <ProtectedRoute><WorkshopsAdmin /></ProtectedRoute>
+              } />
+              <Route path="/admin/submissions" element={
+                <ProtectedRoute><SubmissionsAdmin /></ProtectedRoute>
               } />
               
               {/* Catch-all */}
