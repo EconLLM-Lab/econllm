@@ -27,6 +27,8 @@ const getPositionPriority = (position: string): number => {
   return 5;
 };
 
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
+
 const Team = () => {
   usePageTitle("Team");
   const { data: teamMembers, isLoading } = useQuery({
@@ -42,6 +44,19 @@ const Team = () => {
         if (priorityA !== priorityB) return priorityA - priorityB;
         return a.name.localeCompare(b.name);
       });
+    },
+  });
+
+  const { data: affiliateLabs = [] } = useQuery({
+    queryKey: ["affiliate-labs"],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("affiliate_labs")
+        .select("id, name, description, url, image_url, sort_order")
+        .order("sort_order", { ascending: true })
+        .order("name", { ascending: true });
+      if (error) throw error;
+      return data;
     },
   });
 
