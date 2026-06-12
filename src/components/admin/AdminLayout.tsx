@@ -7,6 +7,7 @@ import {
   FileText, 
   Video, 
   Inbox,
+  Building2,
   LogOut,
   ChevronRight,
   Home
@@ -25,6 +26,7 @@ const navItems = [
   { href: '/admin/team', label: 'Team Members', icon: Users },
   { href: '/admin/research', label: 'Research Papers', icon: FileText },
   { href: '/admin/workshops', label: 'Workshops', icon: Video },
+  { href: '/admin/affiliate-labs', label: 'Affiliate Labs', icon: Building2 },
 ];
 
 export function AdminLayout({ children, title, description }: AdminLayoutProps) {
