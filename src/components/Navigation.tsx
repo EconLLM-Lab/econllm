@@ -27,6 +27,7 @@ const Navigation = () => {
     { name: 'Research', path: '/research' },
     { name: 'Team', path: '/team' },
     { name: 'Workshops', path: '/workshops' },
+    { name: 'Contact', path: '/contact' },
   ];
 
   return (

@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/tooltip";
 import { LinkedinIcon, Globe, BookOpenText, Users, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import ContactSection from "@/components/ContactSection";
+
 import { usePageTitle } from "@/hooks/usePageTitle";
 
 // Helper to determine position priority for sorting
@@ -367,7 +367,7 @@ const Team = () => {
           </div>
         </section>
 
-        <ContactSection />
+        
       </div>
     </div>
   );

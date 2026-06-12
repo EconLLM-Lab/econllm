@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, BookOpenText, FlaskConical, Brain, ArrowUpRight } from "lucide-react";
-import ContactSection from "@/components/ContactSection";
+
 
 import { GlassCard } from "@/components/ui/glass-card";
 import { useQuery } from "@tanstack/react-query";
@@ -28,6 +28,7 @@ const Research = () => {
           description,
           paper_url,
           type,
+          created_at,
           research_project_authors (
             team_members (
               name
@@ -40,6 +41,7 @@ const Research = () => {
 
       return data.map(paper => ({
         ...paper,
+        year: new Date(paper.created_at).getFullYear(),
         authors: paper.research_project_authors?.map(
           (rpa: any) => rpa.team_members.name
         ) || []
@@ -209,78 +211,26 @@ const Research = () => {
               ))}
             </div>
 
-            {/* Papers grid */}
-            <div className="grid gap-6 max-w-4xl mx-auto">
+            {/* Papers grouped by year */}
+            <div className="max-w-4xl mx-auto">
               {isLoading ? (
-                Array.from({ length: 3 }).map((_, index) => (
-                  <GlassCard key={index} className="p-6">
-                    <div className="flex items-center gap-3 mb-4">
-                      <Skeleton className="h-10 w-10 rounded-xl" />
-                      <div className="flex-1">
-                        <Skeleton className="h-5 w-3/4 mb-2" />
-                        <Skeleton className="h-3 w-1/3" />
+                <div className="grid gap-6">
+                  {Array.from({ length: 3 }).map((_, index) => (
+                    <GlassCard key={index} className="p-6">
+                      <div className="flex items-center gap-3 mb-4">
+                        <Skeleton className="h-10 w-10 rounded-xl" />
+                        <div className="flex-1">
+                          <Skeleton className="h-5 w-3/4 mb-2" />
+                          <Skeleton className="h-3 w-1/3" />
+                        </div>
+                        <Skeleton className="h-6 w-20 rounded-full" />
                       </div>
-                      <Skeleton className="h-6 w-20 rounded-full" />
-                    </div>
-                    <Skeleton className="h-4 w-full mb-2" />
-                    <Skeleton className="h-4 w-2/3" />
-                  </GlassCard>
-                ))
-              ) : filteredPapers.map((paper, index) => (
-                <motion.div
-                  key={paper.id}
-                  initial={{ opacity: 0, y: 20 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: index * 0.08 }}
-                  viewport={{ once: true }}
-                >
-                  <GlassCard className="p-6 group hover:shadow-xl transition-all duration-300">
-                    {/* Header row */}
-                    <div className="flex items-start gap-4 mb-4">
-                      <div className="w-10 h-10 rounded-xl glass-subtle flex items-center justify-center shrink-0 group-hover:border-primary/30 transition-colors">
-                        {getIconForPaperType(paper.type)}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-semibold text-foreground group-hover:text-foreground/80 transition-colors leading-tight mb-1">
-                          {paper.title}
-                        </h3>
-                        {paper.authors.length > 0 && (
-                          <p className="text-sm text-muted-foreground">
-                            {paper.authors.join(", ")}
-                          </p>
-                        )}
-                      </div>
-                      <Badge
-                        className={`capitalize shrink-0 border text-xs font-medium ${getBadgeStyle(paper.type)}`}
-                      >
-                        {paper.type}
-                      </Badge>
-                    </div>
-
-                    {/* Description */}
-                    <p className="text-muted-foreground text-sm leading-relaxed mb-5 pl-14">
-                      {paper.description}
-                    </p>
-
-                    {/* Action */}
-                    {paper.paper_url && (
-                      <div className="pl-14">
-                        <a
-                          href={paper.paper_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors group/link"
-                        >
-                          Read Paper
-                          <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-                        </a>
-                      </div>
-                    )}
-                  </GlassCard>
-                </motion.div>
-              ))}
-
-              {!isLoading && filteredPapers.length === 0 && (
+                      <Skeleton className="h-4 w-full mb-2" />
+                      <Skeleton className="h-4 w-2/3" />
+                    </GlassCard>
+                  ))}
+                </div>
+              ) : filteredPapers.length === 0 ? (
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -288,12 +238,85 @@ const Research = () => {
                 >
                   <p className="text-muted-foreground text-lg">No papers found for this category.</p>
                 </motion.div>
+              ) : (
+                Array.from(
+                  filteredPapers.reduce((acc, paper) => {
+                    const year = (paper as { year: number }).year;
+                    if (!acc.has(year)) acc.set(year, []);
+                    acc.get(year)!.push(paper);
+                    return acc;
+                  }, new Map<number, typeof filteredPapers>())
+                )
+                  .sort(([a], [b]) => b - a)
+                  .map(([year, yearPapers]) => (
+                    <div key={year} className="mb-12 last:mb-0">
+                      <div className="flex items-center gap-4 mb-6">
+                        <h2 className="text-2xl font-bold text-foreground">{year}</h2>
+                        <div className="h-px flex-1 bg-gradient-to-r from-border to-transparent" />
+                        <span className="text-sm text-muted-foreground">
+                          {yearPapers.length} {yearPapers.length === 1 ? "paper" : "papers"}
+                        </span>
+                      </div>
+                      <div className="grid gap-6">
+                        {yearPapers.map((paper, index) => (
+                          <motion.div
+                            key={paper.id}
+                            initial={{ opacity: 0, y: 20 }}
+                            whileInView={{ opacity: 1, y: 0 }}
+                            transition={{ duration: 0.5, delay: index * 0.06 }}
+                            viewport={{ once: true }}
+                          >
+                            <GlassCard className="p-6 group hover:shadow-xl transition-all duration-300">
+                              <div className="flex items-start gap-4 mb-4">
+                                <div className="w-10 h-10 rounded-xl glass-subtle flex items-center justify-center shrink-0 group-hover:border-primary/30 transition-colors">
+                                  {getIconForPaperType(paper.type)}
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <h3 className="text-lg font-semibold text-foreground group-hover:text-foreground/80 transition-colors leading-tight mb-1">
+                                    {paper.title}
+                                  </h3>
+                                  {paper.authors.length > 0 && (
+                                    <p className="text-sm text-muted-foreground">
+                                      {paper.authors.join(", ")}
+                                    </p>
+                                  )}
+                                </div>
+                                <Badge
+                                  className={`capitalize shrink-0 border text-xs font-medium ${getBadgeStyle(paper.type)}`}
+                                >
+                                  {paper.type}
+                                </Badge>
+                              </div>
+
+                              <p className="text-muted-foreground text-sm leading-relaxed mb-5 pl-14">
+                                {paper.description}
+                              </p>
+
+                              {paper.paper_url && (
+                                <div className="pl-14">
+                                  <a
+                                    href={paper.paper_url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors group/link"
+                                  >
+                                    Read Paper
+                                    <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
+                                  </a>
+                                </div>
+                              )}
+                            </GlassCard>
+                          </motion.div>
+                        ))}
+                      </div>
+                    </div>
+                  ))
               )}
             </div>
           </div>
         </section>
 
-        <ContactSection />
+        
       </div>
     </div>
   );
