@@ -12,6 +12,7 @@ const FeaturedWork = () => {
       const { data: research } = await supabase
         .from("research_projects")
         .select("*")
+        .order("created_at", { ascending: false })
         .limit(3);
 
       return {
