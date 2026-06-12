@@ -112,6 +112,10 @@ export function ResearchPaperForm({
       type: undefined,
       description: '',
       paper_url: '',
+      published_year: undefined,
+      doi: '',
+      arxiv_id: '',
+      venue: '',
       author_ids: [],
     },
   });
@@ -123,6 +127,10 @@ export function ResearchPaperForm({
         type: paper.type as FormValues['type'],
         description: paper.description,
         paper_url: paper.paper_url || '',
+        published_year: paper.published_year ?? undefined,
+        doi: paper.doi || '',
+        arxiv_id: paper.arxiv_id || '',
+        venue: paper.venue || '',
         author_ids: existingAuthorIds,
       });
     } else {
@@ -131,6 +139,10 @@ export function ResearchPaperForm({
         type: undefined,
         description: '',
         paper_url: '',
+        published_year: undefined,
+        doi: '',
+        arxiv_id: '',
+        venue: '',
         author_ids: [],
       });
     }
