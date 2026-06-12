@@ -1,76 +1,85 @@
 import { ArrowRight, Zap } from "lucide-react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { Link } from "react-router-dom";
-import { useRef, useCallback } from "react";
+import { useRef, useCallback, useEffect, useState } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 const HeroSection = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const isMobile = useIsMobile();
+  const [isScrolling, setIsScrolling] = useState(false);
 
-  // Raw mouse position (0-1 normalized)
+  // Normalized cursor position (0..1)
   const mouseX = useMotionValue(0.5);
   const mouseY = useMotionValue(0.5);
 
-  // Spring configs for different "masses"
+  // Springs — different "masses" for parallax depth
   const heavy = { stiffness: 30, damping: 20, mass: 3 };
   const medium = { stiffness: 50, damping: 18, mass: 2 };
   const light = { stiffness: 80, damping: 15, mass: 1.2 };
   const glow = { stiffness: 60, damping: 25, mass: 1.5 };
 
-  // Sprung values per orb
-  const springX1 = useSpring(mouseX, heavy);
-  const springY1 = useSpring(mouseY, heavy);
-  const springX2 = useSpring(mouseX, medium);
-  const springY2 = useSpring(mouseY, medium);
-  const springX3 = useSpring(mouseX, light);
-  const springY3 = useSpring(mouseY, light);
-  const glowX = useSpring(mouseX, glow);
-  const glowY = useSpring(mouseY, glow);
+  const sx1 = useSpring(mouseX, heavy);
+  const sy1 = useSpring(mouseY, heavy);
+  const sx2 = useSpring(mouseX, medium);
+  const sy2 = useSpring(mouseY, medium);
+  const sx3 = useSpring(mouseX, light);
+  const sy3 = useSpring(mouseY, light);
+  const gx = useSpring(mouseX, glow);
+  const gy = useSpring(mouseY, glow);
 
-  // Orb 1 (heavy, top-left) — pulled ~80px toward cursor
-  const orb1X = useTransform(springX1, [0, 1], [-32 - 40, -32 + 40]);
-  const orb1Y = useTransform(springY1, [0, 1], [-32 - 40, -32 + 40]);
+  // Parallax offsets (pixels) — applied as transform: translate (compositor only)
+  const orb1X = useTransform(sx1, [0, 1], [-40, 40]);
+  const orb1Y = useTransform(sy1, [0, 1], [-40, 40]);
+  const orb2X = useTransform(sx2, [0, 1], [30, -30]); // inverted (right-anchored)
+  const orb2Y = useTransform(sy2, [0, 1], [-30, 30]);
+  const orb3X = useTransform(sx3, [0, 1], [-25, 25]);
+  const orb3Y = useTransform(sy3, [0, 1], [25, -25]); // inverted (bottom-anchored)
 
-  // Orb 2 (medium, right) — pulled ~60px
-  const orb2X = useTransform(springX2, [0, 1], [0 - 30, 0 + 30]);
-  const orb2Y = useTransform(springY2, [0, 1], [0 - 30, 0 + 30]);
+  // Glow translate (centered via -50% then offset toward cursor)
+  const glowTX = useTransform(gx, (v) => `calc(${v * 100}vw - 50%)`);
+  const glowTY = useTransform(gy, (v) => `calc(${v * 100}vh - 50%)`);
 
-  // Orb 3 (light, bottom) — pulled ~50px
-  const orb3X = useTransform(springX3, [0, 1], [0 - 25, 0 + 25]);
-  const orb3Y = useTransform(springY3, [0, 1], [0 - 25, 0 + 25]);
-
-  // Glow position in %
-  const glowLeft = useTransform(glowX, [0, 1], ["0%", "100%"]);
-  const glowTop = useTransform(glowY, [0, 1], ["0%", "100%"]);
-
-  // Grid mask position in %
-  const gridMaskX = useTransform(glowX, (v) => `${v * 100}%`);
-  const gridMaskY = useTransform(glowY, (v) => `${v * 100}%`);
-
-  // Pre-compute mask image as a motion value (hooks can't be called in JSX)
-  const gridMaskImage = useTransform(
-    [gridMaskX, gridMaskY],
-    ([x, y]) =>
-      `radial-gradient(600px circle at ${x} ${y}, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.03) 50%, transparent 80%)`
-  );
-
-  // Pre-compute orb2/orb3 derived styles
-  const orb2Right = useTransform(orb2X, (v) => -v);
-  const orb2Top = useTransform(orb2Y, (v) => `calc(33% + ${v}px)`);
-  const orb3Left = useTransform(orb3X, (v) => `calc(33% + ${v}px)`);
-  const orb3Bottom = useTransform(orb3Y, (v) => `calc(80px + ${-v}px)`);
-
+  // rAF-throttled cursor tracking
+  const rafRef = useRef<number | null>(null);
+  const pendingRef = useRef<{ x: number; y: number } | null>(null);
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {
-      if (isMobile) return;
+      if (isMobile || isScrolling) return;
       const rect = sectionRef.current?.getBoundingClientRect();
       if (!rect) return;
-      mouseX.set((e.clientX - rect.left) / rect.width);
-      mouseY.set((e.clientY - rect.top) / rect.height);
+      pendingRef.current = {
+        x: (e.clientX - rect.left) / rect.width,
+        y: (e.clientY - rect.top) / rect.height,
+      };
+      if (rafRef.current != null) return;
+      rafRef.current = requestAnimationFrame(() => {
+        rafRef.current = null;
+        const p = pendingRef.current;
+        if (!p) return;
+        mouseX.set(p.x);
+        mouseY.set(p.y);
+      });
     },
-    [isMobile, mouseX, mouseY]
+    [isMobile, isScrolling, mouseX, mouseY]
   );
+
+  // Pause expensive mask + cursor reactivity while scrolling
+  useEffect(() => {
+    if (isMobile) return;
+    let timeout: ReturnType<typeof setTimeout> | null = null;
+    const onScroll = () => {
+      setIsScrolling(true);
+      if (timeout) clearTimeout(timeout);
+      timeout = setTimeout(() => setIsScrolling(false), 150);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (timeout) clearTimeout(timeout);
+      if (rafRef.current != null) cancelAnimationFrame(rafRef.current);
+    };
+  }, [isMobile]);
 
   return (
     <section
@@ -78,31 +87,20 @@ const HeroSection = () => {
       onMouseMove={handleMouseMove}
       className="relative min-h-[95vh] flex items-center justify-center overflow-hidden pt-20"
     >
-      {/* Dynamic gradient background */}
+      {/* Static gradient background */}
       <div className="absolute inset-0 bg-gradient-to-br from-[hsl(222,47%,11%)] via-[hsl(221,83%,15%)] to-[hsl(270,50%,20%)]" />
 
-      {/* Animated grid with cursor-reactive mask */}
-      {!isMobile ? (
-        <motion.div
-          className="absolute inset-0 bg-grid-pattern"
-          style={{
-            WebkitMaskImage: gridMaskImage,
-            maskImage: gridMaskImage,
-          }}
-        />
-      ) : (
-        <div className="absolute inset-0 bg-grid-pattern opacity-[0.04]" />
-      )}
+      {/* Subtle grid (cheap, no cursor-reactive mask that repaints on scroll) */}
+      <div className="absolute inset-0 bg-grid-pattern opacity-[0.04] pointer-events-none" />
 
-      {/* Gravitational lensing glow */}
+      {/* Gravitational glow — compositor-only transforms */}
       {!isMobile && (
         <motion.div
-          className="absolute w-[400px] h-[400px] rounded-full pointer-events-none"
+          aria-hidden
+          className="absolute top-0 left-0 w-[400px] h-[400px] rounded-full pointer-events-none will-change-transform"
           style={{
-            left: glowLeft,
-            top: glowTop,
-            x: "-50%",
-            y: "-50%",
+            x: glowTX,
+            y: glowTY,
             background:
               "radial-gradient(circle, hsl(221 83% 53% / 0.12) 0%, hsl(270 70% 60% / 0.06) 40%, transparent 70%)",
             filter: "blur(40px)",
@@ -110,17 +108,14 @@ const HeroSection = () => {
         />
       )}
 
-      {/* Floating orbs — cursor-reactive on desktop, ambient on mobile */}
+      {/* Floating orbs — pure transforms, no layout-property animation */}
       <motion.div
-        className="absolute w-[500px] h-[500px] rounded-full blur-[120px] bg-[hsl(221,83%,53%)] opacity-20"
-        style={
-          !isMobile
-            ? { left: orb1X, top: orb1Y }
-            : undefined
-        }
+        aria-hidden
+        className="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full blur-[100px] bg-[hsl(221,83%,53%)] opacity-20 pointer-events-none will-change-transform"
+        style={!isMobile ? { x: orb1X, y: orb1Y } : undefined}
         animate={
           isMobile
-            ? { x: [0, 40, 0], y: [0, 60, 0], scale: [1, 1.1, 1] }
+            ? { x: [0, 40, 0], y: [0, 60, 0] }
             : undefined
         }
         transition={
@@ -131,18 +126,12 @@ const HeroSection = () => {
       />
 
       <motion.div
-        className="absolute w-[400px] h-[400px] rounded-full blur-[100px] bg-[hsl(270,70%,60%)] opacity-[0.15]"
-        style={
-          !isMobile
-            ? {
-                right: orb2Right,
-                top: orb2Top,
-              }
-            : undefined
-        }
+        aria-hidden
+        className="absolute top-1/3 -right-32 w-[400px] h-[400px] rounded-full blur-[90px] bg-[hsl(270,70%,60%)] opacity-[0.15] pointer-events-none will-change-transform"
+        style={!isMobile ? { x: orb2X, y: orb2Y } : undefined}
         animate={
           isMobile
-            ? { x: [0, -50, 0], y: [0, 30, 0], scale: [1, 1.15, 1] }
+            ? { x: [0, -50, 0], y: [0, 30, 0] }
             : undefined
         }
         transition={
@@ -153,15 +142,9 @@ const HeroSection = () => {
       />
 
       <motion.div
-        className="absolute w-[300px] h-[300px] rounded-full blur-[80px] bg-[hsl(200,80%,50%)] opacity-10"
-        style={
-          !isMobile
-            ? {
-                left: orb3Left,
-                bottom: orb3Bottom,
-              }
-            : undefined
-        }
+        aria-hidden
+        className="absolute bottom-20 left-1/3 w-[300px] h-[300px] rounded-full blur-[80px] bg-[hsl(200,80%,50%)] opacity-10 pointer-events-none will-change-transform"
+        style={!isMobile ? { x: orb3X, y: orb3Y } : undefined}
         animate={
           isMobile
             ? { x: [0, 30, 0], y: [0, -40, 0] }
@@ -181,7 +164,6 @@ const HeroSection = () => {
           transition={{ duration: 0.9, ease: "easeOut" }}
           className="text-center max-w-4xl mx-auto"
         >
-          {/* Badge */}
           <motion.div
             initial={{ opacity: 0, scale: 0.8 }}
             animate={{ opacity: 1, scale: 1 }}

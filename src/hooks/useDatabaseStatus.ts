@@ -45,7 +45,9 @@ const checkSupabaseConnection = async () => {
 };
 
 export const useDatabaseStatus = (autoCheck = true): DatabaseStatus => {
-  const [isConnected, setIsConnected] = useState<boolean>(false);
+  // Optimistic default — avoids a flash of the "connection error" UI
+  // on first paint, before the initial probe resolves.
+  const [isConnected, setIsConnected] = useState<boolean>(true);
   const [isChecking, setIsChecking] = useState<boolean>(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
