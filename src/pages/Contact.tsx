@@ -1,5 +1,5 @@
-import { motion } from "framer-motion";
-import { Mail, MapPin, GithubIcon, University, Send } from "lucide-react";
+import { motion, useReducedMotion } from "framer-motion";
+import { Mail, MapPin, GithubIcon, University, Send, Loader2, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -7,28 +7,65 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { supabase } from "@/integrations/supabase/client";
+import { z } from "zod";
+
+const contactSchema = z.object({
+  name: z.string().trim().min(1, "Name is required").max(100, "Name must be under 100 characters"),
+  email: z.string().trim().email("Please enter a valid email").max(255, "Email must be under 255 characters"),
+  message: z.string().trim().min(10, "Please write at least 10 characters").max(5000, "Message must be under 5000 characters"),
+});
 
 const Contact = () => {
   usePageTitle("Contact");
   const { toast } = useToast();
+  const reduceMotion = useReducedMotion();
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [sending, setSending] = useState(false);
+  const [sent, setSent] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.email.trim() || !formData.message.trim()) {
-      toast({ title: "Please fill in all fields", variant: "destructive" });
+    setErrors({});
+
+    const parsed = contactSchema.safeParse(formData);
+    if (!parsed.success) {
+      const fieldErrors: Record<string, string> = {};
+      parsed.error.issues.forEach((i) => {
+        if (i.path[0]) fieldErrors[i.path[0] as string] = i.message;
+      });
+      setErrors(fieldErrors);
       return;
     }
+
     setSending(true);
-    // Open mailto as fallback
-    const subject = encodeURIComponent(`Contact from ${formData.name}`);
-    const body = encodeURIComponent(`Name: ${formData.name}\nEmail: ${formData.email}\n\n${formData.message}`);
-    window.open(`mailto:econllmlabcgu@gmail.com?subject=${subject}&body=${body}`);
+    const { error } = await supabase.from("contact_submissions").insert({
+      name: parsed.data.name,
+      email: parsed.data.email,
+      message: parsed.data.message,
+    });
     setSending(false);
-    toast({ title: "Email client opened!", description: "Send the email from your mail app." });
+
+    if (error) {
+      toast({
+        title: "Couldn't send your message",
+        description: "Please try again in a moment, or email us directly.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setSent(true);
     setFormData({ name: "", email: "", message: "" });
+    toast({
+      title: "Message received",
+      description: "Thanks — we'll be in touch soon.",
+    });
   };
+
+  const msgChars = formData.message.length;
+  const orbAnim = reduceMotion ? undefined : { x: [0, 40, 0], y: [0, 60, 0] };
 
   return (
     <div className="min-h-screen overflow-hidden">
@@ -37,12 +74,12 @@ const Contact = () => {
         <div className="absolute inset-0 bg-gradient-to-br from-[hsl(222,47%,11%)] via-[hsl(221,83%,15%)] to-[hsl(270,50%,20%)]" />
         <motion.div
           className="absolute w-[500px] h-[500px] rounded-full blur-[120px] bg-[hsl(221,83%,53%)] opacity-20 -top-32 -left-32"
-          animate={{ x: [0, 40, 0], y: [0, 60, 0] }}
+          animate={orbAnim}
           transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
           className="absolute w-[400px] h-[400px] rounded-full blur-[100px] bg-[hsl(270,70%,60%)] opacity-[0.15] top-1/3 right-0"
-          animate={{ x: [0, -50, 0], y: [0, 30, 0] }}
+          animate={reduceMotion ? undefined : { x: [0, -50, 0], y: [0, 30, 0] }}
           transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
         />
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -52,28 +89,23 @@ const Contact = () => {
             transition={{ duration: 0.6 }}
             className="max-w-3xl mx-auto text-center"
           >
-            <motion.span
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.4, delay: 0.1 }}
-              className="inline-block px-4 py-1.5 mb-6 text-sm font-medium rounded-full border border-white/15 bg-white/10 backdrop-blur-md text-white/90"
-            >
+            <span className="inline-block px-4 py-1.5 mb-6 text-sm font-medium rounded-full border border-white/15 bg-white/10 backdrop-blur-md text-white/90">
               Get in Touch
-            </motion.span>
+            </span>
             <h1 className="text-4xl sm:text-5xl font-bold mb-6">
               <span className="bg-gradient-to-r from-[hsl(200,80%,60%)] via-[hsl(221,83%,65%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">
                 Contact Us
               </span>
             </h1>
             <p className="text-lg text-white/70 leading-relaxed max-w-2xl mx-auto">
-              Interested in collaborating or joining the lab? We'd love to hear from you.
+              Interested in collaborating, attending a workshop, or joining the lab? We'd love to hear from you. We typically respond within a few business days.
             </p>
           </motion.div>
         </div>
       </section>
 
       {/* Content */}
-      <section className="py-20">
+      <section className="py-20 liquid-gradient">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-10 max-w-4xl mx-auto">
             {/* Contact Form */}
@@ -84,43 +116,87 @@ const Contact = () => {
               viewport={{ once: true }}
             >
               <GlassCard className="p-8">
-                <h2 className="text-2xl font-semibold text-foreground mb-6">Send a Message</h2>
-                <form onSubmit={handleSubmit} className="space-y-4">
-                  <div>
-                    <Input
-                      placeholder="Your Name"
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      maxLength={100}
-                    />
+                <h2 className="text-2xl font-semibold text-foreground mb-2">Send a Message</h2>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Your message is delivered straight to the lab's inbox.
+                </p>
+
+                {sent ? (
+                  <div className="flex flex-col items-center text-center py-10">
+                    <CheckCircle2 className="w-12 h-12 text-emerald-500 mb-4" />
+                    <h3 className="text-lg font-semibold text-foreground mb-2">Message received</h3>
+                    <p className="text-sm text-muted-foreground mb-6">
+                      Thank you — a member of the lab will get back to you soon.
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setSent(false)}
+                    >
+                      Send another
+                    </Button>
                   </div>
-                  <div>
-                    <Input
-                      type="email"
-                      placeholder="Your Email"
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      maxLength={255}
-                    />
-                  </div>
-                  <div>
-                    <Textarea
-                      placeholder="Your Message"
-                      value={formData.message}
-                      onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      rows={5}
-                      maxLength={1000}
-                    />
-                  </div>
-                  <Button
-                    type="submit"
-                    disabled={sending}
-                    className="w-full bg-gradient-to-r from-primary to-purple text-white border-0 hover:opacity-90"
-                  >
-                    <Send className="w-4 h-4 mr-2" />
-                    Send Message
-                  </Button>
-                </form>
+                ) : (
+                  <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+                    <div>
+                      <Input
+                        placeholder="Your name"
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        maxLength={100}
+                        aria-invalid={!!errors.name}
+                        aria-describedby={errors.name ? "name-error" : undefined}
+                      />
+                      {errors.name && (
+                        <p id="name-error" className="text-xs text-destructive mt-1.5">{errors.name}</p>
+                      )}
+                    </div>
+                    <div>
+                      <Input
+                        type="email"
+                        placeholder="Your email"
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        maxLength={255}
+                        aria-invalid={!!errors.email}
+                        aria-describedby={errors.email ? "email-error" : undefined}
+                      />
+                      {errors.email && (
+                        <p id="email-error" className="text-xs text-destructive mt-1.5">{errors.email}</p>
+                      )}
+                    </div>
+                    <div>
+                      <Textarea
+                        placeholder="Tell us a bit about what you're working on, or what you'd like to ask…"
+                        value={formData.message}
+                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                        rows={6}
+                        maxLength={5000}
+                        aria-invalid={!!errors.message}
+                        aria-describedby={errors.message ? "message-error" : "message-count"}
+                      />
+                      <div className="flex justify-between mt-1.5">
+                        {errors.message ? (
+                          <p id="message-error" className="text-xs text-destructive">{errors.message}</p>
+                        ) : <span />}
+                        <p id="message-count" className="text-xs text-muted-foreground">
+                          {msgChars} / 5000
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      type="submit"
+                      disabled={sending}
+                      className="w-full bg-gradient-to-r from-primary to-purple text-white border-0 hover:opacity-90"
+                    >
+                      {sending ? (
+                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending…</>
+                      ) : (
+                        <><Send className="w-4 h-4 mr-2" /> Send message</>
+                      )}
+                    </Button>
+                  </form>
+                )}
               </GlassCard>
             </motion.div>
 
@@ -133,25 +209,36 @@ const Contact = () => {
               className="space-y-6"
             >
               <GlassCard className="p-8">
-                <h2 className="text-2xl font-semibold text-foreground mb-6">Contact Info</h2>
+                <h2 className="text-2xl font-semibold text-foreground mb-6">Reach Us Directly</h2>
                 <div className="space-y-4">
-                  <div className="flex items-center gap-3 text-foreground/70">
-                    <MapPin className="h-5 w-5 text-primary shrink-0" />
-                    <p>Claremont, CA 91711, USA</p>
+                  <div className="flex items-start gap-3 text-foreground/80">
+                    <MapPin className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                    <div>
+                      <p className="font-medium text-foreground">Claremont, CA</p>
+                      <p className="text-sm text-muted-foreground">United States</p>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-3 text-foreground/70">
-                    <Mail className="h-5 w-5 text-primary shrink-0" />
-                    <a href="mailto:econllmlabcgu@gmail.com" className="hover:text-primary transition-colors">
+                  <div className="flex items-start gap-3 text-foreground/80">
+                    <Mail className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                    <a href="mailto:econllmlabcgu@gmail.com" className="hover:text-primary transition-colors break-all">
                       econllmlabcgu@gmail.com
                     </a>
                   </div>
-                  <div className="flex items-center gap-3 text-foreground/70">
-                    <GithubIcon className="h-5 w-5 text-primary shrink-0" />
-                    <a href="https://github.com/orgs/EconLLM-Lab/repositories" target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
-                      GitHub Repository
+                  <div className="flex items-start gap-3 text-foreground/80">
+                    <GithubIcon className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+                    <a
+                      href="https://github.com/orgs/EconLLM-Lab/repositories"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-primary transition-colors"
+                    >
+                      github.com/EconLLM-Lab
                     </a>
                   </div>
                 </div>
+                <p className="text-xs text-muted-foreground mt-6 pt-6 border-t border-border/50">
+                  Our work is released under the MIT License.
+                </p>
               </GlassCard>
 
               <GlassCard className="p-8">

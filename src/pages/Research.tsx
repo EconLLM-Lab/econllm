@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, BookOpenText, FlaskConical, Brain, ArrowUpRight } from "lucide-react";
-import ContactSection from "@/components/ContactSection";
+
 
 import { GlassCard } from "@/components/ui/glass-card";
 import { useQuery } from "@tanstack/react-query";
@@ -293,7 +293,7 @@ const Research = () => {
           </div>
         </section>
 
-        <ContactSection />
+        
       </div>
     </div>
   );

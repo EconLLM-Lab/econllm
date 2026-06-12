@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
 import { BookOpen, Calendar, ExternalLink, Play, RefreshCw, AlertTriangle, Youtube } from "lucide-react";
-import ContactSection from "@/components/ContactSection";
+
 import { format } from "date-fns";
 
 const YOUTUBE_PLAYLIST_URL = "https://youtube.com/playlist?list=PLkIKkAhIlVXWhT-EiqZz_G9z1P6MXbSb3";
@@ -330,7 +330,7 @@ const Workshops = () => {
         </div>
       </section>
 
-      <ContactSection />
+      
     </div>
   );
 };
