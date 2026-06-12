@@ -17,7 +17,9 @@ type PaperType = "e-print" | "peer-reviewed" | "opinion" | "blog";
 
 const Research = () => {
   usePageTitle("Research");
+  const { toast } = useToast();
   const [selectedType, setSelectedType] = useState<PaperType | "all">("all");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const { data: papers = [], isLoading } = useQuery({
     queryKey: ["research-papers"],
@@ -31,6 +33,10 @@ const Research = () => {
           paper_url,
           type,
           created_at,
+          published_year,
+          doi,
+          arxiv_id,
+          venue,
           research_project_authors (
             team_members (
               name
@@ -41,15 +47,36 @@ const Research = () => {
 
       if (error) throw error;
 
-      return data.map(paper => ({
+      return data.map((paper: any) => ({
         ...paper,
-        year: new Date(paper.created_at).getFullYear(),
+        year: paper.published_year ?? new Date(paper.created_at).getFullYear(),
         authors: paper.research_project_authors?.map(
           (rpa: any) => rpa.team_members.name
         ) || []
       }));
     }
   });
+
+  const handleCite = async (paper: any) => {
+    const bibtex = buildBibtex({
+      title: paper.title,
+      authors: paper.authors,
+      year: paper.year,
+      doi: paper.doi,
+      arxiv_id: paper.arxiv_id,
+      paper_url: paper.paper_url,
+      venue: paper.venue,
+      type: paper.type,
+    });
+    try {
+      await navigator.clipboard.writeText(bibtex);
+      setCopiedId(paper.id);
+      toast({ title: "BibTeX copied", description: "Citation ready to paste." });
+      setTimeout(() => setCopiedId((id) => (id === paper.id ? null : id)), 2000);
+    } catch {
+      toast({ title: "Copy failed", description: "Couldn't access the clipboard.", variant: "destructive" });
+    }
+  };
 
   const types: { value: PaperType | "all"; label: string }[] = [
     { value: "all", label: "All" },
