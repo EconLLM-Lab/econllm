@@ -33,6 +33,8 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
+const currentYear = new Date().getFullYear();
+
 const formSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(500, 'Title must be less than 500 characters'),
   type: z.enum(['e-print', 'peer-reviewed', 'opinion', 'blog'], {
@@ -40,6 +42,13 @@ const formSchema = z.object({
   }),
   description: z.string().trim().min(1, 'Description is required').max(2000, 'Description must be less than 2000 characters'),
   paper_url: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  published_year: z
+    .union([z.coerce.number().int().min(1900).max(currentYear + 1), z.nan()])
+    .optional()
+    .transform((v) => (typeof v === 'number' && !Number.isNaN(v) ? v : undefined)),
+  doi: z.string().trim().max(200).optional().or(z.literal('')),
+  arxiv_id: z.string().trim().max(50).optional().or(z.literal('')),
+  venue: z.string().trim().max(200).optional().or(z.literal('')),
   author_ids: z.array(z.string()).optional(),
 });
 
@@ -51,6 +60,10 @@ interface ResearchProject {
   type: string;
   description: string;
   paper_url: string | null;
+  published_year?: number | null;
+  doi?: string | null;
+  arxiv_id?: string | null;
+  venue?: string | null;
 }
 
 interface ResearchPaperFormProps {
