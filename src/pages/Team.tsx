@@ -14,7 +14,7 @@ import {
 import { LinkedinIcon, Globe, BookOpenText, Users, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { Seo } from "@/components/Seo";
 
 // Helper to determine position priority for sorting
 const getPositionPriority = (position: string): number => {
@@ -30,7 +30,7 @@ const getPositionPriority = (position: string): number => {
 const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
 
 const Team = () => {
-  usePageTitle("Team");
+  // Seo rendered inline below
   const { data: teamMembers, isLoading } = useQuery({
     queryKey: ["team-members"],
     queryFn: async () => {
@@ -62,6 +62,20 @@ const Team = () => {
 
   return (
     <div className="min-h-screen overflow-hidden">
+      <Seo
+        title="Team"
+        description="Meet the principal investigators, graduate researchers, undergraduates, and affiliated labs driving EconLLM Lab's AI-integrated economics research."
+        path="/team"
+        jsonLd={(teamMembers || []).map((m: any) => ({
+          "@context": "https://schema.org",
+          "@type": "Person",
+          name: m.name,
+          jobTitle: m.position,
+          affiliation: m.institution ? { "@type": "Organization", name: m.institution } : undefined,
+          image: m.profile_image_url || undefined,
+          url: m.website_url || m.linkedin_url || undefined,
+        }))}
+      />
       {/* Light gradient background matching homepage */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute top-0 left-0 right-0 h-[600px] liquid-gradient" />

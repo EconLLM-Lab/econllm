@@ -74,9 +74,10 @@ const FeaturedWork = () => {
                 </p>
                 <Link
                   to="/research"
+                  aria-label={`Read research paper: ${project.title}`}
                   className="text-[hsl(221,83%,53%)] hover:text-[hsl(221,83%,45%)] font-semibold inline-flex items-center gap-1 group/link text-sm"
                 >
-                  Read more{" "}
+                  Read research paper{" "}
                   <ArrowRight className="w-4 h-4 transition-transform duration-300 group-hover/link:translate-x-1" />
                 </Link>
               </div>

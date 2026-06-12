@@ -9,14 +9,14 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { Seo } from "@/components/Seo";
 import { useToast } from "@/hooks/use-toast";
 import { buildBibtex, doiUrl, arxivUrl } from "@/lib/cite";
 
 type PaperType = "e-print" | "peer-reviewed" | "opinion" | "blog";
 
 const Research = () => {
-  usePageTitle("Research");
+  // page-level head is rendered inline below via <Seo />
   const { toast } = useToast();
   const [selectedType, setSelectedType] = useState<PaperType | "all">("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -122,6 +122,25 @@ const Research = () => {
 
   return (
     <div className="min-h-screen overflow-hidden">
+      <Seo
+        title="Research"
+        description="Working papers and publications from EconLLM Lab on synthetic cultural agents, LLMs as economic agents, cultural alignment, and high-dimensional econometrics."
+        path="/research"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "EconLLM Lab Research",
+          url: "https://econllm-lab.com/research",
+          description: "Working papers and publications from EconLLM Lab.",
+          hasPart: papers.slice(0, 50).map((p: any) => ({
+            "@type": "ScholarlyArticle",
+            headline: p.title,
+            datePublished: p.year ? String(p.year) : undefined,
+            author: (p.authors || []).map((n: string) => ({ "@type": "Person", name: n })),
+            url: p.paper_url || (p.doi ? doiUrl(p.doi) : p.arxiv_id ? arxivUrl(p.arxiv_id) : undefined),
+          })),
+        }}
+      />
       {/* Light gradient background matching homepage */}
       <div className="absolute inset-0 -z-10 overflow-hidden">
         <div className="absolute top-0 left-0 right-0 h-[600px] liquid-gradient" />
