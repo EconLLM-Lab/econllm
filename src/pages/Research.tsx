@@ -121,7 +121,7 @@ const Research = () => {
             transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.div
-            className="absolute w-[400px] h-[400px] rounded-full blur-[100px] bg-[hsl(270,70%,60%)] opacity-15 top-1/3 right-0"
+            className="absolute w-[400px] h-[400px] rounded-full blur-[100px] bg-[hsl(270,70%,60%)] opacity-[0.15] top-1/3 right-0"
             animate={{ x: [0, -50, 0], y: [0, 30, 0] }}
             transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
           />
