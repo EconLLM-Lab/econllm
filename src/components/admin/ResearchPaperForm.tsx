@@ -181,6 +181,10 @@ export function ResearchPaperForm({
         type: values.type,
         description: values.description,
         paper_url: values.paper_url || null,
+        published_year: values.published_year ?? null,
+        doi: values.doi || null,
+        arxiv_id: values.arxiv_id || null,
+        venue: values.venue || null,
       };
 
       let paperId: string;
