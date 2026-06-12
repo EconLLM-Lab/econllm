@@ -172,7 +172,7 @@ const Team = () => {
                               member.profile_image_url
                                 ? member.profile_image_url.startsWith("http")
                                   ? member.profile_image_url
-                                  : `https://rianylnoaoohrxhokexb.supabase.co/storage/v1/object/public/team-profile-images/${member.profile_image_url}`
+                                  : `${SUPABASE_URL}/storage/v1/object/public/team-profile-images/${member.profile_image_url}`
                                 : undefined
                             }
                             alt={member.name}
