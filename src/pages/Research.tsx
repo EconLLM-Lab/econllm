@@ -9,14 +9,14 @@ import { GlassCard } from "@/components/ui/glass-card";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { Seo } from "@/components/Seo";
 import { useToast } from "@/hooks/use-toast";
 import { buildBibtex, doiUrl, arxivUrl } from "@/lib/cite";
 
 type PaperType = "e-print" | "peer-reviewed" | "opinion" | "blog";
 
 const Research = () => {
-  usePageTitle("Research");
+  // page-level head is rendered inline below via <Seo />
   const { toast } = useToast();
   const [selectedType, setSelectedType] = useState<PaperType | "all">("all");
   const [copiedId, setCopiedId] = useState<string | null>(null);
