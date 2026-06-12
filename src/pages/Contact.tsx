@@ -152,6 +152,7 @@ const Contact = () => {
                     <div>
                       <Input
                         placeholder="Your name"
+                        aria-label="Your name"
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                         maxLength={100}
@@ -166,6 +167,7 @@ const Contact = () => {
                       <Input
                         type="email"
                         placeholder="Your email"
+                        aria-label="Your email address"
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                         maxLength={255}
@@ -179,6 +181,7 @@ const Contact = () => {
                     <div>
                       <Textarea
                         placeholder="Tell us a bit about what you're working on, or what you'd like to ask…"
+                        aria-label="Your message"
                         value={formData.message}
                         onChange={(e) => setFormData({ ...formData, message: e.target.value })}
                         rows={6}
