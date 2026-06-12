@@ -6,6 +6,7 @@ import {
   Users, 
   FileText, 
   Video, 
+  Inbox,
   LogOut,
   ChevronRight,
   Home
@@ -20,6 +21,7 @@ interface AdminLayoutProps {
 
 const navItems = [
   { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/admin/submissions', label: 'Inbox', icon: Inbox },
   { href: '/admin/team', label: 'Team Members', icon: Users },
   { href: '/admin/research', label: 'Research Papers', icon: FileText },
   { href: '/admin/workshops', label: 'Workshops', icon: Video },

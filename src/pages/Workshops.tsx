@@ -210,22 +210,17 @@ const Workshops = () => {
                           alt={workshop.title}
                           className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/30 to-transparent flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="gap-2 glass-card text-white hover:bg-white/30 border-white/30 scale-95 group-hover:scale-100 transition-transform duration-300"
-                            asChild
-                          >
-                            <a
-                              href={workshop.youtube_url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                            >
-                              <Play className="w-4 h-4" /> Watch Recording
-                            </a>
-                          </Button>
-                        </div>
+                        <a
+                          href={workshop.youtube_url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`Watch ${workshop.title} recording`}
+                          className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-black/70 via-black/20 to-transparent md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300"
+                        >
+                          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-white border border-white/30 text-sm font-medium md:scale-95 md:group-hover:scale-100 transition-transform duration-300">
+                            <Play className="w-4 h-4 fill-white" /> Watch Recording
+                          </span>
+                        </a>
                       </div>
                     )}
                     <div className="p-6 flex flex-col flex-grow">
