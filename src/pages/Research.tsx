@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, BookOpenText, FlaskConical, Brain, ArrowUpRight } from "lucide-react";
+import { ExternalLink, BookOpenText, FlaskConical, Brain, ArrowUpRight, Quote, Check, FileText } from "lucide-react";
 
 
 import { GlassCard } from "@/components/ui/glass-card";
@@ -10,6 +10,8 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useToast } from "@/hooks/use-toast";
+import { buildBibtex, doiUrl, arxivUrl } from "@/lib/cite";
 
 type PaperType = "e-print" | "peer-reviewed" | "opinion" | "blog";
 
