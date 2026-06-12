@@ -33,6 +33,8 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
+const currentYear = new Date().getFullYear();
+
 const formSchema = z.object({
   title: z.string().trim().min(1, 'Title is required').max(500, 'Title must be less than 500 characters'),
   type: z.enum(['e-print', 'peer-reviewed', 'opinion', 'blog'], {
@@ -40,6 +42,13 @@ const formSchema = z.object({
   }),
   description: z.string().trim().min(1, 'Description is required').max(2000, 'Description must be less than 2000 characters'),
   paper_url: z.string().url('Must be a valid URL').optional().or(z.literal('')),
+  published_year: z
+    .union([z.coerce.number().int().min(1900).max(currentYear + 1), z.nan()])
+    .optional()
+    .transform((v) => (typeof v === 'number' && !Number.isNaN(v) ? v : undefined)),
+  doi: z.string().trim().max(200).optional().or(z.literal('')),
+  arxiv_id: z.string().trim().max(50).optional().or(z.literal('')),
+  venue: z.string().trim().max(200).optional().or(z.literal('')),
   author_ids: z.array(z.string()).optional(),
 });
 
@@ -51,6 +60,10 @@ interface ResearchProject {
   type: string;
   description: string;
   paper_url: string | null;
+  published_year?: number | null;
+  doi?: string | null;
+  arxiv_id?: string | null;
+  venue?: string | null;
 }
 
 interface ResearchPaperFormProps {
@@ -99,6 +112,10 @@ export function ResearchPaperForm({
       type: undefined,
       description: '',
       paper_url: '',
+      published_year: undefined,
+      doi: '',
+      arxiv_id: '',
+      venue: '',
       author_ids: [],
     },
   });
@@ -110,6 +127,10 @@ export function ResearchPaperForm({
         type: paper.type as FormValues['type'],
         description: paper.description,
         paper_url: paper.paper_url || '',
+        published_year: paper.published_year ?? undefined,
+        doi: paper.doi || '',
+        arxiv_id: paper.arxiv_id || '',
+        venue: paper.venue || '',
         author_ids: existingAuthorIds,
       });
     } else {
@@ -118,6 +139,10 @@ export function ResearchPaperForm({
         type: undefined,
         description: '',
         paper_url: '',
+        published_year: undefined,
+        doi: '',
+        arxiv_id: '',
+        venue: '',
         author_ids: [],
       });
     }
@@ -156,6 +181,10 @@ export function ResearchPaperForm({
         type: values.type,
         description: values.description,
         paper_url: values.paper_url || null,
+        published_year: values.published_year ?? null,
+        doi: values.doi || null,
+        arxiv_id: values.arxiv_id || null,
+        venue: values.venue || null,
       };
 
       let paperId: string;
@@ -305,6 +334,73 @@ export function ResearchPaperForm({
                 </FormItem>
               )}
             />
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField
+                control={form.control}
+                name="published_year"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Year</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min={1900}
+                        max={currentYear + 1}
+                        placeholder={String(currentYear)}
+                        value={field.value ?? ''}
+                        onChange={(e) =>
+                          field.onChange(e.target.value === '' ? undefined : Number(e.target.value))
+                        }
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="venue"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Venue / Journal</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. AEA, NeurIPS, SSRN" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField
+                control={form.control}
+                name="doi"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>DOI</FormLabel>
+                    <FormControl>
+                      <Input placeholder="10.xxxx/xxxxx" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="arxiv_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>arXiv ID</FormLabel>
+                    <FormControl>
+                      <Input placeholder="2403.12345" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
 
             <FormField
               control={form.control}

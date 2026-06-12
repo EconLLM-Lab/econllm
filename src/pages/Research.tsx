@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, BookOpenText, FlaskConical, Brain, ArrowUpRight } from "lucide-react";
+import { ExternalLink, BookOpenText, FlaskConical, Brain, ArrowUpRight, Quote, Check, FileText } from "lucide-react";
 
 
 import { GlassCard } from "@/components/ui/glass-card";
@@ -10,12 +10,16 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Skeleton } from "@/components/ui/skeleton";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useToast } from "@/hooks/use-toast";
+import { buildBibtex, doiUrl, arxivUrl } from "@/lib/cite";
 
 type PaperType = "e-print" | "peer-reviewed" | "opinion" | "blog";
 
 const Research = () => {
   usePageTitle("Research");
+  const { toast } = useToast();
   const [selectedType, setSelectedType] = useState<PaperType | "all">("all");
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const { data: papers = [], isLoading } = useQuery({
     queryKey: ["research-papers"],
@@ -29,6 +33,10 @@ const Research = () => {
           paper_url,
           type,
           created_at,
+          published_year,
+          doi,
+          arxiv_id,
+          venue,
           research_project_authors (
             team_members (
               name
@@ -39,15 +47,36 @@ const Research = () => {
 
       if (error) throw error;
 
-      return data.map(paper => ({
+      return data.map((paper: any) => ({
         ...paper,
-        year: new Date(paper.created_at).getFullYear(),
+        year: paper.published_year ?? new Date(paper.created_at).getFullYear(),
         authors: paper.research_project_authors?.map(
           (rpa: any) => rpa.team_members.name
         ) || []
       }));
     }
   });
+
+  const handleCite = async (paper: any) => {
+    const bibtex = buildBibtex({
+      title: paper.title,
+      authors: paper.authors,
+      year: paper.year,
+      doi: paper.doi,
+      arxiv_id: paper.arxiv_id,
+      paper_url: paper.paper_url,
+      venue: paper.venue,
+      type: paper.type,
+    });
+    try {
+      await navigator.clipboard.writeText(bibtex);
+      setCopiedId(paper.id);
+      toast({ title: "BibTeX copied", description: "Citation ready to paste." });
+      setTimeout(() => setCopiedId((id) => (id === paper.id ? null : id)), 2000);
+    } catch {
+      toast({ title: "Copy failed", description: "Couldn't access the clipboard.", variant: "destructive" });
+    }
+  };
 
   const types: { value: PaperType | "all"; label: string }[] = [
     { value: "all", label: "All" },
@@ -288,12 +317,18 @@ const Research = () => {
                                 </Badge>
                               </div>
 
-                              <p className="text-muted-foreground text-sm leading-relaxed mb-5 pl-14">
+                              <p className="text-muted-foreground text-sm leading-relaxed mb-4 pl-14">
                                 {paper.description}
                               </p>
 
-                              {paper.paper_url && (
-                                <div className="pl-14">
+                              {paper.venue && (
+                                <p className="text-xs text-muted-foreground italic mb-3 pl-14">
+                                  {paper.venue}
+                                </p>
+                              )}
+
+                              <div className="pl-14 flex flex-wrap items-center gap-x-4 gap-y-2">
+                                {paper.paper_url && (
                                   <a
                                     href={paper.paper_url}
                                     target="_blank"
@@ -303,8 +338,39 @@ const Research = () => {
                                     Read Paper
                                     <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
                                   </a>
-                                </div>
-                              )}
+                                )}
+                                {paper.doi && (
+                                  <a
+                                    href={doiUrl(paper.doi)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+                                  >
+                                    <FileText className="w-3.5 h-3.5" /> DOI
+                                  </a>
+                                )}
+                                {paper.arxiv_id && (
+                                  <a
+                                    href={arxivUrl(paper.arxiv_id)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+                                  >
+                                    <ExternalLink className="w-3.5 h-3.5" /> arXiv
+                                  </a>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleCite(paper)}
+                                  className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors ml-auto"
+                                >
+                                  {copiedId === paper.id ? (
+                                    <><Check className="w-3.5 h-3.5" /> Copied</>
+                                  ) : (
+                                    <><Quote className="w-3.5 h-3.5" /> Cite</>
+                                  )}
+                                </button>
+                              </div>
                             </GlassCard>
                           </motion.div>
                         ))}

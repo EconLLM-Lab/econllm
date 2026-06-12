@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ProtectedRoute } from "@/components/admin/ProtectedRoute";
 import Navigation from "./components/Navigation";
+import Footer from "./components/Footer";
 import Home from "./pages/Index";
 
 // Lazy-loaded routes
@@ -23,6 +24,7 @@ const TeamAdmin = lazy(() => import("./pages/admin/TeamAdmin"));
 const ResearchAdmin = lazy(() => import("./pages/admin/ResearchAdmin"));
 const WorkshopsAdmin = lazy(() => import("./pages/admin/WorkshopsAdmin"));
 const SubmissionsAdmin = lazy(() => import("./pages/admin/SubmissionsAdmin"));
+const AffiliateLabsAdmin = lazy(() => import("./pages/admin/AffiliateLabsAdmin"));
 
 const queryClient = new QueryClient();
 
@@ -43,34 +45,39 @@ const App = () => (
             <Routes>
               {/* Public routes with navigation */}
               <Route path="/" element={
-                <div className="min-h-screen bg-white">
+                <div className="min-h-screen bg-white flex flex-col">
                   <Navigation />
-                  <Home />
+                  <div className="flex-1"><Home /></div>
+                  <Footer />
                 </div>
               } />
 
               <Route path="/workshops" element={
-                <div className="min-h-screen bg-white">
+                <div className="min-h-screen bg-white flex flex-col">
                   <Navigation />
-                  <div className="pt-16"><Workshops /></div>
+                  <div className="pt-16 flex-1"><Workshops /></div>
+                  <Footer />
                 </div>
               } />
               <Route path="/research" element={
-                <div className="min-h-screen bg-white">
+                <div className="min-h-screen bg-white flex flex-col">
                   <Navigation />
-                  <div className="pt-16"><Research /></div>
+                  <div className="pt-16 flex-1"><Research /></div>
+                  <Footer />
                 </div>
               } />
               <Route path="/team" element={
-                <div className="min-h-screen bg-white">
+                <div className="min-h-screen bg-white flex flex-col">
                   <Navigation />
-                  <div className="pt-16"><Team /></div>
+                  <div className="pt-16 flex-1"><Team /></div>
+                  <Footer />
                 </div>
               } />
               <Route path="/contact" element={
-                <div className="min-h-screen bg-white">
+                <div className="min-h-screen bg-white flex flex-col">
                   <Navigation />
-                  <div className="pt-16"><Contact /></div>
+                  <div className="pt-16 flex-1"><Contact /></div>
+                  <Footer />
                 </div>
               } />
               
@@ -92,6 +99,9 @@ const App = () => (
               } />
               <Route path="/admin/submissions" element={
                 <ProtectedRoute><SubmissionsAdmin /></ProtectedRoute>
+              } />
+              <Route path="/admin/affiliate-labs" element={
+                <ProtectedRoute><AffiliateLabsAdmin /></ProtectedRoute>
               } />
               
               {/* Catch-all */}
