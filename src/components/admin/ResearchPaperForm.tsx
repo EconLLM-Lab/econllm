@@ -335,6 +335,73 @@ export function ResearchPaperForm({
               )}
             />
 
+            <div className="grid grid-cols-2 gap-3">
+              <FormField
+                control={form.control}
+                name="published_year"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Year</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        min={1900}
+                        max={currentYear + 1}
+                        placeholder={String(currentYear)}
+                        value={field.value ?? ''}
+                        onChange={(e) =>
+                          field.onChange(e.target.value === '' ? undefined : Number(e.target.value))
+                        }
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="venue"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Venue / Journal</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g. AEA, NeurIPS, SSRN" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-3">
+              <FormField
+                control={form.control}
+                name="doi"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>DOI</FormLabel>
+                    <FormControl>
+                      <Input placeholder="10.xxxx/xxxxx" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="arxiv_id"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>arXiv ID</FormLabel>
+                    <FormControl>
+                      <Input placeholder="2403.12345" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
             <FormField
               control={form.control}
               name="author_ids"
