@@ -131,7 +131,7 @@ const HeroSection = () => {
       />
 
       <motion.div
-        className="absolute w-[400px] h-[400px] rounded-full blur-[100px] bg-[hsl(270,70%,60%)] opacity-15"
+        className="absolute w-[400px] h-[400px] rounded-full blur-[100px] bg-[hsl(270,70%,60%)] opacity-[0.15]"
         style={
           !isMobile
             ? {

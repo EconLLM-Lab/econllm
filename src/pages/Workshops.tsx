@@ -63,8 +63,17 @@ const Workshops = () => {
   });
 
   const getYouTubeThumbnail = (url: string) => {
-    const videoId = url.split('v=')[1];
-    return `https://img.youtube.com/vi/${videoId}/maxresdefault.jpg`;
+    // Handle youtu.be/<id>, youtube.com/watch?v=<id>, youtube.com/embed/<id>, youtube.com/shorts/<id>
+    const patterns = [
+      /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/,
+    ];
+    let videoId: string | null = null;
+    for (const p of patterns) {
+      const m = url.match(p);
+      if (m) { videoId = m[1]; break; }
+    }
+    if (!videoId) return "";
+    return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
   };
 
   if (!isConnected) {
@@ -132,7 +141,7 @@ const Workshops = () => {
           transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
         />
         <motion.div
-          className="absolute w-[300px] h-[300px] rounded-full blur-[100px] bg-[hsl(270,70%,60%)] opacity-15 bottom-0 left-10"
+          className="absolute w-[300px] h-[300px] rounded-full blur-[100px] bg-[hsl(270,70%,60%)] opacity-[0.15] bottom-0 left-10"
           animate={{ x: [0, 20, 0], y: [0, -15, 0] }}
           transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
         />

@@ -10,7 +10,7 @@ const CTASection = () => {
 
       {/* Glow effects */}
       <motion.div
-        className="absolute w-[400px] h-[400px] rounded-full blur-[120px] bg-[hsl(221,83%,53%)] opacity-15 -bottom-32 -right-32"
+        className="absolute w-[400px] h-[400px] rounded-full blur-[120px] bg-[hsl(221,83%,53%)] opacity-[0.15] -bottom-32 -right-32"
         animate={{ scale: [1, 1.2, 1] }}
         transition={{ duration: 8, repeat: Infinity }}
       />

@@ -11,7 +11,7 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
-import { LinkedinIcon, Globe, Mail, BookOpenText, Users, ArrowRight } from "lucide-react";
+import { LinkedinIcon, Globe, BookOpenText, Users, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ContactSection from "@/components/ContactSection";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -77,7 +77,7 @@ const Team = () => {
             transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }}
           />
           <motion.div
-            className="absolute w-[400px] h-[400px] rounded-full blur-[100px] bg-[hsl(270,70%,60%)] opacity-15 top-1/3 right-0"
+            className="absolute w-[400px] h-[400px] rounded-full blur-[100px] bg-[hsl(270,70%,60%)] opacity-[0.15] top-1/3 right-0"
             animate={{ x: [0, -50, 0], y: [0, 30, 0] }}
             transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }}
           />
@@ -105,7 +105,7 @@ const Team = () => {
                 Dedication. Expertise. Passion.
               </p>
               <p className="text-lg text-white/60 leading-relaxed max-w-2xl mx-auto">
-                The EconLLM Lab brings together reseachers working at the intersection of behavioral and experimental economics, artificial intelligence, and computational methodology. Our team spans institutions and training levels, united by the commitment to rigorous research. We value curiosity, independence, and the willingness to experiment.
+                The EconLLM Lab brings together researchers working at the intersection of behavioral and experimental economics, artificial intelligence, and computational methodology. Our team spans institutions and training levels, united by the commitment to rigorous research. We value curiosity, independence, and the willingness to experiment.
               </p>
             </motion.div>
           </div>
@@ -199,16 +199,6 @@ const Team = () => {
                                   </a>
                                 </TooltipTrigger>
                                 <TooltipContent>Personal Website</TooltipContent>
-                              </Tooltip>
-                            )}
-                            {'email' in member && (member as { email?: string }).email && (
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <a href={`mailto:${(member as { email?: string }).email}`} aria-label={`Email ${member.name}`} className="text-muted-foreground hover:text-primary transition-colors hover:scale-110 transform duration-200">
-                                    <Mail className="w-5 h-5" />
-                                  </a>
-                                </TooltipTrigger>
-                                <TooltipContent>Email</TooltipContent>
                               </Tooltip>
                             )}
                             {member.medium_url && (
