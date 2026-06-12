@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { GlassCard } from "@/components/ui/glass-card";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { usePageTitle } from "@/hooks/usePageTitle";
+import { Seo } from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import { z } from "zod";
 
@@ -17,7 +17,7 @@ const contactSchema = z.object({
 });
 
 const Contact = () => {
-  usePageTitle("Contact");
+  // Seo rendered inline below
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
   const [formData, setFormData] = useState({ name: "", email: "", message: "" });
@@ -69,6 +69,17 @@ const Contact = () => {
 
   return (
     <div className="min-h-screen overflow-hidden">
+      <Seo
+        title="Contact"
+        description="Get in touch with EconLLM Lab about research collaboration, joining the lab, or attending an upcoming workshop. We typically respond within a few business days."
+        path="/contact"
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "ContactPage",
+          name: "Contact EconLLM Lab",
+          url: "https://econllm-lab.com/contact",
+        }}
+      />
       {/* Dark Hero */}
       <section className="relative pt-32 pb-20 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-[hsl(222,47%,11%)] via-[hsl(221,83%,15%)] to-[hsl(270,50%,20%)]" />
