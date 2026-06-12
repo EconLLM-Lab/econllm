@@ -317,12 +317,18 @@ const Research = () => {
                                 </Badge>
                               </div>
 
-                              <p className="text-muted-foreground text-sm leading-relaxed mb-5 pl-14">
+                              <p className="text-muted-foreground text-sm leading-relaxed mb-4 pl-14">
                                 {paper.description}
                               </p>
 
-                              {paper.paper_url && (
-                                <div className="pl-14">
+                              {paper.venue && (
+                                <p className="text-xs text-muted-foreground italic mb-3 pl-14">
+                                  {paper.venue}
+                                </p>
+                              )}
+
+                              <div className="pl-14 flex flex-wrap items-center gap-x-4 gap-y-2">
+                                {paper.paper_url && (
                                   <a
                                     href={paper.paper_url}
                                     target="_blank"
@@ -332,8 +338,39 @@ const Research = () => {
                                     Read Paper
                                     <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
                                   </a>
-                                </div>
-                              )}
+                                )}
+                                {paper.doi && (
+                                  <a
+                                    href={doiUrl(paper.doi)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+                                  >
+                                    <FileText className="w-3.5 h-3.5" /> DOI
+                                  </a>
+                                )}
+                                {paper.arxiv_id && (
+                                  <a
+                                    href={arxivUrl(paper.arxiv_id)}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors"
+                                  >
+                                    <ExternalLink className="w-3.5 h-3.5" /> arXiv
+                                  </a>
+                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => handleCite(paper)}
+                                  className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors ml-auto"
+                                >
+                                  {copiedId === paper.id ? (
+                                    <><Check className="w-3.5 h-3.5" /> Copied</>
+                                  ) : (
+                                    <><Quote className="w-3.5 h-3.5" /> Cite</>
+                                  )}
+                                </button>
+                              </div>
                             </GlassCard>
                           </motion.div>
                         ))}
