@@ -1,51 +1,33 @@
 # EconLLM Lab
 
-> Where AI Meets Economic Science
+> AI × Economics research — integrating large language models into economic science.
 
-## About
+The EconLLM Lab integrates pre-trained AI models—particularly large language models (LLMs)—into economics research to expand both who gets studied and how they are studied. We build research tools that simulate understudied populations, model cultural preference heterogeneity, pilot experiments at lower cost, and integrate multimodal data into econometric frameworks.
 
-The EconLLM Lab integrates pre-trained AI models—particularly large language models (LLMs)—into economics research to expand both who gets studied and how they are studied.
+## Pages
 
-We build research tools that:
-- Simulate understudied and underrepresented populations
-- Model cultural norms and preference heterogeneity
-- Pilot laboratory and field experiments at lower cost
-- Integrate text and multimodal data into econometric frameworks
-
-Our collaborators span institutions, countries, and disciplines. What unites us is a commitment to building and empirically testing new research infrastructure—not only theorizing about it.
+- [Home](/): Lab overview, mission, and featured research.
+- [Research](/research): Working papers and publications across our four research programs (Synthetic Cultural Agents, LLMs as Economic Agents, Cultural Alignment & Measurement, High-Dimensional Econometrics).
+- [Team](/team): Principal investigators, graduate researchers, undergraduates, and affiliated labs.
+- [Workshops](/workshops): Recorded talks, tutorials, and conference workshops on AI-integrated economics.
+- [Contact](/contact): Get in touch about collaboration, recruitment, or workshop participation.
 
 ## Research Programs
 
 ### Synthetic Cultural Agents (SCAs)
-Our flagship research program develops Synthetic Cultural Agents—LLM-based agents designed to simulate members of specific populations. This includes modeling non-WEIRD populations, studying cultural variation in strategic settings, conducting controlled simulations before launching costly experiments, and comparing AI and human decision-making under identical conditions.
+LLM-based agents that simulate members of specific populations, including non-WEIRD groups, to enable controlled simulation before costly field experiments.
 
 ### LLMs as Economic Agents
-We evaluate language models using economic games and revealed preference frameworks to determine when LLMs approximate human behavior, where they systematically deviate, whether multi-agent LLM systems can simulate collective dynamics, and if mathematical equivalences exist between AI-LLM and empirical economics/econometrics.
+Evaluating language models with economic games and revealed-preference frameworks to identify where LLMs approximate or deviate from human behavior.
 
 ### Cultural Alignment & Measurement
-We study how cultural dimensions are represented in language models and how they can be measured or steered using embeddings and representation learning, fine-tuning and preference optimization, and activation engineering methods.
+Measuring and steering cultural dimensions in LLMs via embeddings, fine-tuning, preference optimization, and activation engineering.
 
 ### High-Dimensional Econometrics
-We develop methods to integrate text and speech embeddings into formal econometric models, including structural variable construction from unstructured data, identification conditions for AI-based estimation, and prediction benchmarking against expert forecasts.
+Integrating text and speech embeddings into formal econometric models, with identification conditions for AI-based estimation.
 
-## Mission
+## Optional
 
-To advance rigorous, AI-integrated economic research by:
-- Expanding representation in behavioral and experimental economics
-- Developing and validating AI-based agents that simulate heterogeneous populations
-- Embedding language and multimodal data within formal econometric and theoretical frameworks
-- Strengthening transparency and reproducibility in computational research
-
-## Contact
-
+- [GitHub Organization](https://github.com/orgs/EconLLM-Lab/repositories): Open-source code releases.
 - Email: econllmlabcgu@gmail.com
 - Location: Claremont, CA, USA
-- GitHub: https://github.com/orgs/EconLLM-Lab/repositories
-
-## Links
-
-- Homepage: https://www.econllm-lab.com
-- Research: https://www.econllm-lab.com/research
-- Team: https://www.econllm-lab.com/team
-- Workshops: https://www.econllm-lab.com/workshops
-- Contact: https://www.econllm-lab.com/contact
