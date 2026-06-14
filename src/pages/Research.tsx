@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ExternalLink, BookOpenText, FlaskConical, Brain, ArrowUpRight, Quote, Check, FileText } from "lucide-react";
@@ -12,6 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Seo } from "@/components/Seo";
 import { useToast } from "@/hooks/use-toast";
 import { buildBibtex, doiUrl, arxivUrl } from "@/lib/cite";
+import { slugify } from "@/lib/slug";
 
 type PaperType = "e-print" | "peer-reviewed" | "opinion" | "blog";
 
@@ -320,8 +322,13 @@ const Research = () => {
                                   {getIconForPaperType(paper.type)}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                  <h3 className="text-lg font-semibold text-foreground group-hover:text-foreground/80 transition-colors leading-tight mb-1">
-                                    {paper.title}
+                                  <h3 className="text-lg font-semibold text-foreground leading-tight mb-1">
+                                    <Link
+                                      to={`/research/${slugify(paper.title)}`}
+                                      className="hover:text-primary transition-colors"
+                                    >
+                                      {paper.title}
+                                    </Link>
                                   </h3>
                                   {paper.authors.length > 0 && (
                                     <p className="text-sm text-muted-foreground">

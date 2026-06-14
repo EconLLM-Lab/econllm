@@ -8,6 +8,16 @@
   <url>
     <loc>https://econllm-lab.com/research</loc>
     <changefreq>monthly</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://econllm-lab.com/research/llms-can-model-non-weird-populations-experiments-with-synthetic-cul</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://econllm-lab.com/research/gpt4o-is-weird</loc>
+    <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
