@@ -13,6 +13,7 @@ import Home from "./pages/Index";
 // Lazy-loaded routes
 const Workshops = lazy(() => import("./pages/Workshops"));
 const Research = lazy(() => import("./pages/Research"));
+const ResearchPaper = lazy(() => import("./pages/ResearchPaper"));
 const Team = lazy(() => import("./pages/Team"));
 const Contact = lazy(() => import("./pages/Contact"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -63,6 +64,13 @@ const App = () => (
                 <div className="min-h-screen bg-white flex flex-col">
                   <Navigation />
                   <div className="pt-16 flex-1"><Research /></div>
+                  <Footer />
+                </div>
+              } />
+              <Route path="/research/:slug" element={
+                <div className="min-h-screen bg-white flex flex-col">
+                  <Navigation />
+                  <div className="pt-16 flex-1"><ResearchPaper /></div>
                   <Footer />
                 </div>
               } />
