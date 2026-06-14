@@ -38,7 +38,7 @@ const CTASection = () => {
             <Users className="w-8 h-8 text-white" />
           </motion.div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-5">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-white mb-5 font-heading">
             Join the Future of
             <br />
             <span className="bg-gradient-to-r from-[hsl(200,80%,60%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">

@@ -125,7 +125,7 @@ const Team = () => {
               >
                 Meet the Team
               </motion.span>
-              <h1 className="text-4xl sm:text-5xl font-bold mb-6">
+              <h1 className="text-4xl sm:text-5xl font-bold mb-6 font-heading">
                 <span className="bg-gradient-to-r from-[hsl(200,80%,60%)] via-[hsl(221,83%,65%)] to-[hsl(270,70%,65%)] bg-clip-text text-transparent">
                   Our Team
                 </span>

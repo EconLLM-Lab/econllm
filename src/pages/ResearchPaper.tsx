@@ -142,7 +142,7 @@ const ResearchPaper = () => {
             <Badge className={`capitalize border text-xs font-medium mb-4 ${getBadgeStyle(paper.type)}`}>
               {paper.type}
             </Badge>
-            <h1 className="text-3xl sm:text-4xl font-bold mb-4">
+            <h1 className="text-3xl sm:text-4xl font-bold mb-4 font-heading">
               <span className="bg-gradient-to-r from-[hsl(200,80%,60%)] via-[hsl(221,83%,65%)] to-[hsl(330,80%,70%)] bg-clip-text text-transparent">
                 {paper.title}
               </span>

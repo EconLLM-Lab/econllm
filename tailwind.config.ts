@@ -49,7 +49,7 @@ export default {
       },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
-        body: ["Source Sans Pro", "system-ui", "sans-serif"],
+        heading: ["Newsreader", "Georgia", "serif"],
       },
       keyframes: {
         "fade-up": {
