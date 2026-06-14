@@ -103,6 +103,7 @@ const ResearchPaper = () => {
         description={description}
         path={`/research/${slug}`}
         ogType="article"
+        image={`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/og-paper?slug=${encodeURIComponent(slug!)}`}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "ScholarlyArticle",
