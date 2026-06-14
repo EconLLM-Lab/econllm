@@ -36,7 +36,7 @@ const FeaturedWork = () => {
           <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(270,70%,60%,0.1)] text-[hsl(270,70%,60%)] text-sm font-semibold mb-4 tracking-wide uppercase">
             Latest Work
           </span>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-5">
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-5 font-heading">
             See What We're Building
           </h2>
           <p className="max-w-2xl mx-auto text-muted-foreground text-lg">
@@ -66,7 +66,7 @@ const FeaturedWork = () => {
                 <div className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                   Research Paper
                 </div>
-                <h3 className="text-lg font-bold text-foreground mb-3">
+                <h3 className="text-lg font-bold text-foreground mb-3 font-heading">
                   {project.title}
                 </h3>
                 <p className="text-muted-foreground text-sm mb-4 line-clamp-3 flex-grow">

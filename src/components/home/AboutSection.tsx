@@ -115,7 +115,7 @@ const AboutSection = () => {
             <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(270,70%,60%,0.1)] text-[hsl(270,70%,60%)] text-sm font-semibold mb-4 tracking-wide uppercase">
               Our Mission
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground font-heading">
               Our Mission
             </h2>
           </motion.div>
@@ -147,7 +147,7 @@ const AboutSection = () => {
             <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(221,83%,53%,0.1)] text-[hsl(221,83%,53%)] text-sm font-semibold mb-4 tracking-wide uppercase">
               What We Do
             </span>
-            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground font-heading">
               Research Programs
             </h2>
           </motion.div>
@@ -165,7 +165,7 @@ const AboutSection = () => {
                 <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-[hsl(221,83%,53%)] to-[hsl(270,70%,60%)] flex items-center justify-center mb-5 group-hover:scale-110 transition-transform duration-300">
                   <area.icon className="w-6 h-6 text-white" />
                 </div>
-                <h3 className="text-xl font-bold text-foreground mb-3">
+                <h3 className="text-xl font-bold text-foreground mb-3 font-heading">
                   {area.title}
                 </h3>
                 <p className="text-muted-foreground mb-4 leading-relaxed">
@@ -192,7 +192,7 @@ const AboutSection = () => {
             <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(270,70%,60%,0.1)] text-[hsl(270,70%,60%)] text-sm font-semibold mb-4 tracking-wide uppercase">
               Research Philosophy
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-12">
+            <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-12 font-heading">
               We build artifacts—not just arguments.
             </h2>
           </motion.div>
