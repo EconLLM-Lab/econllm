@@ -40,9 +40,11 @@ const HeroSection = () => {
   const glowTX = useTransform(gx, (v) => `calc(${v * 100}vw - 50%)`);
   const glowTY = useTransform(gy, (v) => `calc(${v * 100}vh - 50%)`);
 
-  // rAF-throttled cursor tracking
+  // rAF-throttled cursor tracking + CSS-variable driver for the warp grid
   const rafRef = useRef<number | null>(null);
   const pendingRef = useRef<{ x: number; y: number } | null>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const gridCoarseRef = useRef<HTMLDivElement>(null);
   const handleMouseMove = useCallback(
     (e: React.MouseEvent<HTMLElement>) => {
       if (isMobile || isScrolling) return;
@@ -59,10 +61,21 @@ const HeroSection = () => {
         if (!p) return;
         mouseX.set(p.x);
         mouseY.set(p.y);
+        const mx = `${(p.x * 100).toFixed(2)}%`;
+        const my = `${(p.y * 100).toFixed(2)}%`;
+        if (gridRef.current) {
+          gridRef.current.style.setProperty("--mx", mx);
+          gridRef.current.style.setProperty("--my", my);
+        }
+        if (gridCoarseRef.current) {
+          gridCoarseRef.current.style.setProperty("--mx", mx);
+          gridCoarseRef.current.style.setProperty("--my", my);
+        }
       });
     },
     [isMobile, isScrolling, mouseX, mouseY]
   );
+
 
   // Pause expensive mask + cursor reactivity while scrolling
   useEffect(() => {
@@ -90,8 +103,27 @@ const HeroSection = () => {
       {/* Static gradient background */}
       <div className="absolute inset-0 bg-gradient-to-br from-[hsl(222,47%,11%)] via-[hsl(221,83%,15%)] to-[hsl(270,50%,20%)]" />
 
-      {/* Subtle grid (cheap, no cursor-reactive mask that repaints on scroll) */}
-      <div className="absolute inset-0 bg-grid-pattern opacity-[0.04] pointer-events-none" />
+      {/* Cursor-warped grid layers — brighten near cursor, coarser lines pull in at distance */}
+      {!isMobile && (
+        <>
+          <div
+            ref={gridCoarseRef}
+            aria-hidden
+            className="hero-warp-grid hero-warp-grid--coarse"
+            style={{ ["--mx" as never]: "50%", ["--my" as never]: "50%" }}
+          />
+          <div
+            ref={gridRef}
+            aria-hidden
+            className="hero-warp-grid"
+            style={{ ["--mx" as never]: "50%", ["--my" as never]: "50%" }}
+          />
+        </>
+      )}
+      {isMobile && (
+        <div className="absolute inset-0 bg-grid-pattern opacity-[0.04] pointer-events-none" />
+      )}
+
 
       {/* Gravitational glow — compositor-only transforms */}
       {!isMobile && (
