@@ -1,70 +1,37 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { Mail, MapPin, GithubIcon, University, Send, Loader2, CheckCircle2 } from "lucide-react";
+import { Mail, MapPin, GithubIcon, University, Copy, Check, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { GlassCard } from "@/components/ui/glass-card";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { Seo } from "@/components/Seo";
-import { supabase } from "@/integrations/supabase/client";
-import { z } from "zod";
 
-const contactSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(100, "Name must be under 100 characters"),
-  email: z.string().trim().email("Please enter a valid email").max(255, "Email must be under 255 characters"),
-  message: z.string().trim().min(10, "Please write at least 10 characters").max(5000, "Message must be under 5000 characters"),
-});
+const LAB_EMAIL = "econllmlabcgu@gmail.com";
 
 const Contact = () => {
-  // Seo rendered inline below
   const { toast } = useToast();
   const reduceMotion = useReducedMotion();
-  const [formData, setFormData] = useState({ name: "", email: "", message: "" });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [sending, setSending] = useState(false);
-  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrors({});
-
-    const parsed = contactSchema.safeParse(formData);
-    if (!parsed.success) {
-      const fieldErrors: Record<string, string> = {};
-      parsed.error.issues.forEach((i) => {
-        if (i.path[0]) fieldErrors[i.path[0] as string] = i.message;
-      });
-      setErrors(fieldErrors);
-      return;
-    }
-
-    setSending(true);
-    const { error } = await supabase.from("contact_submissions").insert({
-      name: parsed.data.name,
-      email: parsed.data.email,
-      message: parsed.data.message,
-    });
-    setSending(false);
-
-    if (error) {
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(LAB_EMAIL);
+      setCopied(true);
+      toast({ title: "Email copied", description: `${LAB_EMAIL} is on your clipboard.` });
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
       toast({
-        title: "Couldn't send your message",
-        description: "Please try again in a moment, or email us directly.",
+        title: "Couldn't copy automatically",
+        description: `Please copy manually: ${LAB_EMAIL}`,
         variant: "destructive",
       });
-      return;
     }
-
-    setSent(true);
-    setFormData({ name: "", email: "", message: "" });
-    toast({
-      title: "Message received",
-      description: "Thanks — we'll be in touch soon.",
-    });
   };
 
-  const msgChars = formData.message.length;
+  const mailtoHref = `mailto:${LAB_EMAIL}?subject=${encodeURIComponent(
+    "Hello from the EconLLM Lab website"
+  )}`;
+
   const orbAnim = reduceMotion ? undefined : { x: [0, 40, 0], y: [0, 60, 0] };
 
   return (
@@ -109,7 +76,7 @@ const Contact = () => {
               </span>
             </h1>
             <p className="text-lg text-white/70 leading-relaxed max-w-2xl mx-auto">
-              Interested in collaborating, attending a workshop, or joining the lab? We'd love to hear from you. We typically respond within a few business days.
+              Interested in collaborating, attending a workshop, or joining the lab? Reach out over email — we typically respond within a few business days.
             </p>
           </motion.div>
         </div>
@@ -119,98 +86,54 @@ const Contact = () => {
       <section className="py-20 liquid-gradient">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-2 gap-10 max-w-4xl mx-auto">
-            {/* Contact Form */}
+            {/* Email card */}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               whileInView={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5 }}
               viewport={{ once: true }}
             >
-              <GlassCard className="p-8">
-                <h2 className="text-2xl font-semibold text-foreground mb-2">Send a Message</h2>
+              <GlassCard className="p-8 h-full flex flex-col">
+                <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary to-purple flex items-center justify-center mb-5">
+                  <Mail className="w-6 h-6 text-white" />
+                </div>
+                <h2 className="text-2xl font-semibold text-foreground mb-2">Email the Lab</h2>
                 <p className="text-sm text-muted-foreground mb-6">
-                  Your message is delivered straight to the lab's inbox.
+                  The fastest way to reach us. Click below to open your mail app with a fresh draft, or copy the address to send from anywhere.
                 </p>
 
-                {sent ? (
-                  <div className="flex flex-col items-center text-center py-10">
-                    <CheckCircle2 className="w-12 h-12 text-emerald-500 mb-4" />
-                    <h3 className="text-lg font-semibold text-foreground mb-2">Message received</h3>
-                    <p className="text-sm text-muted-foreground mb-6">
-                      Thank you — a member of the lab will get back to you soon.
-                    </p>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setSent(false)}
-                    >
-                      Send another
-                    </Button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-                    <div>
-                      <Input
-                        placeholder="Your name"
-                        aria-label="Your name"
-                        value={formData.name}
-                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        maxLength={100}
-                        aria-invalid={!!errors.name}
-                        aria-describedby={errors.name ? "name-error" : undefined}
-                      />
-                      {errors.name && (
-                        <p id="name-error" className="text-xs text-destructive mt-1.5">{errors.name}</p>
-                      )}
-                    </div>
-                    <div>
-                      <Input
-                        type="email"
-                        placeholder="Your email"
-                        aria-label="Your email address"
-                        value={formData.email}
-                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        maxLength={255}
-                        aria-invalid={!!errors.email}
-                        aria-describedby={errors.email ? "email-error" : undefined}
-                      />
-                      {errors.email && (
-                        <p id="email-error" className="text-xs text-destructive mt-1.5">{errors.email}</p>
-                      )}
-                    </div>
-                    <div>
-                      <Textarea
-                        placeholder="Tell us a bit about what you're working on, or what you'd like to ask…"
-                        aria-label="Your message"
-                        value={formData.message}
-                        onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                        rows={6}
-                        maxLength={5000}
-                        aria-invalid={!!errors.message}
-                        aria-describedby={errors.message ? "message-error" : "message-count"}
-                      />
-                      <div className="flex justify-between mt-1.5">
-                        {errors.message ? (
-                          <p id="message-error" className="text-xs text-destructive">{errors.message}</p>
-                        ) : <span />}
-                        <p id="message-count" className="text-xs text-muted-foreground">
-                          {msgChars} / 5000
-                        </p>
-                      </div>
-                    </div>
-                    <Button
-                      type="submit"
-                      disabled={sending}
-                      className="w-full bg-gradient-to-r from-primary to-purple text-white border-0 hover:opacity-90"
-                    >
-                      {sending ? (
-                        <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending…</>
-                      ) : (
-                        <><Send className="w-4 h-4 mr-2" /> Send message</>
-                      )}
-                    </Button>
-                  </form>
-                )}
+                <div className="rounded-lg border border-border/60 bg-background/50 px-4 py-3 mb-5 font-mono text-sm text-foreground break-all">
+                  {LAB_EMAIL}
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-3 mt-auto">
+                  <Button
+                    asChild
+                    className="flex-1 bg-gradient-to-r from-primary to-purple text-white border-0 hover:opacity-90"
+                  >
+                    <a href={mailtoHref}>
+                      <Mail className="w-4 h-4 mr-2" />
+                      Open in mail app
+                      <ArrowRight className="w-4 h-4 ml-2" />
+                    </a>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleCopy}
+                    className="flex-1"
+                  >
+                    {copied ? (
+                      <><Check className="w-4 h-4 mr-2" /> Copied</>
+                    ) : (
+                      <><Copy className="w-4 h-4 mr-2" /> Copy address</>
+                    )}
+                  </Button>
+                </div>
+
+                <p className="text-xs text-muted-foreground mt-6 pt-6 border-t border-border/50">
+                  A richer contact form is on the way. For now, email keeps the conversation in one place.
+                </p>
               </GlassCard>
             </motion.div>
 
@@ -223,7 +146,7 @@ const Contact = () => {
               className="space-y-6"
             >
               <GlassCard className="p-8">
-                <h2 className="text-2xl font-semibold text-foreground mb-6">Reach Us Directly</h2>
+                <h2 className="text-2xl font-semibold text-foreground mb-6">Elsewhere</h2>
                 <div className="space-y-4">
                   <div className="flex items-start gap-3 text-foreground/80">
                     <MapPin className="h-5 w-5 text-primary shrink-0 mt-0.5" />
@@ -231,12 +154,6 @@ const Contact = () => {
                       <p className="font-medium text-foreground">Claremont, CA</p>
                       <p className="text-sm text-muted-foreground">United States</p>
                     </div>
-                  </div>
-                  <div className="flex items-start gap-3 text-foreground/80">
-                    <Mail className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                    <a href="mailto:econllmlabcgu@gmail.com" className="hover:text-primary transition-colors break-all">
-                      econllmlabcgu@gmail.com
-                    </a>
                   </div>
                   <div className="flex items-start gap-3 text-foreground/80">
                     <GithubIcon className="h-5 w-5 text-primary shrink-0 mt-0.5" />
