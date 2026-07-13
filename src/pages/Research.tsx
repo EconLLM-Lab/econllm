@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, BookOpenText, FlaskConical, Brain, ArrowUpRight, Quote, Check, FileText } from "lucide-react";
+import { ArrowUpRight, Quote, Check, FileText } from "lucide-react";
+import { getPaperTypeMeta } from "@/lib/paperType";
 
 
 import { GlassCard } from "@/components/ui/glass-card";
@@ -93,34 +94,13 @@ const Research = () => {
   );
 
   const getIconForPaperType = (type: string) => {
-    switch(type) {
-      case 'e-print':
-        return <BookOpenText className="h-5 w-5 text-primary" />;
-      case 'peer-reviewed':
-        return <FlaskConical className="h-5 w-5 text-purple" />;
-      case 'blog':
-        return <ExternalLink className="h-5 w-5 text-accent" />;
-      case 'opinion':
-        return <Brain className="h-5 w-5 text-orange-500" />;
-      default:
-        return <BookOpenText className="h-5 w-5 text-primary" />;
-    }
+    const { icon: Icon, iconClass } = getPaperTypeMeta(type);
+    return <Icon className={`h-5 w-5 ${iconClass}`} />;
   };
 
-  const getBadgeStyle = (type: string) => {
-    switch(type) {
-      case 'peer-reviewed':
-        return 'bg-purple/10 text-purple-dark border-purple/20';
-      case 'e-print':
-        return 'bg-primary/10 text-primary border-primary/20';
-      case 'blog':
-        return 'bg-accent/10 text-accent border-accent/20';
-      case 'opinion':
-        return 'bg-orange-100 text-orange-700 border-orange-200';
-      default:
-        return 'bg-muted text-muted-foreground border-border';
-    }
-  };
+  const getBadgeStyle = (type: string) => getPaperTypeMeta(type).badgeClass;
+
+  const getCtaLabel = (type: string) => getPaperTypeMeta(type).ctaLabel;
 
   return (
     <div className="min-h-screen overflow-hidden">
