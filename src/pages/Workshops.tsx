@@ -209,7 +209,9 @@ const Workshops = () => {
                 </motion.div>
               ))
             ) : workshops && workshops.length > 0 ? (
-              workshops.map((workshop, index) => (
+              workshops.map((workshop, index) => {
+                const thumb = workshop.youtube_url ? getYouTubeThumbnail(workshop.youtube_url) : "";
+                return (
                 <motion.div
                   key={workshop.id}
                   initial={{ opacity: 0, y: 20 }}
@@ -217,27 +219,36 @@ const Workshops = () => {
                   transition={{ duration: 0.5, delay: index * 0.1 }}
                   className="h-full"
                 >
-                  <GlassCard className="overflow-hidden h-full group">
-                    {workshop.youtube_url && (
-                      <div className="relative aspect-video">
+                  <GlassCard className="overflow-hidden h-full group flex flex-col">
+                    <div className="relative aspect-video bg-gradient-to-br from-[hsl(222,47%,11%)] via-[hsl(221,83%,20%)] to-[hsl(270,50%,25%)] overflow-hidden">
+                      {thumb && (
                         <img
-                          src={getYouTubeThumbnail(workshop.youtube_url)}
+                          src={thumb}
                           alt={workshop.title}
-                          className="w-full h-full object-cover"
+                          loading="lazy"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                         />
+                      )}
+                      {workshop.youtube_url ? (
                         <a
                           href={workshop.youtube_url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          aria-label={`Watch ${workshop.title} recording`}
-                          className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-black/70 via-black/20 to-transparent md:opacity-0 md:group-hover:opacity-100 transition-opacity duration-300"
+                          aria-label={`Watch recording: ${workshop.title}`}
+                          className="absolute inset-0 flex items-center justify-center bg-gradient-to-t from-black/70 via-black/30 to-black/10 transition-opacity duration-300"
                         >
-                          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-card text-white border border-white/30 text-sm font-medium md:scale-95 md:group-hover:scale-100 transition-transform duration-300">
-                            <Play className="w-4 h-4 fill-white" /> Watch Recording
+                          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/15 backdrop-blur-md border border-white/30 text-white text-sm font-medium scale-95 group-hover:scale-100 transition-transform duration-300">
+                            <Play className="w-4 h-4 fill-white" /> Watch recording
                           </span>
                         </a>
-                      </div>
-                    )}
+                      ) : (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white/80 text-sm font-medium">
+                            Recording coming soon
+                          </span>
+                        </div>
+                      )}
+                    </div>
                     <div className="p-6 flex flex-col flex-grow">
                       <h2 className="text-xl font-semibold mb-2 text-foreground group-hover:text-primary transition-colors">
                         {workshop.title}
@@ -260,24 +271,26 @@ const Workshops = () => {
                           </div>
                         ))}
                       </div>
-                      
+
                       {workshop.youtube_url && (
                         <div className="mt-6 text-right">
                           <a
                             href={workshop.youtube_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors group"
+                            className="inline-flex items-center gap-2 text-primary hover:text-primary/80 transition-colors group/cta"
                           >
-                            <span>View Workshop</span>
-                            <ExternalLink className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+                            <Play className="w-4 h-4" />
+                            <span>Watch recording</span>
+                            <ExternalLink className="w-4 h-4 transition-transform group-hover/cta:translate-x-0.5" />
                           </a>
                         </div>
                       )}
                     </div>
                   </GlassCard>
                 </motion.div>
-              ))
+                );
+              })
             ) : (
               <div className="col-span-full text-center py-16">
                 <GlassCard className="p-8">
