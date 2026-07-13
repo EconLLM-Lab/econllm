@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ArrowUpRight, Quote, Check, FileText } from "lucide-react";
+import { ArrowUpRight, Quote, Check, FileText, ExternalLink } from "lucide-react";
 import { getPaperTypeMeta } from "@/lib/paperType";
 
 
@@ -341,7 +341,7 @@ const Research = () => {
                                     rel="noopener noreferrer"
                                     className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors group/link"
                                   >
-                                    Read Paper
+                                    {getCtaLabel(paper.type)}
                                     <ArrowUpRight className="w-4 h-4 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
                                   </a>
                                 )}
