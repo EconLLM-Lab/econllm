@@ -1,0 +1,1 @@
+UPDATE public.research_projects SET paper_url = 'https://arxiv.org/abs/2501.06834', arxiv_id = '2501.06834' WHERE id = '887c4fba-06f9-4137-9590-b57c231da149';

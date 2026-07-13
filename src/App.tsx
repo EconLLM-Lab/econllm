@@ -17,6 +17,7 @@ const ResearchPaper = lazy(() => import("./pages/ResearchPaper"));
 const Team = lazy(() => import("./pages/Team"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Press = lazy(() => import("./pages/Press"));
+const PressItem = lazy(() => import("./pages/PressItem"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const AdminLogin = lazy(() => import("./pages/admin/Login"));
 const ForgotPassword = lazy(() => import("./pages/admin/ForgotPassword"));
@@ -96,6 +97,14 @@ const App = () => (
                   <Footer />
                 </div>
               } />
+              <Route path="/press/:slug" element={
+                <div className="min-h-screen bg-white flex flex-col">
+                  <Navigation />
+                  <div className="flex-1"><PressItem /></div>
+                  <Footer />
+                </div>
+              } />
+              
               
               {/* Admin routes */}
               <Route path="/admin/login" element={<AdminLogin />} />

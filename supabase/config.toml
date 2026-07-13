@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.og-paper]
 verify_jwt = false
+
+[functions.og-press]
+verify_jwt = false
