@@ -123,10 +123,8 @@ const Press = () => {
                   const Icon = iconFor(m.type);
                   return (
                     <li key={m.id}>
-                      <a
-                        href={m.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <Link
+                        to={`/press/${m.slug}`}
                         className="group flex items-start gap-4 p-5 rounded-xl bg-white border border-border hover:border-[hsl(221,83%,53%,0.35)] hover:shadow-md transition-all"
                       >
                         <span className="mt-1 shrink-0 w-9 h-9 rounded-lg bg-[hsl(221,83%,53%,0.08)] text-[hsl(221,83%,53%)] flex items-center justify-center">
@@ -141,13 +139,13 @@ const Press = () => {
                             {m.title}
                           </div>
                           {m.summary && (
-                            <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
+                            <p className="text-sm text-muted-foreground mt-1 leading-relaxed line-clamp-3">
                               {m.summary}
                             </p>
                           )}
                         </div>
                         <ArrowUpRight className="mt-1 w-4 h-4 text-muted-foreground/60 group-hover:text-[hsl(221,83%,53%)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-                      </a>
+                      </Link>
                     </li>
                   );
                 })}
