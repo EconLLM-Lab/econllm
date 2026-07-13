@@ -1,7 +1,7 @@
 import { useParams, Link, Navigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, BookOpenText, FlaskConical, Brain, ExternalLink, FileText, Quote, Check } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, ExternalLink, FileText, Quote, Check } from "lucide-react";
 import { useState } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
@@ -12,26 +12,17 @@ import { Seo } from "@/components/Seo";
 import { useToast } from "@/hooks/use-toast";
 import { buildBibtex, doiUrl, arxivUrl } from "@/lib/cite";
 import { slugify } from "@/lib/slug";
+import { getPaperTypeMeta } from "@/lib/paperType";
 
 const getIcon = (type: string) => {
-  switch (type) {
-    case "e-print": return <BookOpenText className="h-5 w-5 text-primary" />;
-    case "peer-reviewed": return <FlaskConical className="h-5 w-5 text-purple" />;
-    case "blog": return <ExternalLink className="h-5 w-5 text-accent" />;
-    case "opinion": return <Brain className="h-5 w-5 text-orange-500" />;
-    default: return <BookOpenText className="h-5 w-5 text-primary" />;
-  }
+  const { icon: Icon, iconClass } = getPaperTypeMeta(type);
+  return <Icon className={`h-5 w-5 ${iconClass}`} />;
 };
 
-const getBadgeStyle = (type: string) => {
-  switch (type) {
-    case "peer-reviewed": return "bg-purple/10 text-purple-dark border-purple/20";
-    case "e-print": return "bg-primary/10 text-primary border-primary/20";
-    case "blog": return "bg-accent/10 text-accent border-accent/20";
-    case "opinion": return "bg-orange-100 text-orange-700 border-orange-200";
-    default: return "bg-muted text-muted-foreground border-border";
-  }
-};
+const getBadgeStyle = (type: string) => getPaperTypeMeta(type).badgeClass;
+
+const getTypeLabel = (type: string) => getPaperTypeMeta(type).label;
+const getCtaLabel = (type: string) => getPaperTypeMeta(type).ctaLabel;
 
 const ResearchPaper = () => {
   const { slug } = useParams<{ slug: string }>();
@@ -139,8 +130,8 @@ const ResearchPaper = () => {
             >
               <ArrowLeft className="w-4 h-4" /> Back to Research
             </Link>
-            <Badge className={`capitalize border text-xs font-medium mb-4 ${getBadgeStyle(paper.type)}`}>
-              {paper.type}
+            <Badge className={`border text-xs font-medium mb-4 ${getBadgeStyle(paper.type)}`}>
+              {getTypeLabel(paper.type)}
             </Badge>
             <h1 className="text-3xl sm:text-4xl font-bold mb-4 font-heading">
               <span className="bg-gradient-to-r from-[hsl(200,80%,60%)] via-[hsl(221,83%,65%)] to-[hsl(330,80%,70%)] bg-clip-text text-transparent">
@@ -176,7 +167,7 @@ const ResearchPaper = () => {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
                 >
-                  Read Full Paper <ArrowUpRight className="w-4 h-4" />
+                  {getCtaLabel(paper.type)} <ArrowUpRight className="w-4 h-4" />
                 </a>
               )}
               {paper.doi && (
