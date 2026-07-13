@@ -26,7 +26,7 @@ const InTheNews = () => {
   const single = items.length === 1;
 
   return (
-    <section className="py-24 md:py-32 bg-[hsl(40,30%,97%)] relative">
+    <section className="py-24 md:py-32 bg-background relative">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -56,39 +56,40 @@ const InTheNews = () => {
           {items.map((m, i) => {
             const Icon = iconFor(m.type);
             return (
-              <motion.a
+              <motion.div
                 key={m.id}
-                href={m.url}
-                target="_blank"
-                rel="noopener noreferrer"
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: i * 0.1 }}
                 viewport={{ once: true }}
-                className="group relative flex flex-col rounded-2xl border border-[hsl(40,20%,88%)] bg-white p-7 hover:border-[hsl(221,83%,53%,0.35)] hover:shadow-[0_12px_40px_-16px_hsl(221,83%,30%,0.25)] transition-all duration-500 hover:-translate-y-0.5"
               >
-                <div className="flex items-center justify-between mb-5">
-                  <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[hsl(221,83%,53%)]">
-                    <Icon className="w-3.5 h-3.5" />
-                    {labelFor(m.type)}
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 text-muted-foreground/60 group-hover:text-[hsl(221,83%,53%)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
-                </div>
+                <Link
+                  to={`/press/${m.slug}`}
+                  className="group relative flex flex-col h-full rounded-2xl border border-border bg-card p-7 hover:border-[hsl(221,83%,53%,0.35)] hover:shadow-[0_12px_40px_-16px_hsl(221,83%,30%,0.25)] transition-all duration-500 hover:-translate-y-0.5"
+                >
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[hsl(221,83%,53%)]">
+                      <Icon className="w-3.5 h-3.5" />
+                      {labelFor(m.type)}
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-muted-foreground/60 group-hover:text-[hsl(221,83%,53%)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300" />
+                  </div>
 
-                <div className="text-xs text-muted-foreground mb-2">
-                  {m.outlet} · {formatDate(m.date)}
-                </div>
+                  <div className="text-xs text-muted-foreground mb-2">
+                    {m.outlet} · {formatDate(m.date)}
+                  </div>
 
-                <h3 className="font-heading text-xl md:text-2xl text-foreground leading-snug mb-3">
-                  {m.title}
-                </h3>
+                  <h3 className="font-heading text-xl md:text-2xl text-foreground leading-snug mb-3">
+                    {m.title}
+                  </h3>
 
-                {m.summary && (
-                  <p className="text-sm text-muted-foreground leading-relaxed">
-                    {m.summary}
-                  </p>
-                )}
-              </motion.a>
+                  {m.summary && (
+                    <p className="text-sm text-muted-foreground leading-relaxed line-clamp-4">
+                      {m.summary}
+                    </p>
+                  )}
+                </Link>
+              </motion.div>
             );
           })}
         </div>

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
+import { Link } from "react-router-dom";
 import { ArrowUpRight, Mic, Newspaper, PlayCircle, AtSign, Radio } from "lucide-react";
 import { Seo } from "@/components/Seo";
 import { mediaMentions, type MediaType } from "@/data/mediaMentions";
