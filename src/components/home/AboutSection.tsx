@@ -61,11 +61,11 @@ const researchAreas = [
 const AboutSection = () => {
   return (
     <>
-      {/* Mission */}
-      <section className="py-20 md:py-28 bg-background">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+      {/* Intro */}
+      <section className="py-24 md:py-32 bg-background">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
           <motion.div {...fadeUp} className="text-center mb-12">
-            <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[hsl(221,83%,53%,0.1)] text-[hsl(221,83%,53%)] text-sm font-semibold mb-4 tracking-wide uppercase">
+            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[hsl(270,70%,60%,0.1)] text-[hsl(270,70%,60%)] text-sm font-semibold tracking-wide uppercase">
               <FlaskConical className="w-4 h-4" />
               About the Lab
             </span>
@@ -109,14 +109,14 @@ const AboutSection = () => {
       </section>
 
       {/* Our Mission */}
-      <section className="py-20 md:py-28 bg-muted/40">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+      <section className="py-24 md:py-32 bg-muted/40">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl">
           <motion.div {...fadeUp} className="text-center mb-12">
-            <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(270,70%,60%,0.1)] text-[hsl(270,70%,60%)] text-sm font-semibold mb-4 tracking-wide uppercase">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(270,70%,60%,0.1)] text-[hsl(270,70%,60%)] text-sm font-semibold mb-5 tracking-wide uppercase">
               Our Mission
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground font-heading">
-              Our Mission
+              Advancing AI-integrated economic research
             </h2>
           </motion.div>
           <motion.div {...fadeUp} className="space-y-6 text-lg text-muted-foreground leading-relaxed">
@@ -141,10 +141,10 @@ const AboutSection = () => {
       </section>
 
       {/* What We Do */}
-      <section className="py-20 md:py-28 bg-muted/40">
+      <section className="py-24 md:py-32 bg-background">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div {...fadeUp} className="text-center mb-16">
-            <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(221,83%,53%,0.1)] text-[hsl(221,83%,53%)] text-sm font-semibold mb-4 tracking-wide uppercase">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(221,83%,53%,0.1)] text-[hsl(221,83%,53%)] text-sm font-semibold mb-5 tracking-wide uppercase">
               What We Do
             </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground font-heading">
@@ -186,13 +186,13 @@ const AboutSection = () => {
       </section>
 
       {/* Research Philosophy */}
-      <section className="py-20 md:py-28 bg-background">
+      <section className="py-24 md:py-32 bg-muted/40">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl text-center">
           <motion.div {...fadeUp}>
-            <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(270,70%,60%,0.1)] text-[hsl(270,70%,60%)] text-sm font-semibold mb-4 tracking-wide uppercase">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(270,70%,60%,0.1)] text-[hsl(270,70%,60%)] text-sm font-semibold mb-5 tracking-wide uppercase">
               Research Philosophy
             </span>
-            <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-12 font-heading">
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-12 font-heading">
               We build artifacts—not just arguments.
             </h2>
           </motion.div>
@@ -205,3 +205,4 @@ const AboutSection = () => {
 };
 
 export default AboutSection;
+

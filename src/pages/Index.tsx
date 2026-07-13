@@ -1,8 +1,10 @@
 import HeroSection from "@/components/home/HeroSection";
 import AboutSection from "@/components/home/AboutSection";
 import FeaturedWork from "@/components/home/FeaturedWork";
+import InTheNews from "@/components/home/InTheNews";
 import CTASection from "@/components/home/CTASection";
 import { Seo } from "@/components/Seo";
+
 
 const Home = () => {
   return (
@@ -22,7 +24,9 @@ const Home = () => {
       <HeroSection />
       <AboutSection />
       <FeaturedWork />
+      <InTheNews />
       <CTASection />
+
     </div>
   );
 };

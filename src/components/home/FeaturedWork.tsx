@@ -24,7 +24,7 @@ const FeaturedWork = () => {
   });
 
   return (
-    <section className="py-24 bg-[hsl(210,40%,98%)] relative">
+    <section className="py-24 md:py-32 bg-[hsl(40,30%,97%)] relative">
       <div className="container mx-auto px-4 sm:px-6 lg:px-8">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -33,7 +33,7 @@ const FeaturedWork = () => {
           viewport={{ once: true }}
           className="text-center mb-16"
         >
-          <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(270,70%,60%,0.1)] text-[hsl(270,70%,60%)] text-sm font-semibold mb-4 tracking-wide uppercase">
+          <span className="inline-block px-4 py-1.5 rounded-full bg-[hsl(221,83%,53%,0.1)] text-[hsl(221,83%,53%)] text-sm font-semibold mb-5 tracking-wide uppercase">
             Latest Work
           </span>
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold text-foreground mb-5 font-heading">
@@ -44,7 +44,8 @@ const FeaturedWork = () => {
           </p>
         </motion.div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 max-w-4xl mx-auto">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+
           {featuredContent?.research.map((project, index) => (
             <motion.div
               key={project.id}
@@ -55,8 +56,9 @@ const FeaturedWork = () => {
                 delay: index * 0.1,
               }}
               viewport={{ once: true }}
-              className="group rounded-2xl overflow-hidden border-2 border-[hsl(221,83%,53%,0.15)] bg-gradient-to-br from-[hsl(221,83%,53%,0.03)] to-[hsl(270,70%,60%,0.03)] hover:shadow-xl transition-all duration-500 hover:-translate-y-1"
+              className="group rounded-2xl overflow-hidden border border-[hsl(40,20%,88%)] bg-white hover:border-[hsl(221,83%,53%,0.3)] hover:shadow-[0_14px_44px_-18px_hsl(221,83%,30%,0.25)] transition-all duration-500 hover:-translate-y-0.5"
             >
+
               <div className="p-8 flex flex-col h-full">
                 <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[hsl(221,83%,53%)] to-[hsl(270,70%,60%)] flex items-center justify-center mb-4">
                   <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
