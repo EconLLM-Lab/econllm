@@ -109,6 +109,52 @@
     background-size: 24px 24px;
   }
 
+  /* Hero cursor-warped grid — driven by --mx / --my (percentages) */
+  .hero-warp-grid {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(to right, hsl(221 83% 70% / 0.22) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(221 83% 70% / 0.22) 1px, transparent 1px);
+    background-size: 44px 44px;
+    -webkit-mask-image: radial-gradient(
+      circle 380px at var(--mx, 50%) var(--my, 50%),
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.55) 40%,
+      rgba(0, 0, 0, 0.08) 75%,
+      transparent 100%
+    );
+    mask-image: radial-gradient(
+      circle 380px at var(--mx, 50%) var(--my, 50%),
+      rgba(0, 0, 0, 1) 0%,
+      rgba(0, 0, 0, 0.55) 40%,
+      rgba(0, 0, 0, 0.08) 75%,
+      transparent 100%
+    );
+    will-change: mask-image, -webkit-mask-image;
+  }
+
+  .hero-warp-grid--coarse {
+    background-image:
+      linear-gradient(to right, hsl(270 70% 75% / 0.14) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(270 70% 75% / 0.14) 1px, transparent 1px);
+    background-size: 132px 132px;
+    -webkit-mask-image: radial-gradient(
+      circle 520px at var(--mx, 50%) var(--my, 50%),
+      transparent 0%,
+      rgba(0, 0, 0, 0.35) 55%,
+      rgba(0, 0, 0, 0.9) 100%
+    );
+    mask-image: radial-gradient(
+      circle 520px at var(--mx, 50%) var(--my, 50%),
+      transparent 0%,
+      rgba(0, 0, 0, 0.35) 55%,
+      rgba(0, 0, 0, 0.9) 100%
+    );
+  }
+
+
   /* Glassmorphism utilities */
   .glass-card {
     @apply relative bg-white/40 backdrop-blur-xl border border-white/30 rounded-xl shadow-lg;
@@ -206,4 +252,12 @@
   .gradient-blob {
     animation: none !important;
   }
+
+  .hero-warp-grid,
+  .hero-warp-grid--coarse {
+    -webkit-mask-image: none !important;
+    mask-image: none !important;
+    opacity: 0.08;
+  }
 }
+
