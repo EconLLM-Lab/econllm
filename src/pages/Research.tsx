@@ -324,15 +324,26 @@ const Research = () => {
                                 </Badge>
                               </div>
 
-                              <p className="text-muted-foreground text-sm leading-relaxed mb-4 pl-14">
-                                {paper.description}
-                              </p>
+                              {paper.journal_url && paper.venue && (
+                                <a
+                                  href={paper.journal_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="block text-sm font-medium text-primary/80 hover:text-primary transition-colors mb-2 pl-14"
+                                >
+                                  Forthcoming in {paper.venue}
+                                </a>
+                              )}
 
-                              {paper.venue && (
+                              {!paper.journal_url && paper.venue && (
                                 <p className="text-xs text-muted-foreground italic mb-3 pl-14">
                                   {paper.venue}
                                 </p>
                               )}
+
+                              <p className="text-muted-foreground text-sm leading-relaxed mb-4 pl-14">
+                                {paper.description}
+                              </p>
 
                               <div className="pl-14 flex flex-wrap items-center gap-x-4 gap-y-2">
                                 {paper.paper_url && (

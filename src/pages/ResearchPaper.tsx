@@ -140,8 +140,18 @@ const ResearchPaper = () => {
             </h1>
             {authorsStr && <p className="text-white/70 mb-2">{authorsStr}</p>}
             <p className="text-sm text-white/50">
-              {paper.year}{paper.venue ? ` · ${paper.venue}` : ""}
+              {paper.year}{paper.venue && !paper.journal_url ? ` · ${paper.venue}` : ""}
             </p>
+            {paper.journal_url && paper.venue && (
+              <a
+                href={paper.journal_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block mt-2 text-sm font-medium text-white/80 hover:text-white underline-offset-4 hover:underline transition-colors"
+              >
+                Forthcoming in {paper.venue}
+              </a>
+            )}
           </motion.div>
         </div>
       </section>
