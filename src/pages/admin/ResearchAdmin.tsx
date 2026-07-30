@@ -34,6 +34,8 @@ interface ResearchProject {
   type: string;
   description: string;
   paper_url: string | null;
+  journal_url: string | null;
+  venue: string | null;
   created_at: string;
 }
 
