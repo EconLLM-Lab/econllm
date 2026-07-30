@@ -34,6 +34,7 @@ const Research = () => {
           title,
           description,
           paper_url,
+          journal_url,
           type,
           created_at,
           published_year,

@@ -35,7 +35,7 @@ const ResearchPaper = () => {
       const { data, error } = await supabase
         .from("research_projects")
         .select(`
-          id, title, description, paper_url, type, created_at,
+          id, title, description, paper_url, journal_url, type, created_at,
           published_year, doi, arxiv_id, venue,
           research_project_authors ( team_members ( name ) )
         `)
