@@ -379,6 +379,24 @@ export function ResearchPaperForm({
               />
             </div>
 
+            <FormField
+              control={form.control}
+              name="journal_url"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Journal URL</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="url"
+                      placeholder="https://www.cambridge.org/core/journals/..."
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             <div className="grid grid-cols-2 gap-3">
               <FormField
                 control={form.control}
