@@ -49,6 +49,7 @@ const formSchema = z.object({
   doi: z.string().trim().max(200).optional().or(z.literal('')),
   arxiv_id: z.string().trim().max(50).optional().or(z.literal('')),
   venue: z.string().trim().max(200).optional().or(z.literal('')),
+  journal_url: z.string().url('Must be a valid URL').optional().or(z.literal('')),
   author_ids: z.array(z.string()).optional(),
 });
 
@@ -64,6 +65,7 @@ interface ResearchProject {
   doi?: string | null;
   arxiv_id?: string | null;
   venue?: string | null;
+  journal_url?: string | null;
 }
 
 interface ResearchPaperFormProps {
@@ -116,6 +118,7 @@ export function ResearchPaperForm({
       doi: '',
       arxiv_id: '',
       venue: '',
+      journal_url: '',
       author_ids: [],
     },
   });
@@ -131,6 +134,7 @@ export function ResearchPaperForm({
         doi: paper.doi || '',
         arxiv_id: paper.arxiv_id || '',
         venue: paper.venue || '',
+        journal_url: paper.journal_url || '',
         author_ids: existingAuthorIds,
       });
     } else {
@@ -143,6 +147,7 @@ export function ResearchPaperForm({
         doi: '',
         arxiv_id: '',
         venue: '',
+        journal_url: '',
         author_ids: [],
       });
     }
@@ -185,6 +190,7 @@ export function ResearchPaperForm({
         doi: values.doi || null,
         arxiv_id: values.arxiv_id || null,
         venue: values.venue || null,
+        journal_url: values.journal_url || null,
       };
 
       let paperId: string;
