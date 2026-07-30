@@ -114,6 +114,7 @@ export type Database = {
           description: string
           doi: string | null
           id: string
+          journal_url: string | null
           paper_url: string | null
           published_year: number | null
           title: string
@@ -127,6 +128,7 @@ export type Database = {
           description: string
           doi?: string | null
           id?: string
+          journal_url?: string | null
           paper_url?: string | null
           published_year?: number | null
           title: string
@@ -140,6 +142,7 @@ export type Database = {
           description?: string
           doi?: string | null
           id?: string
+          journal_url?: string | null
           paper_url?: string | null
           published_year?: number | null
           title?: string
