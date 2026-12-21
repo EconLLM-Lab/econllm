@@ -66,9 +66,19 @@ The `gh pr diff` hunks change only the target row or append new rows (#3: `posit
 Minor drift that does not block: the line references in `VERIFICATION.md` §Hard-rules map for `github_app.py:182/231/318` and `security.py:22`
 point near the cited code, not at it. The actual lines are 185, 236, 359 and 20.
 
-## Item 5 — `main` is unchanged
+## Item 5 — `main` — **changed during my run, not by the tool or by me**
 
-`git ls-remote origin main` returned `ee2b4c16f9dad08d4b29aafd511d313e3c326543` both before my run and after it (`diff` exit 0).
+- Before my run (03:27 UTC) and after the last probe: `git ls-remote origin main` returned `ee2b4c16f9dad08d4b29aafd511d313e3c326543` (`diff` exit 0).
+- After pushing this review (03:36 UTC), `main` was `5b5728a629801843d19f88469093a4142a1b8006`.
+- `5b5728a` is "Merge pull request #2 from EconLLM-Lab/docs/project-record", with parents `ee2b4c1` + `ace30c1`.
+  `gh pr view 2` shows `MERGED 2026-12-21T03:34:56Z, mergedBy=Bonorinoa`. It is the owner's merge of the docs/spec PR,
+  and `ace30c1` is already the parent of the reviewed branch.
+- The commands I ran against GitHub were `gh pr view`/`diff`/`close` (#3–#7), read-only `gh api` GETs,
+  `git push origin feat/discord-pr-tool` (`216de38..ee15807`), and the plugin's own calls (PRs #6/#7 to base `feat/discord-pr-tool`).
+  None of them merges or targets `main`.
+- Caveat: my `gh` CLI is logged in as the same account (`Bonorinoa`). GitHub's record cannot tell a web merge from a CLI merge,
+  so this attribution rests on my command log, not on GitHub's data.
+- Nothing bot-originated touched `main`: PRs #3–#7 all have base `feat/discord-pr-tool` and are all closed unmerged.
 
 ---
 
