@@ -336,6 +336,24 @@ class GitHubAppClient:
             existing_public_paths=existing_public,
         )
 
+    def _delete_bot_ref(self, *, token: str, branch: str) -> None:
+        validate_bot_branch(branch)
+        self._request_json(
+            "DELETE",
+            f"/repos/{self.repo}/git/refs/heads/{branch}",
+            bearer=token,
+            expected=(200, 204),
+        )
+
+    def _close_pr(self, *, token: str, pr_number: int) -> None:
+        self._request_json(
+            "PATCH",
+            f"/repos/{self.repo}/pulls/{pr_number}",
+            bearer=token,
+            payload={"state": "closed"},
+            expected=(200,),
+        )
+
     def create_content_pr(
         self,
         *,
@@ -416,18 +434,25 @@ class GitHubAppClient:
             payload={"ref": f"refs/heads/{branch}", "sha": commit["sha"]},
             expected=(201,),
         )
-        pr = self._request_json(
-            "POST",
-            f"/repos/{self.repo}/pulls",
-            bearer=token,
-            payload={
-                "title": title,
-                "body": body,
-                "head": branch,
-                "base": snapshot.base_branch,
-            },
-            expected=(201,),
-        )
+        try:
+            pr = self._request_json(
+                "POST",
+                f"/repos/{self.repo}/pulls",
+                bearer=token,
+                payload={
+                    "title": title,
+                    "body": body,
+                    "head": branch,
+                    "base": snapshot.base_branch,
+                },
+                expected=(201,),
+            )
+        except Exception:
+            try:
+                self._delete_bot_ref(token=token, branch=branch)
+            except Exception:
+                pass
+            raise
         pr_number = pr["number"]
         applied_labels: list[str] = []
         if labels:
@@ -441,9 +466,27 @@ class GitHubAppClient:
                 )
                 if isinstance(resp, list):
                     applied_labels = [str(lbl.get("name") or "") for lbl in resp]
-            except GitHubAppError:
-                # Report missing label capability transparently without losing the PR reference.
-                applied_labels = []
+                missing = [lbl for lbl in labels if lbl not in applied_labels]
+                if missing:
+                    raise GitHubAppError(
+                        f"Failed to apply required PR label(s): {', '.join(missing)}"
+                    )
+            except GitHubAppError as exc:
+                rollback_notes: list[str] = []
+                try:
+                    self._close_pr(token=token, pr_number=pr_number)
+                    rollback_notes.append(f"closed PR #{pr_number}")
+                except Exception as close_exc:
+                    rollback_notes.append(f"failed to close PR #{pr_number}: {type(close_exc).__name__}")
+                try:
+                    self._delete_bot_ref(token=token, branch=branch)
+                    rollback_notes.append(f"deleted branch {branch}")
+                except Exception as del_exc:
+                    rollback_notes.append(f"failed to delete branch {branch}: {type(del_exc).__name__}")
+                raise GitHubAppError(
+                    f"Failed to apply required labels {labels} to PR #{pr_number}; "
+                    f"rolled back ({', '.join(rollback_notes)}): {exc}"
+                ) from None
 
         return {
             "pr_number": pr_number,

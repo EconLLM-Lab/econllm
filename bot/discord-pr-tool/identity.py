@@ -99,8 +99,11 @@ def resolve_requester_identity(
 
     actor_name = (getter("HERMES_SESSION_ACTOR_NAME", "") or "").strip()
     user_name = (getter("HERMES_SESSION_USER_NAME", "") or "").strip()
-    raw_name = actor_name or user_name or "Discord member"
-    display_name = sanitize_single_line(raw_name, max_len=80) or "Discord member"
+    if actor_id:
+        raw_name = actor_name or "unknown Discord user"
+    else:
+        raw_name = actor_name or user_name or "unknown Discord user"
+    display_name = sanitize_single_line(raw_name, max_len=80) or "unknown Discord user"
 
     guild_id = getter("HERMES_SESSION_SCOPE_ID", "") or ""
     chat_id = getter("HERMES_SESSION_CHAT_ID", "") or ""

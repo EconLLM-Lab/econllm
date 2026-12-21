@@ -82,3 +82,88 @@ Outputs from `handle_propose_site_change`:
 - Live `~/.hermes/profiles/econllm/` (`config.yaml`, `skills/`, `plugins/`) untouched; no gateway restarted.
 - Existing `src/content/*.json` rows untouched (`git diff --stat ee2b4c1..HEAD src/content/` shows only new file `src/content/discord_links.json`).
 - App private key and installation tokens were never printed, logged, or copied.
+
+---
+
+## Round 2 — Verifier BLOCK B1–B7 fixes (`t_e678c52f`)
+
+Date: 2026-12-20
+Branch: `feat/discord-pr-tool` (base commit: `581f1b9`)
+Review addressed: `bot/discord-pr-tool/REVIEW.md` (not edited)
+New modules / dependencies: none
+Net line delta (code + tests + `.gitignore`, excluding this report): `+326 / -44` (net `+282` lines; production code net `+52` across `github_app.py`, `identity.py`, `security.py`; `.gitignore` `+3` for `scripts/__pycache__/`; tests net `+227`).
+
+### Summary of fixes
+
+- **B1 (`security.py`):** Added `neutralize_mentions_and_refs` inserting U+200B (`\u200b`) after `@` and `#` (idempotently). Applied in both `escape_markdown` (replacing `&#64;`/`&#35;`, which GitHub decoded and linked) and `sanitize_single_line` (covering PR titles, commit messages, and display names). Tests assert `re.search(r"[@#]\w", html.unescape(...)) is None` across body, title, and commit message.
+- **B2 (`tests/test_plugin.py`):** Added `test_update_profile_linked_to_different_member_adds_needs_identity_check` (requester linked to Sujing Luo editing Joey Lim → `needs-identity-check` requested and applied).
+- **B3 (`tests/test_plugin.py`):** Added `test_add_paper_duplicate_title_refused_by_validator_before_push` (`GPT4O IS WEIRD!` refused with `Content schema validation failed`, zero write POSTs).
+- **B4 (`tests/test_photos.py`):** Pinned literal `10 * 1024 * 1024` (removed `MAX_PHOTO_BYTES` import) for header, stream, and `reencode_photo` size checks.
+- **B5 (`github_app.py`, `tests/test_plugin.py`):** Asserted `labels_applied`, `- **Kind:** \`update_profile\``, and exact Before/After table row. Per PM decision, if applying labels fails or any requested label is missing, `create_content_pr` closes the PR (`PATCH /pulls/<n>` `state=closed`), deletes its `bot/*` ref (guarded by `validate_bot_branch`), and raises `GitHubAppError` so `handle_propose_site_change` returns `ok: false` without recording rate-limit usage. Tested via `test_label_apply_403_closes_pr_deletes_branch_and_returns_error`.
+- **B6 (`tests/test_rate_limit.py`, `tests/test_plugin.py`):** Pinned literals `5`, `24 * 60 * 60`, `20` (no imported constants); verified still blocked at 23 h; added tool-level tests for 6th-call refusal (0 new GitHub calls) and 20 open `bot/*` PRs refusal (0 write POSTs).
+- **B7 (`tests/test_plugin.py`):** Added tests for `default_secrets_dir()` (`~/.hermes/profiles/econllm/secrets`), fresh `POST /access_tokens` per `mint_installation_token()` call, and invalid PEM error containing no PEM bytes/markers.
+- **Non-blocking safety fixes:**
+  - `identity.py`: when `HERMES_SESSION_ACTOR_ID` is set and `HERMES_SESSION_ACTOR_NAME` is empty, use `"unknown Discord user"` (never `HERMES_SESSION_USER_NAME`). Tested in `tests/test_identity.py`.
+  - `github_app.py`: if `POST /pulls` fails after ref creation, delete the newly created `bot/*` ref via private `_delete_bot_ref` (keeping public API free of merge/delete/update-ref methods). Tested in `tests/test_plugin.py`.
+- **Hygiene (PM note):** added `scripts/__pycache__/` to `.gitignore`.
+
+### Verification commands & exit codes
+
+| Command | Exit | Result |
+|---|---|---|
+| `env -u PYTHONPATH uv run --group dev pytest -q -p no:cacheprovider` (`bot/discord-pr-tool/`) | `0` | `86 passed in 1.29s` |
+| `env -u PYTHONPATH uv run --no-project python scripts/validate-content.py` (repo root) | `0` | `Content validation passed (7 files checked ...).` |
+| `npm run build` (repo root) | `0` | `✓ built in 1.59s` |
+| `mutate.py R4c R5a R6b R7a R8d R8e R8f R9a R9b R9c R9d R9e R9f R10c R10d R10f` | `0` | `16/16 KILLED` |
+
+### Mutation results
+
+| Mutant | Rule | Status | Failing test(s) |
+|---|---|---|---|
+| `R4c` | 4 | **KILLED** | `test_update_profile_linked_to_different_member_adds_needs_identity_check` |
+| `R5a` | 5 | **KILLED** | `test_add_paper_duplicate_title_refused_by_validator_before_push` |
+| `R6b` (10→100 MB) | 6 | **KILLED** | `test_download_photo_enforces_10mb_cap_via_header_and_stream` |
+| `R6b2` (10→11 MB)* | 6 | **KILLED** | `1 failed, 85 passed` |
+| `R7a` | 7 | **KILLED** | `test_update_profile_unlinked...`, `test_adversarial_markdown...`, `test_escape_markdown...` |
+| `R7b_at` / `R7b_hash` / `R7b_single`* | 7 | **KILLED** | `3 failed` / `2 failed` / `2 failed` |
+| `R8d` | 8 | **KILLED** | `test_update_profile_unlinked_adds_needs_identity_check_and_photo` |
+| `R8e` | 8 | **KILLED** | `test_update_profile_unlinked_adds_needs_identity_check_and_photo` |
+| `R8f` | 8 | **KILLED** | `test_update_profile_unlinked...`, `..._linked...`, `..._different_member...`, `test_label_apply_403...` |
+| `R9a` (5→50) | 9 | **KILLED** | `test_tool_enforces_5_prs_per_24h_per_requester`, `test_per_requester_limit_5_per_24h_and_hashed_keys` |
+| `R9a2` (5→6)* | 9 | **KILLED** | `2 failed, 84 passed` |
+| `R9b` (20→200) | 9 | **KILLED** | `test_tool_enforces_20_open_bot_prs_before_writes`, `test_open_bot_pr_limit_20` |
+| `R9c` | 9 | **KILLED** | `test_tool_enforces_5_prs_per_24h_per_requester` |
+| `R9d` | 9 | **KILLED** | `test_tool_enforces_20_open_bot_prs_before_writes` |
+| `R9e` | 9 | **KILLED** | `test_tool_enforces_5_prs_per_24h_per_requester` |
+| `R9f` (24h→1h) | 9 | **KILLED** | `test_per_requester_limit_5_per_24h_and_hashed_keys` |
+| `R10c` | 10 | **KILLED** | `test_default_secrets_dir_points_to_econllm_profile` |
+| `R10d` | 10 | **KILLED** | `test_mint_installation_token_mints_fresh_token_per_call` |
+| `R10f` | 10 | **KILLED** | `test_mint_app_jwt_error_does_not_leak_pem_bytes` |
+| `B5_close` / `B5_del`* | 8 | **KILLED** | `1 failed` / `1 failed` |
+| `NB_actor` / `NB_orphan`* | 3 / 8 | **KILLED** | `1 failed` / `1 failed` |
+
+\* Extra inline mutants run via the same isolated copy-and-pytest harness because `R6b2`/`R9a2` are not in the verifier's `mutate.py` array and `R7b` in `mutate.py` matches the replaced `"@": "&#64;"` string.
+
+### Live B1 check (PR #8)
+
+- Base branch: `feat/discord-pr-tool`; title prefix: `[test] `; kind: `add_paper`.
+- Inputs: `@Bonorinoa @everyone #1 org/repo#1` in `title`, `description`, and `venue`.
+- PR: `#8` (`https://github.com/EconLLM-Lab/econllm/pull/8`), head `bot/add-paper-b1-live-escaping-check-bonorinoa-229bf268`, commit `66aba0f77762cae03f5d754676f065bb349749bc`, labels applied `["from-discord"]`.
+- `gh api repos/EconLLM-Lab/econllm/issues/8 -H 'Accept: application/vnd.github.html+json' --jq .body_html`:
+  - `user-mention` present: `False`
+  - `issue-link` present: `False`
+  - `re.search(r"[@#]\w", html.unescape(body_html))`: `False`
+- `gh api repos/EconLLM-Lab/econllm/issues/1/timeline --jq '[.[] | select(.event=="cross-referenced")] | length'`: `1` before → `1` after (0 new cross-references).
+- `gh api 'notifications?all=true&participating=true' --jq '[.[] | select(.subject.url | endswith("/pulls/8"))] | length'`: `0`.
+- Commit message (`repr`): `'[test] chore(content): add blog B1 Live Escaping Check @\u200bBonorinoa @\u200beveryone #\u200b1 org/repo#\u200b1\n'`.
+- Closed unmerged via `gh pr close 8 --delete-branch` (`state: CLOSED`, `mergedAt: null`); `git ls-remote origin 'refs/heads/bot/*'` empty (0 lines).
+
+### `main` unchanged
+
+`git ls-remote origin main`:
+- Before: `5b5728a629801843d19f88469093a4142a1b8006	refs/heads/main`
+- After:  `5b5728a629801843d19f88469093a4142a1b8006	refs/heads/main`
+
+### Round 2 fence check
+
+- No merge, no push to `main`, no settings/ruleset/App changes, no edits to `~/.hermes/profiles/econllm/`, no gateway restart, no edits to `REVIEW.md` or existing `src/content/*.json` rows, no secrets or tokens printed.

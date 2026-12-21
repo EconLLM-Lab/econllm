@@ -46,6 +46,20 @@ def test_falls_back_to_user_id_when_actor_unset() -> None:
     assert ident.message_link is None
 
 
+def test_actor_id_with_empty_actor_name_uses_unknown_not_route_user() -> None:
+    getter = _make_getter(
+        {
+            "HERMES_SESSION_ACTOR_ID": "222222222222222222",
+            "HERMES_SESSION_ACTOR_NAME": "",
+            "HERMES_SESSION_USER_ID": "111111111111111111",
+            "HERMES_SESSION_USER_NAME": "Thread Starter",
+        }
+    )
+    ident = resolve_requester_identity(env_getter=getter)
+    assert ident.discord_id == "222222222222222222"
+    assert ident.display_name == "unknown Discord user"
+
+
 def test_refuses_when_missing_or_invalid_id() -> None:
     with pytest.raises(PolicyViolation):
         resolve_requester_identity(env_getter=_make_getter({}))

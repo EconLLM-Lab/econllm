@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import html
+import re
+
 import pytest
 
 from security import (
@@ -98,10 +101,13 @@ def test_build_branch_name_slugifies_untrusted_text() -> None:
 
 
 def test_escape_markdown_neutralizes_links_html_tables_and_mentions() -> None:
-    payload = "hi @everyone <script>alert(1)</script> [click](https://evil.test) | `code`\nnext"
+    payload = "hi @everyone @here @Bonorinoa #1 org/repo#1 <script>alert(1)</script> [click](https://evil.test) | `code`\nnext"
     escaped = escape_markdown(payload)
     assert "@everyone" not in escaped
-    assert "&#64;everyone" in escaped
+    assert "@here" not in escaped
+    assert "@Bonorinoa" not in escaped
+    assert "#1" not in html.unescape(escaped)
+    assert re.search(r"[@#]\w", html.unescape(escaped)) is None
     assert "<script>" not in escaped
     assert "&lt;script&gt;" in escaped
     assert "[click]" not in escaped
@@ -110,6 +116,13 @@ def test_escape_markdown_neutralizes_links_html_tables_and_mentions() -> None:
     assert "|" not in escaped
     assert "`" not in escaped
     assert "\n" not in escaped
+
+
+def test_sanitize_single_line_neutralizes_mentions_and_refs() -> None:
+    cleaned = sanitize_single_line("Title @Bonorinoa @everyone\n#1 org/repo#1")
+    assert "\n" not in cleaned
+    assert re.search(r"[@#]\w", html.unescape(cleaned)) is None
+    assert escape_markdown(cleaned) == escape_markdown("Title @Bonorinoa @everyone #1 org/repo#1")
 
 
 def test_enforce_length_and_control_chars() -> None:

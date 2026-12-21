@@ -204,13 +204,18 @@ def enforce_length(field: str, value: str, *, max_len: int | None = None) -> str
     return value
 
 
+def neutralize_mentions_and_refs(text: str) -> str:
+    """Insert U+200B after '@' and '#' so GitHub/Discord do not link mentions or refs."""
+    return re.sub(r"([@#])(?!\u200b)", "\\1\u200b", text)
+
+
 def sanitize_single_line(text: str, *, max_len: int = 120) -> str:
-    """Collapse newlines/tabs to single spaces for PR titles and display names."""
+    """Collapse newlines/tabs to single spaces and neutralize @/# for titles/display names."""
     if not isinstance(text, str):
         return ""
     cleaned = CONTROL_CHARS_RE.sub("", text)
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
-    return cleaned[:max_len]
+    return neutralize_mentions_and_refs(cleaned[:max_len])
 
 
 def escape_markdown(text: object, *, max_len: int = 500) -> str:
@@ -221,7 +226,7 @@ def escape_markdown(text: object, *, max_len: int = 500) -> str:
       - Markdown links and images ([, ], (, ))
       - Code spans / fences (`)
       - Table cell separators (|)
-      - Discord and GitHub mentions (@everyone, @here, @user -> &#64;...)
+      - Discord/GitHub mentions and issue/PR refs (@user, @everyone, #1, org/repo#1)
       - Raw newlines (converted to spaces so table rows stay intact)
     """
     if text is None:
@@ -229,6 +234,7 @@ def escape_markdown(text: object, *, max_len: int = 500) -> str:
     raw = str(text)
     raw = CONTROL_CHARS_RE.sub("", raw)
     raw = raw.replace("\r\n", " ").replace("\r", " ").replace("\n", " ")
+    raw = raw.replace("@\u200b", "@").replace("#\u200b", "#")
     if len(raw) > max_len:
         raw = raw[: max_len - 3] + "..."
     escape_map = {
@@ -241,10 +247,10 @@ def escape_markdown(text: object, *, max_len: int = 500) -> str:
         ")": "&#41;",
         "`": "&#96;",
         "|": "&#124;",
-        "@": "&#64;",
+        "@": "@\u200b",
         "*": "&#42;",
         "~": "&#126;",
-        "#": "&#35;",
+        "#": "#\u200b",
     }
     return "".join(escape_map.get(ch, ch) for ch in raw)
 

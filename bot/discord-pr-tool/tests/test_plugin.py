@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import base64
+import html
 import io
 import json
 import os
+import re
 from pathlib import Path
 from typing import Any, Optional
 
@@ -14,8 +16,9 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
 from PIL import Image
 
-from github_app import GitHubAppClient, GitHubAppError, load_app_credentials, mint_app_jwt
-from pr_tool import propose_site_change_impl, register_tools
+from github_app import GitHubAppClient, GitHubAppError, default_secrets_dir, load_app_credentials, mint_app_jwt
+import pr_tool
+from pr_tool import handle_propose_site_change, propose_site_change_impl, register_tools
 from security import PolicyViolation
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -53,13 +56,18 @@ def _make_secrets_dir(tmp_path: Path, mode: int = 0o600) -> Path:
 class _MockGitHubTransport:
     """In-memory mock of the GitHub REST endpoints used by GitHubAppClient."""
 
-    def __init__(self, *, tables=None, open_prs=None):
+    def __init__(self, *, tables=None, open_prs=None, labels_status: int = 200, pulls_status: int = 201):
         self.tables = tables if tables is not None else _load_real_tables()
         self.open_prs = open_prs if open_prs is not None else []
+        self.labels_status = labels_status
+        self.pulls_status = pulls_status
         self.requests: list[tuple[str, str, Optional[dict[str, Any]]]] = []
+        self.created_commits: list[dict[str, Any]] = []
         self.created_refs: list[dict[str, Any]] = []
         self.created_prs: list[dict[str, Any]] = []
         self.created_labels: list[dict[str, Any]] = []
+        self.patched_prs: list[tuple[str, dict[str, Any]]] = []
+        self.deleted_refs: list[str] = []
         self.created_blobs: list[dict[str, Any]] = []
         self.created_tree: Optional[dict[str, Any]] = None
 
@@ -90,14 +98,27 @@ class _MockGitHubTransport:
             self.created_tree = payload
             return 201, json.dumps({"sha": "c" * 40}).encode()
         if method == "POST" and path.endswith("/git/commits"):
+            assert payload is not None
+            self.created_commits.append(payload)
             return 201, json.dumps({"sha": "d" * 40}).encode()
         if method == "POST" and path.endswith("/git/refs"):
             self.created_refs.append(payload)
             return 201, json.dumps({"ref": payload["ref"]}).encode()
+        if method == "DELETE" and "/git/refs/heads/" in path:
+            self.deleted_refs.append(path)
+            return 204, b""
         if method == "POST" and path.endswith("/pulls"):
+            if self.pulls_status != 201:
+                return self.pulls_status, json.dumps({"message": "pull creation failed"}).encode()
             self.created_prs.append(payload)
             return 201, json.dumps({"number": 42, "html_url": "https://github.com/EconLLM-Lab/econllm/pull/42"}).encode()
+        if method == "PATCH" and "/pulls/" in path:
+            assert payload is not None
+            self.patched_prs.append((path, payload))
+            return 200, json.dumps({"number": 42, "state": payload.get("state")}).encode()
         if method == "POST" and path.endswith("/labels"):
+            if self.labels_status != 200:
+                return self.labels_status, json.dumps({"message": "Resource not accessible by integration"}).encode()
             self.created_labels.append(payload)
             return 200, json.dumps([{"name": n} for n in payload["labels"]]).encode()
         return 404, json.dumps({"message": f"unmocked {method} {path}"}).encode()
@@ -153,16 +174,20 @@ def test_update_profile_unlinked_adds_needs_identity_check_and_photo(tmp_path: P
     assert res["pr_number"] == 42
     assert "from-discord" in res["labels_requested"]
     assert "needs-identity-check" in res["labels_requested"]
+    assert res["labels_applied"] == ["from-discord", "needs-identity-check"]
+    assert mock.created_labels == [{"labels": ["from-discord", "needs-identity-check"]}]
     assert res["files_changed"][0].startswith("public/team/joey-lim-")
     assert "src/content/team_members.json" in res["files_changed"]
 
     pr = mock.created_prs[0]
+    assert "- **Kind:** `update_profile`" in pr["body"]
+    assert "| `position` | Undergraduate Researcher | Senior Undergraduate Researcher " in pr["body"]
     assert "Alice Tester" in pr["body"]
     assert "Impostor" not in pr["body"]
     assert "222222222222222222" not in pr["body"]
     assert "999999999999999999" not in pr["body"]
     assert "@everyone" not in pr["body"]
-    assert "&#64;everyone" in pr["body"]
+    assert re.search(r"[@#]\w", html.unescape(pr["body"])) is None
     assert "[click]" not in pr["body"]
     assert "https://discord.com/channels/333333333333333333/444444444444444444/555555555555555555" in pr["body"]
     assert mock.created_refs[0]["ref"].startswith("refs/heads/bot/update-profile-joey-lim-")
@@ -184,6 +209,92 @@ def test_update_profile_linked_omits_needs_identity_check(tmp_path: Path) -> Non
         rate_limit_path=tmp_path / "rate.json",
     )
     assert res["labels_requested"] == ["from-discord"]
+    assert res["labels_applied"] == ["from-discord"]
+
+
+def test_update_profile_linked_to_different_member_adds_needs_identity_check(tmp_path: Path) -> None:
+    tables = _load_real_tables()
+    # Linked to Sujing Luo, but editing Joey Lim -> must still require identity check (R4c).
+    tables["discord_links.json"] = [
+        {"discord_id": "222222222222222222", "team_member_id": "675feac6-72c9-46ac-af24-4eebab0c547a"}
+    ]
+    sdir = _make_secrets_dir(tmp_path)
+    mock = _MockGitHubTransport(tables=tables)
+    client = GitHubAppClient(secrets_dir=sdir, transport=mock)
+
+    res = propose_site_change_impl(
+        {"kind": "update_profile", "fields": {"member_name": "Joey Lim", "institution": "Pomona College, CA"}},
+        github_client=client,
+        env_getter=_session_getter(),
+        rate_limit_path=tmp_path / "rate.json",
+    )
+    assert res["labels_requested"] == ["from-discord", "needs-identity-check"]
+    assert res["labels_applied"] == ["from-discord", "needs-identity-check"]
+
+
+def test_add_paper_duplicate_title_refused_by_validator_before_push(tmp_path: Path) -> None:
+    sdir = _make_secrets_dir(tmp_path)
+    mock = _MockGitHubTransport()
+    client = GitHubAppClient(secrets_dir=sdir, transport=mock)
+
+    with pytest.raises(PolicyViolation, match="Content schema validation failed"):
+        propose_site_change_impl(
+            {"kind": "add_paper", "fields": {"title": "GPT4O IS WEIRD!", "type": "blog"}},
+            github_client=client,
+            env_getter=_session_getter(),
+            rate_limit_path=tmp_path / "rate.json",
+        )
+    assert not [r for r in mock.requests if r[0] == "POST" and "/access_tokens" not in r[1]]
+
+
+def test_label_apply_403_closes_pr_deletes_branch_and_returns_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    sdir = _make_secrets_dir(tmp_path)
+    mock = _MockGitHubTransport(labels_status=403)
+    rate_path = tmp_path / "rate.json"
+    monkeypatch.setenv("ECONLLM_SECRETS_DIR", str(sdir))
+    monkeypatch.setenv("ECONLLM_RATE_LIMIT_PATH", str(rate_path))
+    monkeypatch.setenv("HERMES_SESSION_ACTOR_ID", "222222222222222222")
+    monkeypatch.setenv("HERMES_SESSION_ACTOR_NAME", "Alice Tester")
+    monkeypatch.setattr(
+        pr_tool,
+        "GitHubAppClient",
+        lambda: GitHubAppClient(secrets_dir=sdir, transport=mock),
+    )
+
+    envelope = json.loads(
+        handle_propose_site_change(
+            {"kind": "update_profile", "fields": {"member_name": "Joey Lim", "institution": "Pomona College, CA"}}
+        )
+    )
+    assert envelope["ok"] is False
+    assert "label" in envelope["error"].lower()
+    assert len(mock.created_prs) == 1
+    assert mock.patched_prs == [("/repos/EconLLM-Lab/econllm/pulls/42", {"state": "closed"})]
+    assert len(mock.deleted_refs) == 1
+    assert mock.deleted_refs[0].startswith("/repos/EconLLM-Lab/econllm/git/refs/heads/bot/update-profile-joey-lim-")
+    assert not rate_path.exists()
+
+
+def test_post_pulls_failure_deletes_created_branch(tmp_path: Path) -> None:
+    sdir = _make_secrets_dir(tmp_path)
+    mock = _MockGitHubTransport(pulls_status=500)
+    client = GitHubAppClient(secrets_dir=sdir, transport=mock)
+    rate_path = tmp_path / "rate.json"
+
+    with pytest.raises(GitHubAppError, match="500"):
+        propose_site_change_impl(
+            {"kind": "add_workshop", "fields": {"title": "W", "date": "2026-12-20"}},
+            github_client=client,
+            env_getter=_session_getter(),
+            rate_limit_path=rate_path,
+        )
+    assert len(mock.created_refs) == 1
+    assert len(mock.deleted_refs) == 1
+    created_branch = mock.created_refs[0]["ref"].removeprefix("refs/heads/")
+    assert mock.deleted_refs[0] == f"/repos/EconLLM-Lab/econllm/git/refs/heads/{created_branch}"
+    assert not rate_path.exists()
 
 
 def test_update_profile_refuses_editing_name_or_id(tmp_path: Path) -> None:
@@ -354,21 +465,106 @@ def test_adversarial_markdown_and_traversal_in_paper_title_and_description(tmp_p
         {
             "kind": "add_paper",
             "fields": {
-                "title": "../../etc/passwd @everyone [bait](https://evil.test)",
+                "title": "../../etc/passwd @Bonorinoa @everyone #1 org/repo#1 [bait](https://evil.test)",
                 "type": "blog",
-                "description": "See @here and <img src=x onerror=alert(1)> | `rm -rf /`",
+                "description": "See @here and #1 org/repo#1 and <img src=x onerror=alert(1)> | `rm -rf /`",
             },
         },
         github_client=client,
         env_getter=_session_getter(),
         rate_limit_path=tmp_path / "rate.json",
     )
-    assert res["branch"].startswith("bot/add-paper-etc-passwd-everyone-bait-https-e")
-    body = mock.created_prs[0]["body"]
+    assert res["branch"].startswith("bot/add-paper-etc-passwd-bonorinoa-everyone-1-")
+    pr = mock.created_prs[0]
+    body = pr["body"]
+    title = pr["title"]
+    commit_msg = mock.created_commits[0]["message"]
     assert "@everyone" not in body
     assert "@here" not in body
-    assert "&#64;everyone" in body
-    assert "&#64;here" in body
+    assert "@Bonorinoa" not in body
+    assert "#1" not in html.unescape(body)
+    assert re.search(r"[@#]\w", html.unescape(body)) is None
+    assert re.search(r"[@#]\w", html.unescape(title)) is None
+    assert re.search(r"[@#]\w", html.unescape(commit_msg)) is None
     assert "[bait]" not in body
     assert "<img" not in body
     assert "`rm -rf /`" not in body
+
+
+def test_tool_enforces_5_prs_per_24h_per_requester(tmp_path: Path) -> None:
+    sdir = _make_secrets_dir(tmp_path)
+    mock = _MockGitHubTransport()
+    client = GitHubAppClient(secrets_dir=sdir, transport=mock)
+    rate_path = tmp_path / "rate.json"
+    t0 = 1_700_000_000.0
+
+    for i in range(5):
+        propose_site_change_impl(
+            {"kind": "add_workshop", "fields": {"title": f"Workshop {i}", "date": "2026-12-20"}},
+            github_client=client,
+            env_getter=_session_getter(),
+            rate_limit_path=rate_path,
+            now=t0 + i,
+        )
+
+    before_count = len(mock.requests)
+    with pytest.raises(PolicyViolation, match="Rate limit exceeded"):
+        propose_site_change_impl(
+            {"kind": "add_workshop", "fields": {"title": "Workshop 5", "date": "2026-12-20"}},
+            github_client=client,
+            env_getter=_session_getter(),
+            rate_limit_path=rate_path,
+            now=t0 + 60,
+        )
+    assert len(mock.requests) == before_count
+
+
+def test_tool_enforces_20_open_bot_prs_before_writes(tmp_path: Path) -> None:
+    sdir = _make_secrets_dir(tmp_path)
+    open_prs = [{"head": {"ref": f"bot/add-paper-x-{i:08x}"}, "labels": []} for i in range(20)]
+    mock = _MockGitHubTransport(open_prs=open_prs)
+    client = GitHubAppClient(secrets_dir=sdir, transport=mock)
+
+    with pytest.raises(PolicyViolation, match="open bot PRs"):
+        propose_site_change_impl(
+            {"kind": "add_workshop", "fields": {"title": "Blocked Workshop", "date": "2026-12-20"}},
+            github_client=client,
+            env_getter=_session_getter(),
+            rate_limit_path=tmp_path / "rate.json",
+        )
+    assert not [r for r in mock.requests if r[0] == "POST" and "/access_tokens" not in r[1]]
+
+
+def test_default_secrets_dir_points_to_econllm_profile(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("ECONLLM_SECRETS_DIR", raising=False)
+    assert default_secrets_dir() == Path.home() / ".hermes" / "profiles" / "econllm" / "secrets"
+
+
+def test_mint_installation_token_mints_fresh_token_per_call(tmp_path: Path) -> None:
+    sdir = _make_secrets_dir(tmp_path)
+    mock = _MockGitHubTransport()
+    client = GitHubAppClient(secrets_dir=sdir, transport=mock)
+
+    tok1 = client.mint_installation_token()
+    tok2 = client.mint_installation_token()
+    assert tok1 and tok2
+    token_posts = [r for r in mock.requests if r[0] == "POST" and "/access_tokens" in r[1]]
+    assert len(token_posts) == 2
+
+
+def test_mint_app_jwt_error_does_not_leak_pem_bytes(tmp_path: Path) -> None:
+    sdir = tmp_path / "bad_secrets"
+    sdir.mkdir(parents=True, exist_ok=True)
+    pem_path = sdir / "github-app.pem"
+    pem_path.write_bytes(b"-----BEGIN PRIVATE KEY-----\nSECRET_PEM_MARKER_XYZ\n-----END PRIVATE KEY-----\n")
+    os.chmod(pem_path, 0o600)
+    (sdir / "github-app.json").write_text(
+        json.dumps({"id": 6320391, "installation_id": 195457147}),
+        encoding="utf-8",
+    )
+    creds = load_app_credentials(sdir)
+    with pytest.raises(GitHubAppError) as exc_info:
+        mint_app_jwt(creds)
+    msg = str(exc_info.value)
+    assert "SECRET_PEM_MARKER_XYZ" not in msg
+    assert "BEGIN PRIVATE KEY" not in msg

@@ -11,7 +11,6 @@ from PIL import Image
 
 from photos import (
     MAX_IMAGE_EDGE,
-    MAX_PHOTO_BYTES,
     download_photo_bytes,
     reencode_photo,
     validate_photo_url,
@@ -90,15 +89,19 @@ def test_download_photo_blocks_redirect_to_off_allowlist_host() -> None:
 
 
 def test_download_photo_enforces_10mb_cap_via_header_and_stream() -> None:
+    ten_mb = 10 * 1024 * 1024
     opener_hdr = _FakeOpener(
-        [_FakeResponse(b"x", headers={"Content-Length": str(MAX_PHOTO_BYTES + 1)})]
+        [_FakeResponse(b"x", headers={"Content-Length": str(ten_mb + 1)})]
     )
     with pytest.raises(PolicyViolation, match="maximum size"):
         download_photo_bytes("https://cdn.discordapp.com/big.jpg", opener=opener_hdr)  # type: ignore[arg-type]
 
-    opener_stream = _FakeOpener([_FakeResponse(b"x" * (MAX_PHOTO_BYTES + 10))])
+    opener_stream = _FakeOpener([_FakeResponse(b"x" * (ten_mb + 10))])
     with pytest.raises(PolicyViolation, match="maximum size"):
         download_photo_bytes("https://cdn.discordapp.com/big2.jpg", opener=opener_stream)  # type: ignore[arg-type]
+
+    with pytest.raises(PolicyViolation, match="maximum size"):
+        reencode_photo(b"x" * (ten_mb + 1))
 
 
 def test_reencode_photo_rejects_non_image_bytes() -> None:
