@@ -1,0 +1,26 @@
+name: econllm-discord-pr-tool
+label: EconLLM Discord Content PR Tool
+kind: standalone
+version: 0.1.0
+author: EconLLM Lab
+description: >
+  Turns EconLLM Lab Discord member requests (update_profile, add_paper,
+  add_workshop) into validated, path-allowlisted pull requests on
+  EconLLM-Lab/econllm via the econllm-lab-site-bot GitHub App.
+requires_hermes: ">=0.21.5"
+provides_tools:
+  - propose_site_change
+provides_hooks: []
+optional_env:
+  - name: ECONLLM_SECRETS_DIR
+    description: "Directory containing github-app.json and github-app.pem (default: ~/.hermes/profiles/econllm/secrets)"
+    prompt: "GitHub App secrets directory"
+    password: false
+  - name: ECONLLM_RATE_LIMIT_PATH
+    description: "Path to the per-requester 24h rate limit ledger JSON file"
+    prompt: "Rate limit ledger path"
+    password: false
+  - name: ECONLLM_VALIDATOR_PATH
+    description: "Optional explicit path to scripts/validate-content.py"
+    prompt: "Content validator path"
+    password: false
