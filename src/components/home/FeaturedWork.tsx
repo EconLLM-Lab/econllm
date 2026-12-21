@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { researchProjects } from "@/content";
 import { Button } from "@/components/ui/button";
 import { getPaperTypeMeta } from "@/lib/paperType";
 import { slugify } from "@/lib/slug";
@@ -11,12 +11,12 @@ const FeaturedWork = () => {
   const { data: featuredContent } = useQuery({
     queryKey: ["featured-content"],
     queryFn: async () => {
-      const { data: research } = await supabase
-        .from("research_projects")
-        .select("*")
-        .order("published_year", { ascending: false, nullsFirst: false })
-        .order("created_at", { ascending: false })
-        .limit(3);
+      const research = researchProjects
+        .slice()
+        .sort((a, b) =>
+          (b.published_year ?? -Infinity) - (a.published_year ?? -Infinity) ||
+          b.created_at.localeCompare(a.created_at))
+        .slice(0, 3);
 
       return {
         research:

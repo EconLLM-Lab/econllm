@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { workshops as workshopsContent, workshopPresentersOf } from "@/content";
 import { Button } from "@/components/ui/button";
 import { GlassCard } from "@/components/ui/glass-card";
 import { BookOpen, Calendar, ExternalLink, Play, RefreshCw, AlertTriangle, Youtube } from "lucide-react";
@@ -8,7 +8,6 @@ import { BookOpen, Calendar, ExternalLink, Play, RefreshCw, AlertTriangle, Youtu
 import { format } from "date-fns";
 
 const YOUTUBE_PLAYLIST_URL = "https://youtube.com/playlist?list=PLkIKkAhIlVXWhT-EiqZz_G9z1P6MXbSb3";
-import { useDatabaseStatus } from "@/hooks/useDatabaseStatus";
 import { Seo } from "@/components/Seo";
 
 type Workshop = {
@@ -27,7 +26,6 @@ type Workshop = {
 
 const Workshops = () => {
   // Seo rendered inline below
-  const { isConnected, isChecking, errorMessage, checkConnection } = useDatabaseStatus();
 
   const { 
     data: workshops, 
@@ -37,27 +35,16 @@ const Workshops = () => {
   } = useQuery({
     queryKey: ["workshops"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("workshops")
-        .select(`
-          id,
-          title,
-          description,
-          youtube_url,
-          date,
-          workshop_presenters(
-            team_members(
-              name,
-              position
-            )
-          )
-        `)
-        .order('date', { ascending: false });
-
-      if (error) throw error;
-      return data as Workshop[];
+      return workshopsContent
+        .slice()
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .map((w) => ({
+          ...w,
+          workshop_presenters: workshopPresentersOf(w.id).map((m) => ({
+            team_members: { name: m.name, position: m.position },
+          })),
+        })) as Workshop[];
     },
-    enabled: isConnected,
     retry: 1,
     refetchOnWindowFocus: false,
   });
@@ -75,35 +62,6 @@ const Workshops = () => {
     if (!videoId) return "";
     return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
   };
-
-  if (!isConnected) {
-    return (
-      <div className="min-h-screen pt-24 pb-16 liquid-gradient">
-        <div className="container mx-auto px-4 text-center">
-          <GlassCard variant="prominent" className="max-w-md mx-auto p-8">
-            <AlertTriangle className="w-12 h-12 text-amber-500 mx-auto mb-4" />
-            <h2 className="text-2xl font-bold mb-4 text-foreground">Database Connection Issue</h2>
-            <p className="text-muted-foreground mb-6">
-              We're having trouble connecting to our database. This might be a temporary issue.
-            </p>
-            <p className="text-sm text-red-500 mb-6">{errorMessage}</p>
-            <Button 
-              onClick={() => {
-                checkConnection().then(success => {
-                  if (success) refetch();
-                });
-              }}
-              className="gap-2 bg-gradient-to-r from-primary to-purple text-white"
-              disabled={isChecking}
-            >
-              <RefreshCw className={`w-4 h-4 ${isChecking ? 'animate-spin' : ''}`} />
-              {isChecking ? 'Connecting...' : 'Try Again'}
-            </Button>
-          </GlassCard>
-        </div>
-      </div>
-    );
-  }
 
   if (error) {
     console.error("Error loading workshops:", error);

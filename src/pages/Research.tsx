@@ -9,7 +9,7 @@ import { getPaperTypeMeta } from "@/lib/paperType";
 
 import { GlassCard } from "@/components/ui/glass-card";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { researchProjects, paperAuthors } from "@/content";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Seo } from "@/components/Seo";
 import { useToast } from "@/hooks/use-toast";
@@ -27,29 +27,13 @@ const Research = () => {
   const { data: papers = [], isLoading } = useQuery({
     queryKey: ["research-papers"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("research_projects")
-        .select(`
-          id,
-          title,
-          description,
-          paper_url,
-          journal_url,
-          type,
-          created_at,
-          published_year,
-          doi,
-          arxiv_id,
-          venue,
-          research_project_authors (
-            team_members (
-              name
-            )
-          )
-        `)
-        .order('created_at', { ascending: false });
-
-      if (error) throw error;
+      const data = researchProjects
+        .slice()
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .map((p) => ({
+          ...p,
+          research_project_authors: paperAuthors(p.id).map((m) => ({ team_members: { name: m.name } })),
+        }));
 
       return data.map((paper: any) => ({
         ...paper,

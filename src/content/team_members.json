@@ -1,0 +1,110 @@
+[
+  {
+    "id": "dad22645-451e-44c7-83f6-39ea7b1feab5",
+    "name": "Joey Lim",
+    "position": "Undergraduate Researcher",
+    "institution": "Pomona College",
+    "profile_image_url": null,
+    "linkedin_url": "https://www.linkedin.com/in/junhwanlim622/",
+    "website_url": null,
+    "medium_url": null,
+    "created_at": "2026-02-02 17:25:25.99788+00",
+    "updated_at": "2026-02-02 17:25:25.99788+00"
+  },
+  {
+    "id": "29bc464e-dff3-4a87-b55f-af3fb8c5fc26",
+    "name": "Augusto Gonzalez-Bonorino",
+    "position": "Lead Graduate Researcher & Co-founder",
+    "institution": "Arizona State University",
+    "profile_image_url": "/team/augusto-gonzalez-bonorino.jpg",
+    "linkedin_url": "https://www.linkedin.com/in/augustogbono/",
+    "website_url": "https://docs.google.com/document/d/e2PACX-1vS4fR1ST6i3qZiLxhk_6p64TZU25wZh8Yvj0zhP_Kp0hKFUBMkCzk2gFy095cqtbbXGnAoBuvwTBhA5/pub",
+    "medium_url": "https://medium.com/@agbonorino",
+    "created_at": "2026-02-02 17:25:25.99788+00",
+    "updated_at": "2026-02-02 18:06:31.626556+00"
+  },
+  {
+    "id": "19a3972f-f1aa-40c0-8566-ca0c179c05e8",
+    "name": "Nathan Fraser",
+    "position": "Lead Graduate Researcher",
+    "institution": "Claremont Graduate University",
+    "profile_image_url": "/team/1770141592865-1r9eyv.jpeg",
+    "linkedin_url": null,
+    "website_url": null,
+    "medium_url": null,
+    "created_at": "2026-02-02 17:25:25.99788+00",
+    "updated_at": "2026-02-03 17:59:59.288408+00"
+  },
+  {
+    "id": "675feac6-72c9-46ac-af24-4eebab0c547a",
+    "name": "Sujing Luo",
+    "position": "Graduate Researcher",
+    "institution": "Claremont Graduate University",
+    "profile_image_url": "/team/1770141674217-jzxcl.jpg",
+    "linkedin_url": "http://linkedin.com/in/sujing-luo",
+    "website_url": null,
+    "medium_url": null,
+    "created_at": "2026-02-02 17:25:25.99788+00",
+    "updated_at": "2026-02-03 18:01:20.373127+00"
+  },
+  {
+    "id": "1dfc25d4-e087-411e-9fa4-b0d1173a5fff",
+    "name": "William Walz",
+    "position": "Undergraduate Researcher",
+    "institution": "Pomona College",
+    "profile_image_url": "/team/1770495081514-mskt4n.webp",
+    "linkedin_url": "https://www.linkedin.com/in/williamlwalz/",
+    "website_url": null,
+    "medium_url": null,
+    "created_at": "2026-02-02 17:25:25.99788+00",
+    "updated_at": "2026-02-07 20:11:27.380455+00"
+  },
+  {
+    "id": "7b9b0fb9-a479-4919-9697-c661d4b8032e",
+    "name": "Vaidehi Srinivasan",
+    "position": "Undergraduate Researcher",
+    "institution": "Pomona College",
+    "profile_image_url": "/team/1770337461825-pjwh9j6.jpg",
+    "linkedin_url": "https://www.linkedin.com/in/vaidehi-srinivasan/",
+    "website_url": null,
+    "medium_url": null,
+    "created_at": "2026-02-02 17:25:25.99788+00",
+    "updated_at": "2026-02-07 20:12:01.171477+00"
+  },
+  {
+    "id": "19bc326c-a2a1-4621-ba31-9aaa0cecf3d7",
+    "name": "Monica Capra",
+    "position": "Director & Co-founder",
+    "institution": "Claremont Graduate University",
+    "profile_image_url": "/team/1770761316593-9yyjrw.JPG",
+    "linkedin_url": "https://www.linkedin.com/in/c-monica-capra/",
+    "website_url": "https://www.cgu.edu/people/c-monica-capra/",
+    "medium_url": null,
+    "created_at": "2026-02-02 17:25:25.99788+00",
+    "updated_at": "2026-02-10 22:24:32.59198+00"
+  },
+  {
+    "id": "7dc0e830-6c14-4a8d-b31c-53cdabb0448a",
+    "name": "Ian Palmer",
+    "position": "Undergraduate Researcher",
+    "institution": "Pomona College",
+    "profile_image_url": "/team/1770843683036-zhz07p.jpg",
+    "linkedin_url": "https://www.linkedin.com/in/ian-palmer-902704293/",
+    "website_url": null,
+    "medium_url": null,
+    "created_at": "2026-02-02 17:25:25.99788+00",
+    "updated_at": "2026-02-11 21:01:27.510527+00"
+  },
+  {
+    "id": "ab08cd14-7c3e-4e23-82b4-a2d3e6a42aba",
+    "name": "Kseniia Biriukova",
+    "position": "Graduate Researcher",
+    "institution": "Arizona State University, W. P. Carey School of Business",
+    "profile_image_url": "/team/1773875584041-10973g.jpg",
+    "linkedin_url": null,
+    "website_url": null,
+    "medium_url": null,
+    "created_at": "2026-03-18 23:14:01.047701+00",
+    "updated_at": "2026-03-18 23:14:01.047701+00"
+  }
+]

@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, ExternalLink, FileText, Quote, Check } from "lucide-react";
 import { useState } from "react";
 
-import { supabase } from "@/integrations/supabase/client";
+import { researchProjects, paperAuthors } from "@/content";
 import { GlassCard } from "@/components/ui/glass-card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -32,15 +32,13 @@ const ResearchPaper = () => {
   const { data: papers = [], isLoading } = useQuery({
     queryKey: ["research-papers"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("research_projects")
-        .select(`
-          id, title, description, paper_url, journal_url, type, created_at,
-          published_year, doi, arxiv_id, venue,
-          research_project_authors ( team_members ( name ) )
-        `)
-        .order("created_at", { ascending: false });
-      if (error) throw error;
+      const data = researchProjects
+        .slice()
+        .sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .map((p) => ({
+          ...p,
+          research_project_authors: paperAuthors(p.id).map((m) => ({ team_members: { name: m.name } })),
+        }));
       return data.map((p: any) => ({
         ...p,
         year: p.published_year ?? new Date(p.created_at).getFullYear(),
@@ -94,7 +92,6 @@ const ResearchPaper = () => {
         description={description}
         path={`/research/${slug}`}
         ogType="article"
-        image={`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/og-paper?slug=${encodeURIComponent(slug!)}`}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "ScholarlyArticle",

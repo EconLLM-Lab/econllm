@@ -1,0 +1,20 @@
+[
+  {
+    "id": "142462b8-cfbc-42c8-add0-124b06fe9725",
+    "title": "Introduction to Prompt Engineering in Python",
+    "description": "Recording for EconLLM lab's first workshop on the series of LLMs in practice and research hosted at Claremont Graduate University (CGU). We start off with a discussion of approaches to AI, how to encode text, the key idea behind the Transformer, and how to engineer and think about prompting LLMs. The learning outcomes of the workshop are: 1) Understanding the idea of a prompt conceptually and technically; and 2) Implementing LLM models with different types of prompts in Python using LangChain.",
+    "date": "2024-03-07",
+    "youtube_url": "https://www.youtube.com/watch?v=atgLG270GZ8",
+    "created_at": "2026-02-01 22:12:08.99074+00",
+    "updated_at": "2026-02-01 22:12:08.99074+00"
+  },
+  {
+    "id": "7efa9ebd-10b1-4937-aad2-86f49243f0a1",
+    "title": "Introduction to Agent-Based Modeling (ABM) with NetLogo",
+    "description": "A hands-on introduction to the basics of Agent-Based Modeling (ABM) using the NetLogo programming language. Learn a brief history of ABM and the NetLogo language as well as the important applications of ABM to scientific research. The workshop includes a step-by-step tutorial on setting up your first NetLogo program to implement a simple model of virus spread.",
+    "date": "2024-12-09",
+    "youtube_url": "https://www.youtube.com/watch?v=d5nkJimvFgA",
+    "created_at": "2026-02-01 22:12:08.99074+00",
+    "updated_at": "2026-02-01 22:12:08.99074+00"
+  }
+]
