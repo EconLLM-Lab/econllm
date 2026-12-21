@@ -16,5 +16,14 @@
     "youtube_url": "https://www.youtube.com/watch?v=d5nkJimvFgA",
     "created_at": "2026-02-01 22:12:08.99074+00",
     "updated_at": "2026-02-01 22:12:08.99074+00"
+  },
+  {
+    "id": "fc28f204-021e-461d-8e3a-a7d7123bfd27",
+    "title": "PoC Smoke Test Workshop",
+    "description": "Automated PoC verification entry; close unmerged.",
+    "date": "2026-12-20",
+    "youtube_url": "https://www.youtube.com/watch?v=atgLG270GZ8",
+    "created_at": "2026-12-21 03:25:03.670767+00",
+    "updated_at": "2026-12-21 03:25:03.670767+00"
   }
 ]
