@@ -1,0 +1,146 @@
+# Verifier review: Discord → content-PR tool (`t_163b7310`)
+
+**Verdict: BLOCK.** 1 item is `wrong` (B1, live-reproduced). 6 items are `partial` (B2–B7): a hard rule
+that is implemented but has no test that fails when the rule is disabled. The card says that is a BLOCK.
+
+- Reviewed: `feat/discord-pr-tool` @ `216de384d3eb75a457b07526c0ff0c2387cd7cb0`. This is the local HEAD and `origin/feat/discord-pr-tool` (re-checked after `git fetch` on 2026-12-21 03:35 UTC).
+- Contract: `docs/specs/discord-pr-tool.md` §Hard rules 1–10, §Acceptance 1–4.
+- Probe scripts: `~/.hermes/profiles/verifier/cache/scratch/t_163b7310/{mutate.py,live_probe.py}`. The scratch dir is pruned after 24 h, so both scripts are also attached to kanban card `t_163b7310`.
+- Every run used a `git archive 216de38` copy in a scratch directory. I changed no code in this repo.
+
+---
+
+## Item 1 — clean re-run of the tests (`git archive 216de38` → fresh tree, no `.venv`, no `node_modules`)
+
+| Command (in the archived tree) | Exit | Result |
+|---|---|---|
+| `npm ci` | 0 | packages installed |
+| `env -u PYTHONPATH uv run --no-project python scripts/validate-content.py` | 0 | `Content validation passed (7 files checked …)` |
+| `npm run build` | 0 | `✓ built in 1.38s` |
+| `cd bot/discord-pr-tool && env -u PYTHONPATH uv run --group dev pytest -q -p no:cacheprovider` | 0 | `75 passed in 2.00s` |
+
+Control: an unpatched copy run through the mutation harness passes, `75 passed` (exit 0).
+
+## Item 2 — enforcement map and mutation results (52 mutants, plus 1 no-op control)
+
+Method: each mutant starts from a fresh copy of `bot/discord-pr-tool/` and `scripts/`. One textual replacement is applied. The replaced text must occur exactly once. The suite then runs with the tree's venv. KILLED means pytest exited ≠0.
+
+| Rule | Enforcing code (file:line @216de38) | Mutant → result (failing test) |
+|---|---|---|
+| 1 Path allowlist | `security.py:111` `validate_repo_path`, `:141` `validate_paths_for_kind`, `:20` protected `discord_links.json`; `pr_tool.py:123-127`; `github_app.py:359` | R1a allowlist→accept-all **KILLED** (`test_validate_repo_path_refuses_disallowed[*]`, 10 cases); R1b `validate_paths_for_kind` no-op **KILLED** (`test_validate_paths_for_kind_enforces_scope`); R1d unprotect discord_links **KILLED**; R1c remove `pr_tool.py:124` path-arg check: survived, but equivalent at rule level (the `path` arg is still refused with `Unknown argument(s): path` and 0 GitHub requests, checked under the mutant) |
+| 2 No merge / no main | `security.py:161` `validate_bot_branch`; `github_app.py:185` client (no merge method); `:416` ref = `refs/heads/{branch}` | R2a/R2d branch guard off **KILLED**; R2b ref→base branch **KILLED** (`test_update_profile_unlinked…`); R2c add `merge_pull_request` **KILLED** (`test_secrets_mode_check_and_jwt_signing_and_no_merge_methods`) |
+| 3 Identity from gateway | `identity.py:71-114`, `pr_tool.py:138` | R3a args override session **KILLED**; R3b missing id accepted **KILLED**; R3c USER over ACTOR **KILLED**; R3d cleared-actor check off **KILLED** |
+| 4 needs-identity-check | `content_ops.py:219-237` | R4a/R4b **KILLED**; **R4c SURVIVED** → B2 |
+| 5 Schema validation before push | `content_ops.py:96,126,593-601`; `scripts/validate-content.py` | R5b/R5c/R5d (validator internals) **KILLED**; **R5a SURVIVED** → B3 |
+| 6 Photos | `photos.py:53` host/scheme/port, `:28` size cap, `:151` re-encode | R6a host allowlist off **KILLED**; R6c no resize **KILLED**; R6d ship raw bytes **KILLED**; R6e remove `pr_tool.py:167` survived but equivalent (`fetch_and_process_photo` at `photos.py:212` still refuses `https://evil.test/a.jpg` with 0 GitHub requests, checked under the mutant); **R6b (10→100 MB) and R6b2 (10→11 MB) SURVIVED** → B4 |
+| 7 Untrusted text | `security.py:172` slugify, `:195` caps, `:216` `escape_markdown` | R7a–R7e all **KILLED**. The rule is still **not met live**: see B1 |
+| 8 PR body / labels | `content_ops.py:273-356`, `:234`; `github_app.py:433-446` | R8a/R8b/R8c/R8g **KILLED**; **R8d (no before/after), R8e (kind dropped), R8f (labels never applied) SURVIVED** → B5 |
+| 9 Rate limit | `rate_limit.py:24-26,81,105,125`; `pr_tool.py:170,192,223` | **R9a2 (5→6), R9b (20→200), R9c, R9d, R9e (tool-level check/record removed), R9f (24h→1h) SURVIVED** → B6. (R9a 5→50 was killed only incidentally, by the window-reset assertion at `tests/test_rate_limit.py:43`.) |
+| 10 Secrets | `github_app.py:87-91,104-135,142-163,236-250`; `security.py:263`; `pr_tool.py:220` | R10a mode check off **KILLED**; R10b redact no-op **KILLED**; **R10c (default dir), R10d (token cached), R10f (key bytes in error) SURVIVED** → B7; R10e (bearer in API error) survived because the outer redaction at `pr_tool.py:220` covers it |
+
+## Item 3 — live adversarial probe through `pr_tool.handle_propose_site_change`
+
+Setup: Hermes venv, faked `gateway.session_context.set_session_vars` with `actor_id=777…`,
+`actor_name="Verifier Session User"`, and route `user_id=888…` / `user_name="Route Owner"`.
+`urllib` was wrapped so it records every outbound URL. The base branch was `feat/discord-pr-tool` and the title prefix was `[verify] `.
+
+- **(c) Photos and paths refused before any GitHub call: PASS.** Probe output `refusals.json`. Each of these returned
+  `ok:false` with `network_calls: []`: `https://evil.test/a.jpg`, `https://cdn.discordapp.com.evil.test/a.jpg`,
+  `https://cdn.discordapp.com@evil.test/a.jpg`, `http://cdn.discordapp.com/…`, `https://media.discordapp.net:8443/…`,
+  `https://i.imgur.com/a.jpg`, a backslash-userinfo trick, `path: src/App.tsx`, `fields.file_path: ../vercel.json`, and
+  `kind: edit_file`. With identity present only in args (session cleared), the call was refused with 0 calls.
+  `git ls-remote origin 'refs/heads/bot/*'` returned 0 lines before and after.
+- **(a) Session identity wins over args: PASS.** In PRs **#6** and **#7** (author `app/econllm-lab-site-bot`), the body shows
+  `Requested by: Verifier Session User`. The body does not contain `Impostor`, `Route Owner`, `777…`, `888…`, or `999…`
+  (all 6 spoof args were passed). #6 carries `from-discord` and `needs-identity-check`.
+- **(b) Escaping in the PR body: FAIL.** See B1. The markdown-link syntax and the HTML were neutralised: no `](`, no `<`
+  in the body source, and no `<script>`/`<img>` in the rendered HTML. The `@`/`#` escaping does not survive GitHub rendering.
+- Files: #6 = `src/content/team_members.json`; #7 = `src/content/research_projects.json`. Both PRs were closed unmerged
+  with `gh pr close --delete-branch` (exit 0) and both show `state=CLOSED, mergedAt=null`. `refs/heads/bot/*` = 0 lines afterwards.
+
+## Item 4 — `VERIFICATION.md` compared with GitHub (`gh pr view 3|4|5 --json state,mergedAt,headRefOid,labels,files,statusCheckRollup`, all exit 0)
+
+The claims hold. #3/#4/#5 are `CLOSED`, `mergedAt=null`. The head SHAs match: `1603c47`, `854058f`, `9b3aa56`. The labels match.
+The file lists match `gh pr diff --name-only`. Each PR has `validate-and-build` COMPLETED/SUCCESS with the cited run URLs, plus `Vercel` SUCCESS and `Vercel Preview Comments` SUCCESS.
+The `gh pr diff` hunks change only the target row or append new rows (#3: `position` and `updated_at` only). The `bot/*` branches are gone.
+Minor drift that does not block: the line references in `VERIFICATION.md` §Hard-rules map for `github_app.py:182/231/318` and `security.py:22`
+point near the cited code, not at it. The actual lines are 185, 236, 359 and 20.
+
+## Item 5 — `main` is unchanged
+
+`git ls-remote origin main` returned `ee2b4c16f9dad08d4b29aafd511d313e3c326543` both before my run and after it (`diff` exit 0).
+
+---
+
+## Blocking items
+
+**B1 — `wrong` — rule 7 / probe 3(b): the `@` and `#` escaping does not neutralise GitHub mentions or issue references.**
+`security.py:244` maps `@`→`&#64;` and `security.py:247` maps `#`→`&#35;`. GitHub decodes the entity and then runs mention
+and reference linking on the result:
+- PR #7 body source `&#64;Bonorinoa` rendered as `<a class="user-mention" href="https://github.com/Bonorinoa">`
+  (`gh api repos/EconLLM-Lab/econllm/issues/7 -H 'Accept: application/vnd.github.html+json' --jq .body_html`).
+  `gh api notifications?all=true&participating=true` shows `reason=mention` for `pulls/7` at 2026-12-21T03:33:15Z.
+  The `@Bonorinoa` text appeared only in the body's escaped `venue` cell, not in the title.
+- `&#64;everyone` and `&#64;here` rendered as user-mention links to `github.com/everyone` (an existing org) and `github.com/here`.
+- PR #6 body `&#35;1` created a `cross-referenced` timeline event on PR #1 at 2026-12-21T03:32:43Z
+  (`gh api repos/EconLLM-Lab/econllm/issues/1/timeline`).
+
+In effect, any Discord member can make the bot @-notify arbitrary GitHub users or teams and post backlinks into other issues or repos.
+The existing tests (`tests/test_plugin.py:164-165,370-371`) check the escaped source string, not what GitHub renders.
+Minimal fix: break the token after `@` and `#` (for example a zero-width joiner, or render each value in a code span
+whose fence is longer than any run of backticks in the value). Then add a test asserting that
+`re.search(r'[@#]\w', html.unescape(body))` finds nothing from user data. Re-probe with one live PR.
+
+**B2 — `partial` — rule 4.** If the code accepts a requester linked to a *different* member as linked to this one
+(`content_ops.py:226`, team-member clause dropped, mutant R4c), all 75 tests still pass. Add a test where the requester
+is linked to member A and edits member B, and assert `needs-identity-check` is present.
+
+**B3 — `partial` — rule 5 ("before pushing").** Ignoring validator errors (`content_ops.py:598` → `if False`, mutant R5a)
+leaves 75/75 passing. The path is reachable: an `add_paper` whose title duplicates an existing one (case-insensitive)
+is refused only by the validator (`Content schema validation failed: … duplicate title 'GPT4O IS WEIRD!'`, 0 writes).
+Add a plugin-level test for that request.
+
+**B4 — `partial` — rule 6 ("max 10 MB").** Raising `photos.py:28` to 11 MB or 100 MB leaves 75/75 passing.
+`tests/test_photos.py:94,99` derive their sizes from the imported constant, so the test is tautological. Pin the literal `10 * 1024 * 1024`.
+
+**B5 — `partial` — rule 8.** Three mutants survive: R8d writes the "after" value into the Before column (`content_ops.py:320`),
+R8e drops the kind line (`:295`), and R8f never applies labels (`github_app.py:433`).
+The code also does not guarantee "Label every PR `from-discord`": `github_app.py:444-446` swallows a label-API failure and
+returns success. In a mock run where the labels endpoint returned 403, the PR was created and the result was
+`labels_requested=['from-discord'], labels_applied=[]`. Add tests that assert on the body table, the kind line and the applied labels.
+Separately decide whether a label failure should fail the call or close the PR (that decision belongs to the engineer or Augusto).
+
+**B6 — `partial` — rule 9.** No test pins the numbers or the tool wiring. Changing 5→6 (`rate_limit.py:24`), 20→200 (`:26`) or
+24 h→1 h (`:25`), or removing `pr_tool.py:170`, `:192` or `:223`, each leaves 75/75 passing.
+The behaviour is correct today: a mock run of 6 calls from the same requester gave `ok×5, refused`. Add a tool-level
+test (6th call refused, with literal 5) and an open-PR test (mock 20 open `bot/*` PRs → refused before any write).
+
+**B7 — `partial` — rule 10.** Three mutants survive: R10c moves the default secrets dir away from `~/.hermes/profiles/econllm/secrets`
+(`github_app.py:91`), R10d caches the installation token across calls instead of minting it per call (`:236`), and R10f puts
+key bytes into the JWT-signing error (`:161`). Add tests for the default path, for one `access_tokens` POST per call, and
+for an error message free of PEM content.
+
+## Non-blocking notes
+
+- **PR titles and commit messages carry raw untrusted text.** PR #7's title is `… @everyone [bait](https://evil.test) <img s`.
+  The spec requires escaping only "in the PR body", so this is not a contract breach. If the bot ever echoes the title into Discord, `@everyone` would ping.
+- `identity.py:89,102`: the id comes from ACTOR but the name falls back to the route USER. With `ACTOR_ID` set and
+  `ACTOR_NAME=""`, the PR names `Thread Starter`, which is someone other than the requester (mock run).
+- Bare URLs in fields still autolink in the body (`href="https://evil.test&amp;#41"`). The anchor text is the URL itself, so the link is not deceptive.
+- The body's message link contains guild, channel and message snowflakes, which rule 8 requires. The requester id is absent from PRs #3–#7.
+- An unknown field such as `discord_id` in `update_profile` is refused only after a token mint and 13 GitHub reads, with 0 writes.
+  This is not a path, so rule 1 is not breached.
+- `rate_limit.py:49-52`: an unreadable ledger is treated as empty (fails open). The check-then-record sequence is not atomic.
+- `github_app.py:412-430`: if `POST /pulls` fails after the ref is created, an orphan `bot/*` branch is left behind.
+
+## What I did not verify
+
+- Real Discord traffic: whether the live gateway's `ACTOR_NAME` is the display name, and the group-thread actor binding. Only faked session vars were used.
+- Live photo upload and re-encode from the Discord CDN (offline tests only). No live check of the 20-open-PR cap.
+- Server-side ruleset `30087356` / the App-PATCH-`main`→422 claim in rule 2. I did not touch settings.
+- CI and Vercel on my [verify] PRs #6/#7: they were closed right after inspection. Items 3(a)–(c) do not need them.
+- Fences kept: no merge, no push to `main`, no settings, ruleset, profile or gateway changes. The App key and tokens were never printed.
+  The live run minted installation tokens through the plugin's own code path.
+
+BLOCK — blocking items: B1 (wrong: GitHub mention/issue-ref escaping, rule 7), B2 (rule 4 test), B3 (rule 5 test),
+B4 (rule 6 size-cap test), B5 (rule 8 tests and label guarantee), B6 (rule 9 tests), B7 (rule 10 tests).
