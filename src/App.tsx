@@ -4,8 +4,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/contexts/AuthContext";
-import { ProtectedRoute } from "@/components/admin/ProtectedRoute";
 import Navigation from "./components/Navigation";
 import Footer from "./components/Footer";
 import Home from "./pages/Index";
@@ -19,15 +17,6 @@ const Contact = lazy(() => import("./pages/Contact"));
 const Press = lazy(() => import("./pages/Press"));
 const PressItem = lazy(() => import("./pages/PressItem"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const AdminLogin = lazy(() => import("./pages/admin/Login"));
-const ForgotPassword = lazy(() => import("./pages/admin/ForgotPassword"));
-const ResetPassword = lazy(() => import("./pages/admin/ResetPassword"));
-const AdminDashboard = lazy(() => import("./pages/admin/Index"));
-const TeamAdmin = lazy(() => import("./pages/admin/TeamAdmin"));
-const ResearchAdmin = lazy(() => import("./pages/admin/ResearchAdmin"));
-const WorkshopsAdmin = lazy(() => import("./pages/admin/WorkshopsAdmin"));
-const SubmissionsAdmin = lazy(() => import("./pages/admin/SubmissionsAdmin"));
-const AffiliateLabsAdmin = lazy(() => import("./pages/admin/AffiliateLabsAdmin"));
 
 const queryClient = new QueryClient();
 
@@ -43,7 +32,6 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <AuthProvider>
           <Suspense fallback={<PageFallback />}>
             <Routes>
               {/* Public routes with navigation */}
@@ -106,34 +94,11 @@ const App = () => (
               } />
               
               
-              {/* Admin routes */}
-              <Route path="/admin/login" element={<AdminLogin />} />
-              <Route path="/admin/forgot-password" element={<ForgotPassword />} />
-              <Route path="/admin/reset-password" element={<ResetPassword />} />
-              <Route path="/admin" element={
-                <ProtectedRoute><AdminDashboard /></ProtectedRoute>
-              } />
-              <Route path="/admin/team" element={
-                <ProtectedRoute><TeamAdmin /></ProtectedRoute>
-              } />
-              <Route path="/admin/research" element={
-                <ProtectedRoute><ResearchAdmin /></ProtectedRoute>
-              } />
-              <Route path="/admin/workshops" element={
-                <ProtectedRoute><WorkshopsAdmin /></ProtectedRoute>
-              } />
-              <Route path="/admin/submissions" element={
-                <ProtectedRoute><SubmissionsAdmin /></ProtectedRoute>
-              } />
-              <Route path="/admin/affiliate-labs" element={
-                <ProtectedRoute><AffiliateLabsAdmin /></ProtectedRoute>
-              } />
-              
+
               {/* Catch-all */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
-        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

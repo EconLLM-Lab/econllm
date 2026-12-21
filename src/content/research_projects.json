@@ -1,0 +1,44 @@
+[
+  {
+    "id": "3ce8689c-039d-4aaa-9927-af494783a9e2",
+    "title": "GPT4o is WEIRD!",
+    "description": "Using World Values Survey data as a proxy of cultural traits, this analysis demonstrates that GPT4o-mini generates responses very similar to Western Educated Industrialized Rich and Democratic (WEIRD) countries.",
+    "type": "blog",
+    "paper_url": "https://medium.com/econllm-lab/gpt4o-is-weird-2f5c31aa0629",
+    "created_at": "2026-02-01 22:15:41.447061+00",
+    "updated_at": "2026-06-12 22:33:29.72771+00",
+    "published_year": 2026,
+    "doi": null,
+    "arxiv_id": null,
+    "venue": null,
+    "journal_url": null
+  },
+  {
+    "id": "7872f10f-39db-473e-96fc-4aa7fe4c9a00",
+    "title": "Construct-Identified Inference",
+    "description": "A fascination with how to measure uncertainty sits at the heart of this first Substack post: we have plenty of fancy models and estimation methods, but how do you know what the numbers you get back even mean? The post proposes a simple solution wrapped in an open-source Python package, arguing that credible estimates require defining the construct being measured, not just identifying the parameter. If you are working on similar areas, or would like to collaborate, leave a comment — Augusto would love to hear your thoughts.",
+    "type": "blog",
+    "paper_url": "https://augustogbonorino.substack.com/p/construct-identified-inference",
+    "created_at": "2026-09-03 15:32:08.035013+00",
+    "updated_at": "2026-09-03 15:42:31.569604+00",
+    "published_year": 2026,
+    "doi": null,
+    "arxiv_id": null,
+    "venue": "Disentangling measurement, specification, and sampling uncertainty",
+    "journal_url": null
+  },
+  {
+    "id": "887c4fba-06f9-4137-9590-b57c231da149",
+    "title": "LLMs Can Model Non-WEIRD Populations: Experiments with Synthetic Cultural Agents",
+    "description": "A study introducing a methodology using Large Language Models to create Synthetic Cultural Agents (SCAs) representing non-WEIRD populations. SCAs were tested in dictator and ultimatum games, showing cross-cultural variability matching real human subjects.",
+    "type": "e-print",
+    "paper_url": "https://arxiv.org/abs/2501.06834",
+    "created_at": "2026-02-01 22:15:41.447061+00",
+    "updated_at": "2026-09-03 15:47:05.67178+00",
+    "published_year": 2026,
+    "doi": null,
+    "arxiv_id": "2501.06834",
+    "venue": "Experimental Economics, vol. 23, AI and Experimental Methods",
+    "journal_url": "https://www.cambridge.org/core/journals/experimental-economics"
+  }
+]

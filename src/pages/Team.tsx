@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { teamMembers as teamMembersContent, affiliateLabs as affiliateLabsContent } from "@/content";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { GlassCard } from "@/components/ui/glass-card";
@@ -27,18 +27,12 @@ const getPositionPriority = (position: string): number => {
   return 5;
 };
 
-const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL;
-
 const Team = () => {
   // Seo rendered inline below
   const { data: teamMembers, isLoading } = useQuery({
     queryKey: ["team-members"],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("team_members")
-        .select("id, name, position, institution, profile_image_url, linkedin_url, website_url, medium_url, created_at, updated_at");
-      if (error) throw error;
-      return data.sort((a, b) => {
+      return teamMembersContent.slice().sort((a, b) => {
         const priorityA = getPositionPriority(a.position);
         const priorityB = getPositionPriority(b.position);
         if (priorityA !== priorityB) return priorityA - priorityB;
@@ -49,15 +43,7 @@ const Team = () => {
 
   const { data: affiliateLabs = [] } = useQuery({
     queryKey: ["affiliate-labs"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("affiliate_labs")
-        .select("id, name, description, url, image_url, sort_order")
-        .order("sort_order", { ascending: true })
-        .order("name", { ascending: true });
-      if (error) throw error;
-      return data;
-    },
+    queryFn: async () => affiliateLabsContent,
   });
 
   return (
@@ -183,11 +169,7 @@ const Team = () => {
                         <Avatar className="w-32 h-32 mx-auto mb-4 ring-2 ring-border ring-offset-2 ring-offset-background group-hover:ring-primary/30 transition-all duration-300">
                           <AvatarImage
                             src={
-                              member.profile_image_url
-                                ? member.profile_image_url.startsWith("http")
-                                  ? member.profile_image_url
-                                  : `${SUPABASE_URL}/storage/v1/object/public/team-profile-images/${member.profile_image_url}`
-                                : undefined
+                              member.profile_image_url ?? undefined
                             }
                             alt={member.name}
                             className="object-cover object-top"

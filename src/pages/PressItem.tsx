@@ -30,14 +30,6 @@ const PressItem = () => {
 
   const Icon = iconFor[item.type] ?? Radio;
 
-  const ogImage = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/og-press?slug=${encodeURIComponent(
-    item.slug,
-  )}&title=${encodeURIComponent(item.title)}&outlet=${encodeURIComponent(
-    item.outlet,
-  )}&type=${encodeURIComponent(item.type)}${
-    item.featuredMember ? `&member=${encodeURIComponent(item.featuredMember)}` : ""
-  }`;
-
   const description =
     item.summary && item.summary.length > 200
       ? item.summary.slice(0, 197) + "…"
@@ -50,7 +42,6 @@ const PressItem = () => {
         description={description}
         path={`/press/${item.slug}`}
         ogType="article"
-        image={ogImage}
         jsonLd={{
           "@context": "https://schema.org",
           "@type": "CreativeWork",
