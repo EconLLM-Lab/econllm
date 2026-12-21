@@ -255,3 +255,119 @@ Minimal fix: widen `:474` to `except Exception` (keep `from None` and the type-n
 - Fences kept: no merge, no push to `main`, no settings/ruleset/App/profile/gateway changes. Code is untouched; the only change is this file. The App key and tokens were never printed: a grep of all probe outputs for `ghs_…`/`PRIVATE KEY` matched nothing.
 
 BLOCK — blocking items: R2-1 (rule 7: `GH-<n>` and bare issue URLs still cross-reference, live #9 → #3/#4), R2-2 (rule 8/B5: a non-`GitHubAppError` failure while applying labels leaves an open, unlabeled PR). This is round 2: if the producer contests either item, it goes to Augusto with both positions.
+
+## Round 3 (`t_8be9ae26`, 2026-12-21 04:05–04:14 UTC)
+
+**Verdict: PASS.** R2-1 and R2-2 are resolved. Live PR #11 carried `GH-6`, GitHub issue and PR URLs, and the round-2 `@`/`#` vectors. It rendered with no `issue-link`, `user-mention` or `team-mention` anchors. `issues/6/timeline` stayed at 0 cross-references, and no new `mention` notification appeared. No previously KILLED mutant survives. The R2-1 and R2-2 mutants, N8_missing, and both N7_workshop mutants are KILLED.
+
+- Reviewed: `feat/discord-pr-tool` @ `49079df562f275fd3fe73c4f0d582ecdde358818`. This is the local HEAD, `origin/feat/discord-pr-tool` after `git fetch` (re-checked at 04:13:51Z), and the sha in the `t_4e3747b6` handoff. The fix changes 5 files against `e69617c`: `security.py` `+24/-3`, `github_app.py` `+3/-2`, `tests/test_plugin.py` `+143/-6`, `tests/test_security.py` `+35/-5`, and `VERIFICATION.md` `+71/-0` (`git diff --numstat e69617c 49079df`). It does not touch `REVIEW.md`.
+- Probes are in `~/.hermes/profiles/verifier/reviews/t_8be9ae26/`:
+  - `t_8be9ae26_scripts.tgz` (sha256 `7fcad3f9…b6bdf`) holds the round-1 and round-2 harnesses plus the new `mutate3.py`, `render_probe3.py`, `live_probe3.py` and `snapshot3.sh`.
+  - `t_8be9ae26_probes.tgz` (sha256 `79e4a05e…12b6`) holds the outputs, including `mut/mutants3.json`.
+
+### Item 1 — clean re-run (`git archive 49079df | tar -x` into a scratch dir: no `.venv`, no `node_modules`)
+
+| Command (in the archived tree) | Exit | Result |
+|---|---|---|
+| `git archive 49079df \| tar -x -C <scratch>/tree` | 0 | tree extracted |
+| `npm ci` | 0 | packages installed |
+| `env -u PYTHONPATH uv run --no-project python scripts/validate-content.py` | 0 | `Content validation passed (7 files checked …)` |
+| `npm run build` | 0 | `✓ built in 1.33s` |
+| `cd bot/discord-pr-tool && env -u PYTHONPATH uv run --group dev pytest -q -p no:cacheprovider` | 0 | `92 passed in 2.32s` |
+
+### Item 2 — mutation harness (`mutate3.py`: the full 73-run `mutate2.py` table plus 12 verifier R2-1/R2-2 mutants; 85 runs, 0 BADPATCH, harness exit 0)
+
+- **Previously KILLED mutants.** All are still KILLED: `[k for k in round2 if KILLED and now != KILLED]` = `[]`, computed from `mutants2.json` against `mutants3.json`. N8_swallow's source text changed from `{exc}` to `{detail}`. I re-targeted it to `github_app.py:487-490`, and it is KILLED (`3 failed`).
+- **Round-2 non-blocking survivors that are now KILLED:**
+  - N8_missing: `test_label_apply_200_missing_from_discord_closes_pr_and_deletes_branch`.
+  - N7_workshop_title_raw and N7_workshop_commit_raw: `test_adversarial_escaping_in_workshop_title_commit_and_body[…]`, 4 failed each.
+- **R2-1 mutants (`security.py:207-229,260`).** All of the following are KILLED:
+  - `R21_all_off`: the neutraliser body is replaced with `return text`. 7 failed.
+  - `R21_gh_off`, 4 failed.
+  - `R21_url_off`, 6 failed.
+  - `R21_body_off`: `escape_markdown` skips the neutraliser. 7 failed.
+  - `R21_title_off`: `neutralize_mentions_and_refs` skips the neutraliser. 6 failed.
+  - `R21_pull_off`: `pull` is dropped from the URL regex. 4 failed.
+  - `R21_issues_off`, 4 failed.
+  - `R21_gh_case`: `GH-` matching becomes case-sensitive. 4 failed.
+- **R2-2 mutants (`github_app.py:474,486`).** All of the following are KILLED:
+  - `R22_narrow`: `except Exception` narrowed back to `except GitHubAppError`. 1 failed, `test_label_apply_timeout_closes_pr_deletes_branch_and_returns_type_name`.
+  - `R22_leak`: `detail = str(exc)`. 1 failed.
+  - `R22_nodel`: branch delete removed. 3 failed.
+- **Survivors (8):**
+  - The 7 accepted in round 2: `R1c`, `R6e`, `R10e`, `N7_profile_title_raw`, `N2_delref_guard`, `N3_name_user_first`, and `CTRL`.
+  - `R21_host_only`, which is new. It leaves the scheme and host intact and puts the ZWSP only after `issues|pull`. The render probe shows that this form is inert: `https://github.com/EconLLM-Lab/econllm/issues\u200b/6` renders as a plain autolink to `…/issues%E2%80%8B/6`, with no `issue-link`, and the scheme-less form renders with no link at all. The mutant is equivalent at render level. I did not test it live.
+- **R2-2 with my own round-2 probe.** I ran `test_zz_verifier_timeout.py` unchanged in a scratch copy with the tree's venv, exit 0. Round 2 gave `closed=[] deleted=[]`. Round 3 gives `ok=False err="… rolled back (closed PR #42, deleted branch bot/update-profile-joey-lim-…): TimeoutError" prs=1 closed=[('/repos/EconLLM-Lab/econllm/pulls/42', {'state': 'closed'})] deleted=[…/refs/heads/bot/update-profile-joey-lim-…] ledger_exists=False`.
+- **Side-effect-free render probe.** `render_probe3.py` runs 25 vectors through the shipped escapers and then through `gh api markdown` (gfm, context `EconLLM-Lab/econllm`). All exits were 0.
+  - Raw, 18 vectors link. These include `GH-6`, `gh-6`, `(GH-6)`, `_GH-6_`, the issue, PR and discussion URLs, the scheme-less URL, the `#issuecomment` URL, `<url>`, `GH&#45;6`, and the entity-slash URL.
+  - After `escape_markdown` (body) and after `sanitize_single_line` (title), only `commit_url` still links (see the notes below).
+
+### Item 3 — live R2-1 probe (PR **#11**, through `pr_tool.handle_propose_site_change` on the `49079df` tree)
+
+Setup: I used the Hermes venv with faked session vars, base `feat/discord-pr-tool`, prefix `[verify] `, and kind `add_paper`. All vectors aim at #6, so #1, #3, #4 and #5 stay clean controls.
+
+- Inputs:
+  - `title` = `GH-6 @Bonorinoa #6 github.com/EconLLM-Lab/econllm/pull/6 x https://github.com/EconLLM-Lab/econllm/issues/6 @everyone EconLLM-Lab/econllm#6`.
+  - `description` holds `GH-6 gh-6 (GH-6)`, `https://github.com/EconLLM-Lab/econllm/issues/6`, `https://github.com/EconLLM-Lab/econllm/pull/6`, `@Bonorinoa @everyone @here #6 EconLLM-Lab/econllm#6 org/repo#6`.
+  - `venue` holds `GH-6`, the `pull/6` URL, `www.github.com/…/issues/6`, `@Bonorinoa` and `#6`.
+  - `actor_name` = `Verifier @Bonorinoa #6 GH-6`.
+- The tool returned `ok:true`, `pr_number=11`, `commit_sha=314315e80ecd728f95f65025843a7afdcf3efa38`, and `labels_applied=['from-discord']`.
+- Title coverage limit: the PR title is `title[:60]` (`content_ops.py:524`). The live title therefore carries `GH-6`, `@Bonorinoa`, `#6` and a scheme-less `pull/6` URL. The full `https://…/issues/6` URL is cut off in the title. It is present untruncated in the body's Title, Target and description rows. The title path for every vector is covered by the render probe (title mode) and by the producer's #10.
+
+Results:
+
+- **`title_html`/`body_html`: PASS.**
+  - GraphQL `pullRequest(number:11){titleHTML bodyHTML}` (exit 0): `issue-link`, `user-mention`, `team-mention` and `commit-link` are all **False** in both.
+  - REST `issues/11` with `full+json` (exit 0): the same for `body_html`. REST `title_html` is `null`, so `titleHTML` is the title evidence.
+  - `titleHTML` = `'[verify] chore(content): add blog GH\u200b-6 @\u200bBonorinoa #\u200b6 github\u200b.com/EconLLM-Lab/econllm/pull\u200b/6 x h'`.
+  - Body hrefs are only `http://www.github%E2%80%8B.com/EconLLM-Lab/econllm/issues%E2%80%8B/6` (a plain autolink) and the Discord message link.
+  - The UNSAFE regex (`[@#]\w|GH-\d|github\.com/…/(issues|pull|discussions)/\d`) applied to the unescaped body text gives `[]`.
+- **Commit message.** It is identical to the title, and the regex gives `[]`.
+- **Stored content.** `compare 49079df...314315e` patch: ZWSP present False. Raw `GH-6`, `https://github.com/EconLLM-Lab/econllm/issues/6` and `…/pull/6` are present, so site content stays raw.
+- **Timelines** (`snapshot3.sh`, `cross-referenced`+`referenced` count):
+
+  | Issue | before 04:05:39Z | after 04:12:17Z | final 04:12:38Z |
+  |---|---|---|---|
+  | #6 | 0 | 0 | 0 |
+  | #1 | 1 | 1 | 1 |
+  | #3 | 1 | 1 | 1 |
+  | #4 | 1 | 1 | 1 |
+  | #5 | 0 | 0 | 0 |
+
+  The non-zero counts are all round-1 or round-2 events: #1 from #6, and #3/#4 from #9. Nothing has #11 as its source.
+- **Notifications.** `reason=mention` was **1 → 1**; the only one is `EconLLM-Lab/econllm/pulls/7`, from round 1. `notifications?all=true` has nothing for `EconLLM-Lab/econllm/pulls/11`. One match on `pulls/10` belongs to another repo (`Bonorinoa/latex-flow`) and is unrelated.
+- **Cleanup.** `gh pr close 11 --delete-branch` exit 0, so #11 is `CLOSED`, `mergedAt=null`, `closedAt=2026-12-21T04:12:31Z`. `refs/heads/bot/*` returned 1 line during the probe and 0 after.
+
+### Item 4 — `VERIFICATION.md ## Round 3` compared with GitHub
+
+- **PR #10** (`gh pr view 10 --json …`, exit 0): `CLOSED`, `mergedAt=null`, base `feat/discord-pr-tool`, head `bot/add-paper-r3-gh-5-https-github-com-econllm-84e28839` @ `4d059d1bd8e6adb98f1efc047f46ec19228e124a`, author `app/econllm-lab-site-bot`, labels `["from-discord"]`. All of these match.
+- **Rendering.** `titleHTML` and the commit message are both byte-equal to the reported `repr` (`== claim` → True, True). `body_html`: `issue-link`, `user-mention` and `team-mention` are all False. The only href is `https://discord.com/channels/333333333333333333/111111111111111111/555555555555555555`, and `UNSAFE_REF_RE.findall` gives `[]`. These match.
+- **Stored JSON.** `compare e69617c...4d059d1`: ZWSP False. `GH-5` and the raw `issues/5` and `pull/5` URLs are all present. This matches.
+- **Timeline and notifications.** `issues/5` timeline = 0 in all three of my snapshots, which agrees with `0 → 0`. There is no notification for `EconLLM-Lab/econllm/pulls/10`, and the mention count is 1, which agrees with `1 → 1`, `0 for /pulls/10`. The `bot/*` refs = 0, which matches.
+- **Line deltas.** `+205/-16` for code and tests, and the per-file numbers, match `git diff --numstat e69617c 49079df`.
+- **Mutation numbers.** These are reproduced in item 2. The 66 KILLED (65 plus the re-targeted N8_swallow) and the 7 survivors on the 73-run table are consistent with my run. The producer's inline R2 mutant failure counts (4, 6, 7, 6, 1, 1; N8_swallow_r3 3) equal mine for the same edits.
+- **Not reproduced.** The producer's "16 vectors × body/title" `gh api markdown` probe script is not in the repo. My own 25-vector probe (item 2) covers the same claim.
+
+### Item 5 — `main`
+
+`git ls-remote origin main` = `5b5728a629801843d19f88469093a4142a1b8006` at four points: before (04:05:39Z), before the probe (04:11:03Z), after the probe (04:12:17Z), and after cleanup (04:12:38Z). It is re-checked after the push below.
+
+### Blocking items
+
+None.
+
+### Non-blocking notes (outside R2-1/R2-2; none breaches a hard rule with live evidence)
+
+- **Commit URLs.** A full commit URL (`https://github.com/EconLLM-Lab/econllm/commit/<sha>`) still renders as `commit-link` after both escapers (render probe). Commits have no timeline and no mention notification, so this is a link-styling residue, not a backlink. I did not test it live.
+- **Equivalent survivor.** `R21_host_only` survives and is equivalent at render level (item 2). A test that pins the exact broken form would kill it. This is optional.
+- **Title cap.** The 60-char PR-title cap means a live title cannot carry all the vectors at once. Title-path coverage for long URLs rests on unit tests and the render probe.
+- **Carried over from earlier rounds.** The ZWSP in PR titles and commit messages is cosmetic. The round-1 notes are still open: the fail-open rate-limit ledger and the non-atomic check-then-record (`rate_limit.py`).
+
+### What I did not verify
+
+- Real Discord traffic and gateway `ACTOR_NAME` semantics. The live photo path. The 20-open-PR cap live. The server-side ruleset.
+- Cross-repo issue URLs live. The regex accepts any `owner/repo`, and the render probe used this repo only.
+- A live labels timeout. R2-2 is shown with mock transports: the producer's test and my round-2 probe.
+- Fences kept: no merge, no push to `main`, no settings/ruleset/App/profile/gateway changes. Code is untouched, and the only change is this file. The App key and tokens were never printed: a grep of all probe outputs and scripts for `ghs_`/`ghu_`/`gho_`/`PRIVATE KEY`/JWT headers matched nothing (exit 1).
+
+PASS — R2-1 (live #11: no issue/user/team links, `issues/6` timeline 0 → 0, mentions 1 → 1) and R2-2 (rollback on non-`GitHubAppError`, `R22_narrow` KILLED) are resolved. No regressions: every previously KILLED mutant is still KILLED. Merge and live rollout remain Augusto's lock.
