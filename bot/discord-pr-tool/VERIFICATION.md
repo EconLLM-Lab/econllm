@@ -167,3 +167,74 @@ Net line delta (code + tests + `.gitignore`, excluding this report): `+326 / -44
 ### Round 2 fence check
 
 - No merge, no push to `main`, no settings/ruleset/App changes, no edits to `~/.hermes/profiles/econllm/`, no gateway restart, no edits to `REVIEW.md` or existing `src/content/*.json` rows, no secrets or tokens printed.
+
+---
+
+## Round 3 — Verifier BLOCK R2-1, R2-2 and non-blocking notes (`t_4e3747b6`)
+
+Date: 2026-12-20
+Branch: `feat/discord-pr-tool` (base commit: `e69617c`)
+Review addressed: `bot/discord-pr-tool/REVIEW.md` §Round 2 (not edited)
+New modules / dependencies: none
+Net line delta (code + tests, excluding this report): `+205 / -16` (production code: `security.py` `+24 / -3`, `github_app.py` `+3 / -2`; tests: `tests/test_plugin.py` `+143 / -6`, `tests/test_security.py` `+35 / -5`).
+
+### Summary of fixes
+
+- **R2-1 (`security.py`, `tests/test_security.py`, `tests/test_plugin.py`):** Added `_neutralize_gh_and_github_urls` (called from both `neutralize_mentions_and_refs` and `escape_markdown`, so stored JSON stays raw):
+  - Breaks `GH-<n>` case-insensitively with `(?<![a-z0-9])(gh)(?=-\d)` → `\1\u200b` (avoids mangling words like `high-5`).
+  - Breaks GitHub issue/PR/discussion URLs (any owner/repo, optional `http(s)://`, optional `www.`, case-insensitive) across `scheme`, `github.com`, and `issues|pull|discussions` (`https:\u200b//github\u200b.com/<owner>/<repo>/issues\u200b/<n>`), verified via `gh api markdown` (mode=`gfm`, context=`EconLLM-Lab/econllm`) because breaking `github.com` alone leaves scheme-less URLs linked as `issue-link` by GitHub.
+  - Extended test regex `UNSAFE_REF_RE` to `(?:[@#]\w|(?<![a-z0-9])GH-\d|github\.com/[^/\s]+/[^/\s]+/(?:issues|pull|discussions)/\d)` (`re.IGNORECASE`), applied to `html.unescape(body)`, title, and commit message. Added raw-JSON assertion confirming no `\u200b` in stored content blobs.
+- **R2-2 (`github_app.py`, `tests/test_plugin.py`):** Widened label-rollback `except GitHubAppError` to `except Exception` (keeping `from None`); non-`GitHubAppError` failures report `type(exc).__name__` only (never arbitrary exception text). Added `test_label_apply_timeout_closes_pr_deletes_branch_and_returns_type_name` (transport raises `TimeoutError("read timed out secret-detail")` on `POST .../labels` → `ok: false`, `TimeoutError` in error, `secret-detail` absent, PR closed, `bot/*` branch deleted, rate-limit ledger untouched).
+- **Non-blocking notes completed (`tests/test_plugin.py`):**
+  - `test_label_apply_200_missing_from_discord_closes_pr_and_deletes_branch` (200 response returning only `needs-identity-check` → closes PR, deletes branch, returns `ok: false`; kills `N8_missing`).
+  - `test_adversarial_escaping_in_workshop_title_commit_and_body` (parametrized across `@Bonorinoa #5 GH-5 gh-5`, `issues/5`, `pull/5`, `discussions/5`; asserts `UNSAFE_REF_RE` is `None` on body/title/commit message and raw title stored without `\u200b`; kills `N7_workshop_title_raw` and `N7_workshop_commit_raw`).
+
+### Verification commands & exit codes
+
+| Command | Exit | Result |
+|---|---|---|
+| `env -u PYTHONPATH uv run --group dev pytest -q -p no:cacheprovider` (`bot/discord-pr-tool/`) | `0` | `92 passed in 1.39s` |
+| `env -u PYTHONPATH uv run --no-project python scripts/validate-content.py` (repo root) | `0` | `Content validation passed (7 files checked in /Users/bonorinoa/Code/.worktrees/econllm-discord-pr-tool/src/content).` |
+| `npm run build` (repo root) | `0` | `✓ built in 1.51s` |
+| `gh api markdown` probe (16 vectors × body/title, `mode=gfm`) | `0` | `body: bad=[]`, `title: bad=[]` (no `user-mention`, `team-mention`, `issue-link`, or `<a `) |
+| `mutate2.py` (verifier tarball `~/.hermes/profiles/verifier/reviews/t_b5b354c9/t_b5b354c9_scripts.tgz`, 73 runs) | `0` | `65 KILLED`, `7 SURVIVED`, `1 BADPATCH(count=0)` (`N8_swallow` only, due to `{exc}` → `{detail}`) |
+| Inline R3 mutants (`N8_swallow_r3`, `R2_1_gh_off`, `R2_1_url_off`, `R2_1_body_off`, `R2_1_title_off`, `R2_2_narrow_except`, `R2_2_leak_detail`) | `0` | `7/7 KILLED` |
+
+### Mutation results delta vs Round 2
+
+- **Newly KILLED in `mutate2.py`:** `N8_missing`, `N7_workshop_title_raw`, `N7_workshop_commit_raw`.
+- **Previously KILLED mutants:** every one remains **KILLED** (`N8_swallow` returned `BADPATCH(count=0)` because `{exc}` changed to `{detail}` in `github_app.py:489`; re-targeted `N8_swallow_r3` is **KILLED**, `3 failed, 89 passed`).
+- **Unchanged survivors in `mutate2.py` (7):** `R1c`, `R6e`, `R10e` (equivalent at rule level), `N7_profile_title_raw` (member name from repo content), `N2_delref_guard` (equivalent), `N3_name_user_first` (no-ACTOR branch), `CTRL` (no-op control).
+- **New R2-1 / R2-2 mutants (all KILLED):**
+  - `R2_1_gh_off` (`4 failed, 88 passed`)
+  - `R2_1_url_off` (`6 failed, 86 passed`)
+  - `R2_1_body_off` (`7 failed, 85 passed`)
+  - `R2_1_title_off` (`6 failed, 86 passed`)
+  - `R2_2_narrow_except` (`1 failed, 91 passed`)
+  - `R2_2_leak_detail` (`1 failed, 91 passed`)
+
+### Live R2-1 check (PR #10)
+
+- Base branch: `feat/discord-pr-tool`; title prefix: `[test] `; kind: `add_paper`.
+- Inputs: `title` = `R3 GH-5 https://github.com/EconLLM-Lab/econllm/issues/5 https://github.com/EconLLM-Lab/econllm/pull/5`; `description` also includes `gh-5` and `https://github.com/EconLLM-Lab/econllm/discussions/5`; `venue` includes `GH-5`, `issues/5`, and `pull/5`.
+- PR: `#10` (`https://github.com/EconLLM-Lab/econllm/pull/10`), head `bot/add-paper-r3-gh-5-https-github-com-econllm-84e28839`, commit `4d059d1bd8e6adb98f1efc047f46ec19228e124a`, author `app/econllm-lab-site-bot`, labels applied `["from-discord"]`.
+- `gh api repos/EconLLM-Lab/econllm/issues/10 -H 'Accept: application/vnd.github.full+json'` + GraphQL `pullRequest(number:10) { titleHTML bodyHTML }`:
+  - `body_html` / `bodyHTML`: `issue-link` `False`, `user-mention` `False`, `team-mention` `False`; only `<a href="...">` is the Discord message link (`https://discord.com/channels/333333333333333333/111111111111111111/555555555555555555`).
+  - `titleHTML`: `'[test] chore(content): add blog R3 GH\u200b-5 https:\u200b//github\u200b.com/EconLLM-Lab/econllm/issues\u200b/5 http'` (`issue-link` `False`, `user-mention` `False`, `team-mention` `False`).
+  - `UNSAFE_REF_RE.findall(html.unescape(body_html))`: `[]`.
+  - Note: `pull/5` in `title` is truncated by the existing `sanitize_single_line(title, max_len=60)` cap; it is present and neutralized in `body_html` and covered untruncated in `test_adversarial_escaping_in_workshop_title_commit_and_body` and the `gh api markdown` probe.
+- Commit message (`repr`): `'[test] chore(content): add blog R3 GH\u200b-5 https:\u200b//github\u200b.com/EconLLM-Lab/econllm/issues\u200b/5 http'`.
+- Stored JSON (`gh api repos/EconLLM-Lab/econllm/compare/e69617c...4d059d1bd8e6adb98f1efc047f46ec19228e124a`): `\u200b` present `False`; raw `GH-5`, `https://github.com/EconLLM-Lab/econllm/issues/5`, and `https://github.com/EconLLM-Lab/econllm/pull/5` all present `True`.
+- `issues/5/timeline` `cross-referenced`/`referenced` count: `0` before → `0` after.
+- `notifications?all=true&participating=true` (`reason=mention`): `1` before → `1` after (`0` for `/pulls/10`).
+- Closed unmerged via `gh pr close 10 --delete-branch` (`state: CLOSED`, `mergedAt: null`); `git ls-remote origin 'refs/heads/bot/*'` empty (0 lines).
+
+### `main` unchanged
+
+`git ls-remote origin main`:
+- Before: `5b5728a629801843d19f88469093a4142a1b8006	refs/heads/main`
+- After:  `5b5728a629801843d19f88469093a4142a1b8006	refs/heads/main`
+
+### Round 3 fence check
+
+- No merge, no push to `main`, no settings/ruleset/App/profile/gateway changes, no edits to `REVIEW.md` or existing `src/content/*.json` rows, no new modules or dependencies, no secrets or tokens printed.

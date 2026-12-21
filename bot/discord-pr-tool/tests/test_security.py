@@ -100,14 +100,27 @@ def test_build_branch_name_slugifies_untrusted_text() -> None:
     assert branch == "bot/add-paper-cafe-llms-evil-everyone-deadbeef"
 
 
+UNSAFE_REF_RE = re.compile(
+    r"(?:[@#]\w|(?<![a-z0-9])GH-\d|github\.com/[^/\s]+/[^/\s]+/(?:issues|pull|discussions)/\d)",
+    re.IGNORECASE,
+)
+
+
 def test_escape_markdown_neutralizes_links_html_tables_and_mentions() -> None:
-    payload = "hi @everyone @here @Bonorinoa #1 org/repo#1 <script>alert(1)</script> [click](https://evil.test) | `code`\nnext"
+    payload = (
+        "hi @everyone @here @Bonorinoa #1 org/repo#1 GH-5 gh-12 "
+        "https://github.com/EconLLM-Lab/econllm/issues/5 "
+        "https://github.com/EconLLM-Lab/econllm/pull/5 "
+        "https://github.com/octocat/Hello-World/discussions/7 "
+        "github.com/EconLLM-Lab/econllm/issues/9 "
+        "<script>alert(1)</script> [click](https://evil.test) | `code`\nnext"
+    )
     escaped = escape_markdown(payload)
     assert "@everyone" not in escaped
     assert "@here" not in escaped
     assert "@Bonorinoa" not in escaped
     assert "#1" not in html.unescape(escaped)
-    assert re.search(r"[@#]\w", html.unescape(escaped)) is None
+    assert UNSAFE_REF_RE.search(html.unescape(escaped)) is None
     assert "<script>" not in escaped
     assert "&lt;script&gt;" in escaped
     assert "[click]" not in escaped
@@ -116,13 +129,30 @@ def test_escape_markdown_neutralizes_links_html_tables_and_mentions() -> None:
     assert "|" not in escaped
     assert "`" not in escaped
     assert "\n" not in escaped
+    # Idempotency and non-false-positive check.
+    assert UNSAFE_REF_RE.search(html.unescape(escape_markdown(escaped))) is None
+    assert "high-5" in escape_markdown("high-5")
+    assert "https://arxiv.org/abs/2601.00001" in escape_markdown("https://arxiv.org/abs/2601.00001")
 
 
 def test_sanitize_single_line_neutralizes_mentions_and_refs() -> None:
-    cleaned = sanitize_single_line("Title @Bonorinoa @everyone\n#1 org/repo#1")
+    cleaned = sanitize_single_line(
+        "Title @Bonorinoa @everyone\n#1 org/repo#1 GH-5 gh-6 "
+        "https://github.com/EconLLM-Lab/econllm/issues/5 "
+        "https://github.com/org/repo/pull/6 "
+        "github.com/org/repo/discussions/7",
+        max_len=300,
+    )
     assert "\n" not in cleaned
-    assert re.search(r"[@#]\w", html.unescape(cleaned)) is None
-    assert escape_markdown(cleaned) == escape_markdown("Title @Bonorinoa @everyone #1 org/repo#1")
+    assert UNSAFE_REF_RE.search(html.unescape(cleaned)) is None
+    assert sanitize_single_line(cleaned, max_len=300) == cleaned
+    assert "high-5" in sanitize_single_line("high-5")
+    assert escape_markdown(cleaned) == escape_markdown(
+        "Title @Bonorinoa @everyone #1 org/repo#1 GH-5 gh-6 "
+        "https://github.com/EconLLM-Lab/econllm/issues/5 "
+        "https://github.com/org/repo/pull/6 "
+        "github.com/org/repo/discussions/7"
+    )
 
 
 def test_enforce_length_and_control_chars() -> None:

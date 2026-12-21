@@ -471,7 +471,7 @@ class GitHubAppClient:
                     raise GitHubAppError(
                         f"Failed to apply required PR label(s): {', '.join(missing)}"
                     )
-            except GitHubAppError as exc:
+            except Exception as exc:
                 rollback_notes: list[str] = []
                 try:
                     self._close_pr(token=token, pr_number=pr_number)
@@ -483,9 +483,10 @@ class GitHubAppClient:
                     rollback_notes.append(f"deleted branch {branch}")
                 except Exception as del_exc:
                     rollback_notes.append(f"failed to delete branch {branch}: {type(del_exc).__name__}")
+                detail = str(exc) if isinstance(exc, GitHubAppError) else type(exc).__name__
                 raise GitHubAppError(
                     f"Failed to apply required labels {labels} to PR #{pr_number}; "
-                    f"rolled back ({', '.join(rollback_notes)}): {exc}"
+                    f"rolled back ({', '.join(rollback_notes)}): {detail}"
                 ) from None
 
         return {

@@ -204,9 +204,29 @@ def enforce_length(field: str, value: str, *, max_len: int | None = None) -> str
     return value
 
 
+_GH_REF_RE = re.compile(r"(?<![a-z0-9])(gh)(?=-\d)", re.IGNORECASE)
+_GITHUB_REF_URL_RE = re.compile(
+    r"((?:https?)://)?((?:www\.)?github)(\.com/[^/\s]+/[^/\s]+/)(issues|pull|discussions)(?=/\d)",
+    re.IGNORECASE,
+)
+
+
+def _break_github_ref_url(match: re.Match[str]) -> str:
+    scheme, host, mid, kind = match.groups()
+    broken_scheme = f"{scheme[:-2]}\u200b//" if scheme else ""
+    return f"{broken_scheme}{host}\u200b{mid}{kind}\u200b"
+
+
+def _neutralize_gh_and_github_urls(text: str) -> str:
+    """Insert U+200B inside GH-<n> and GitHub issue/PR/discussion URLs."""
+    text = _GH_REF_RE.sub("\\1\u200b", text)
+    return _GITHUB_REF_URL_RE.sub(_break_github_ref_url, text)
+
+
 def neutralize_mentions_and_refs(text: str) -> str:
-    """Insert U+200B after '@' and '#' so GitHub/Discord do not link mentions or refs."""
-    return re.sub(r"([@#])(?!\u200b)", "\\1\u200b", text)
+    """Insert U+200B after '@'/'#', inside GH-<n>, and in GitHub issue/PR/discussion URLs."""
+    text = re.sub(r"([@#])(?!\u200b)", "\\1\u200b", text)
+    return _neutralize_gh_and_github_urls(text)
 
 
 def sanitize_single_line(text: str, *, max_len: int = 120) -> str:
@@ -226,7 +246,7 @@ def escape_markdown(text: object, *, max_len: int = 500) -> str:
       - Markdown links and images ([, ], (, ))
       - Code spans / fences (`)
       - Table cell separators (|)
-      - Discord/GitHub mentions and issue/PR refs (@user, @everyone, #1, org/repo#1)
+      - Discord/GitHub mentions and issue/PR/discussion refs (@user, #1, org/repo#1, GH-1, URLs)
       - Raw newlines (converted to spaces so table rows stay intact)
     """
     if text is None:
@@ -237,6 +257,7 @@ def escape_markdown(text: object, *, max_len: int = 500) -> str:
     raw = raw.replace("@\u200b", "@").replace("#\u200b", "#")
     if len(raw) > max_len:
         raw = raw[: max_len - 3] + "..."
+    raw = _neutralize_gh_and_github_urls(raw)
     escape_map = {
         "&": "&amp;",
         "<": "&lt;",

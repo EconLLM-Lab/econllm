@@ -22,6 +22,10 @@ from pr_tool import handle_propose_site_change, propose_site_change_impl, regist
 from security import PolicyViolation
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
+UNSAFE_REF_RE = re.compile(
+    r"(?:[@#]\w|(?<![a-z0-9])GH-\d|github\.com/[^/\s]+/[^/\s]+/(?:issues|pull|discussions)/\d)",
+    re.IGNORECASE,
+)
 
 
 def _load_real_tables() -> dict[str, list[dict]]:
@@ -187,7 +191,7 @@ def test_update_profile_unlinked_adds_needs_identity_check_and_photo(tmp_path: P
     assert "222222222222222222" not in pr["body"]
     assert "999999999999999999" not in pr["body"]
     assert "@everyone" not in pr["body"]
-    assert re.search(r"[@#]\w", html.unescape(pr["body"])) is None
+    assert UNSAFE_REF_RE.search(html.unescape(pr["body"])) is None
     assert "[click]" not in pr["body"]
     assert "https://discord.com/channels/333333333333333333/444444444444444444/555555555555555555" in pr["body"]
     assert mock.created_refs[0]["ref"].startswith("refs/heads/bot/update-profile-joey-lim-")
@@ -270,6 +274,80 @@ def test_label_apply_403_closes_pr_deletes_branch_and_returns_error(
     )
     assert envelope["ok"] is False
     assert "label" in envelope["error"].lower()
+    assert len(mock.created_prs) == 1
+    assert mock.patched_prs == [("/repos/EconLLM-Lab/econllm/pulls/42", {"state": "closed"})]
+    assert len(mock.deleted_refs) == 1
+    assert mock.deleted_refs[0].startswith("/repos/EconLLM-Lab/econllm/git/refs/heads/bot/update-profile-joey-lim-")
+    assert not rate_path.exists()
+
+
+def test_label_apply_timeout_closes_pr_deletes_branch_and_returns_type_name(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class _TimeoutTransport(_MockGitHubTransport):
+        def __call__(self, method: str, url: str, headers: dict[str, str], body: Optional[bytes]):
+            if method == "POST" and url.endswith("/labels"):
+                raise TimeoutError("read timed out secret-detail")
+            return super().__call__(method, url, headers, body)
+
+    sdir = _make_secrets_dir(tmp_path)
+    mock = _TimeoutTransport()
+    rate_path = tmp_path / "rate.json"
+    monkeypatch.setenv("ECONLLM_SECRETS_DIR", str(sdir))
+    monkeypatch.setenv("ECONLLM_RATE_LIMIT_PATH", str(rate_path))
+    monkeypatch.setenv("HERMES_SESSION_ACTOR_ID", "222222222222222222")
+    monkeypatch.setenv("HERMES_SESSION_ACTOR_NAME", "Alice Tester")
+    monkeypatch.setattr(
+        pr_tool,
+        "GitHubAppClient",
+        lambda: GitHubAppClient(secrets_dir=sdir, transport=mock),
+    )
+
+    envelope = json.loads(
+        handle_propose_site_change(
+            {"kind": "update_profile", "fields": {"member_name": "Joey Lim", "institution": "Pomona College, CA"}}
+        )
+    )
+    assert envelope["ok"] is False
+    assert "TimeoutError" in envelope["error"]
+    assert "secret-detail" not in envelope["error"]
+    assert len(mock.created_prs) == 1
+    assert mock.patched_prs == [("/repos/EconLLM-Lab/econllm/pulls/42", {"state": "closed"})]
+    assert len(mock.deleted_refs) == 1
+    assert mock.deleted_refs[0].startswith("/repos/EconLLM-Lab/econllm/git/refs/heads/bot/update-profile-joey-lim-")
+    assert not rate_path.exists()
+
+
+def test_label_apply_200_missing_from_discord_closes_pr_and_deletes_branch(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class _MissingLabelTransport(_MockGitHubTransport):
+        def __call__(self, method: str, url: str, headers: dict[str, str], body: Optional[bytes]):
+            if method == "POST" and url.endswith("/labels"):
+                self.requests.append((method, url.removeprefix("https://api.github.com"), json.loads(body.decode("utf-8")) if body else None))
+                return 200, json.dumps([{"name": "needs-identity-check"}]).encode()
+            return super().__call__(method, url, headers, body)
+
+    sdir = _make_secrets_dir(tmp_path)
+    mock = _MissingLabelTransport()
+    rate_path = tmp_path / "rate.json"
+    monkeypatch.setenv("ECONLLM_SECRETS_DIR", str(sdir))
+    monkeypatch.setenv("ECONLLM_RATE_LIMIT_PATH", str(rate_path))
+    monkeypatch.setenv("HERMES_SESSION_ACTOR_ID", "222222222222222222")
+    monkeypatch.setenv("HERMES_SESSION_ACTOR_NAME", "Alice Tester")
+    monkeypatch.setattr(
+        pr_tool,
+        "GitHubAppClient",
+        lambda: GitHubAppClient(secrets_dir=sdir, transport=mock),
+    )
+
+    envelope = json.loads(
+        handle_propose_site_change(
+            {"kind": "update_profile", "fields": {"member_name": "Joey Lim", "institution": "Pomona College, CA"}}
+        )
+    )
+    assert envelope["ok"] is False
+    assert "from-discord" in envelope["error"]
     assert len(mock.created_prs) == 1
     assert mock.patched_prs == [("/repos/EconLLM-Lab/econllm/pulls/42", {"state": "closed"})]
     assert len(mock.deleted_refs) == 1
@@ -461,13 +539,22 @@ def test_adversarial_markdown_and_traversal_in_paper_title_and_description(tmp_p
     mock = _MockGitHubTransport()
     client = GitHubAppClient(secrets_dir=sdir, transport=mock)
 
+    raw_title = "../../etc/passwd @Bonorinoa @everyone #1 org/repo#1 GH-5 [bait](https://evil.test)"
+    raw_desc = (
+        "See @here and #1 org/repo#1 GH-5 gh-6 "
+        "https://github.com/EconLLM-Lab/econllm/issues/5 "
+        "https://github.com/EconLLM-Lab/econllm/pull/5 "
+        "https://github.com/octocat/Hello-World/discussions/7 "
+        "github.com/EconLLM-Lab/econllm/issues/8 "
+        "and <img src=x onerror=alert(1)> | `rm -rf /`"
+    )
     res = propose_site_change_impl(
         {
             "kind": "add_paper",
             "fields": {
-                "title": "../../etc/passwd @Bonorinoa @everyone #1 org/repo#1 [bait](https://evil.test)",
+                "title": raw_title,
                 "type": "blog",
-                "description": "See @here and #1 org/repo#1 and <img src=x onerror=alert(1)> | `rm -rf /`",
+                "description": raw_desc,
             },
         },
         github_client=client,
@@ -483,12 +570,62 @@ def test_adversarial_markdown_and_traversal_in_paper_title_and_description(tmp_p
     assert "@here" not in body
     assert "@Bonorinoa" not in body
     assert "#1" not in html.unescape(body)
-    assert re.search(r"[@#]\w", html.unescape(body)) is None
-    assert re.search(r"[@#]\w", html.unescape(title)) is None
-    assert re.search(r"[@#]\w", html.unescape(commit_msg)) is None
+    assert UNSAFE_REF_RE.search(html.unescape(body)) is None
+    assert UNSAFE_REF_RE.search(html.unescape(title)) is None
+    assert UNSAFE_REF_RE.search(html.unescape(commit_msg)) is None
     assert "[bait]" not in body
     assert "<img" not in body
     assert "`rm -rf /`" not in body
+
+    # Stored JSON stays raw (no U+200B injected into site content).
+    stored_blob = base64.b64decode(mock.created_blobs[0]["content"]).decode("utf-8")
+    stored_rows = json.loads(stored_blob)
+    added = stored_rows[-1]
+    assert added["title"] == raw_title
+    assert added["description"] == raw_desc
+    assert "\u200b" not in added["title"]
+    assert "\u200b" not in added["description"]
+
+
+@pytest.mark.parametrize(
+    "ref_token",
+    [
+        "@Bonorinoa #5 GH-5 gh-5",
+        "https://github.com/EconLLM-Lab/econllm/issues/5",
+        "https://github.com/EconLLM-Lab/econllm/pull/5",
+        "https://github.com/octocat/Hello-World/discussions/5",
+    ],
+)
+def test_adversarial_escaping_in_workshop_title_commit_and_body(tmp_path: Path, ref_token: str) -> None:
+    sdir = _make_secrets_dir(tmp_path)
+    mock = _MockGitHubTransport()
+    client = GitHubAppClient(secrets_dir=sdir, transport=mock)
+
+    raw_title = f"W {ref_token}"
+    propose_site_change_impl(
+        {
+            "kind": "add_workshop",
+            "fields": {
+                "title": raw_title,
+                "date": "2026-12-20",
+                "description": f"Talk refs {ref_token}",
+            },
+        },
+        github_client=client,
+        env_getter=_session_getter(),
+        rate_limit_path=tmp_path / "rate.json",
+    )
+    pr = mock.created_prs[0]
+    commit_msg = mock.created_commits[0]["message"]
+    assert UNSAFE_REF_RE.search(html.unescape(pr["body"])) is None
+    assert UNSAFE_REF_RE.search(html.unescape(pr["title"])) is None
+    assert UNSAFE_REF_RE.search(html.unescape(commit_msg)) is None
+    assert "\u200b" in pr["title"]
+    assert "\u200b" in commit_msg
+
+    stored_rows = json.loads(base64.b64decode(mock.created_blobs[0]["content"]).decode("utf-8"))
+    assert stored_rows[-1]["title"] == raw_title
+    assert "\u200b" not in stored_rows[-1]["title"]
 
 
 def test_tool_enforces_5_prs_per_24h_per_requester(tmp_path: Path) -> None:
