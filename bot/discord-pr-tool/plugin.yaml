@@ -1,0 +1,6 @@
+name: discord-pr-tool
+version: 0.1.0
+description: Open a reviewed pull request for one member profile. No merge.
+author: Augusto González Bonorino (Bonorinoa), Hermes Agent
+provides_tools:
+  - propose_site_change
