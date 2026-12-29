@@ -27,5 +27,7 @@ dist-ssr
 .env
 .env.*
 
+# Python bytecode cache
+scripts/__pycache__/
 __pycache__/
 *.pyc

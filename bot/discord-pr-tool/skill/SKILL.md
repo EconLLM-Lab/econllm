@@ -1,38 +1,51 @@
 ---
 name: site-change
-description: Propose a pull request for one member profile.
-version: 0.1.0
-author: Augusto González Bonorino (Bonorinoa), Hermes Agent
-license: MIT
-platforms: [linux, macos, windows]
-metadata:
-  hermes:
-    tags: [discord, website, profile]
-    related_skills: [bot-boundary, econllm-repos]
+description: Use when a Discord member asks to update the EconLLM Lab website. Opens a content PR via propose_site_change.
 ---
 
-# Site change
+# EconLLM Lab site change requests
 
-Open a reviewed pull request for one person's own website profile. You do not merge it, and you do not edit the live site.
+When a member asks to change the EconLLM Lab website (`econllm-lab.com`), you may open a
+**pull request** using `propose_site_change` — never claim a change is already live on the
+site. Augusto and the PM review every PR before merging.
 
-## When to Use
+## Supported requests (exactly three kinds)
 
-- A Discord member asks to change their own position, institution, LinkedIn, website, Medium link, or photo.
+1. **`update_profile`** — edit an existing lab member's row in `src/content/team_members.json`
+   and/or replace their headshot photo.
+   - Identify the member with `member_name` (or `member_id`).
+   - Editable fields only: `position`, `institution`, `linkedin_url`, `website_url`,
+     `medium_url`. (`name` and `id` cannot be changed.)
+   - If the member attached a photo in Discord, pass its Discord CDN URL
+     (`cdn.discordapp.com` or `media.discordapp.net`, `https://` only) as `photo_url`.
+   - All URLs must start with `https://`.
 
-Don't use for: papers, workshops, someone else's profile, a name change, or anything outside the member list.
+2. **`add_paper`** — add a new paper or blog post to `src/content/research_projects.json`
+   (and optionally link existing lab members in `author_names` / `author_ids`).
+   - Required: `title`, `type` (`e-print`, `peer-reviewed`, `opinion`, or `blog`).
+   - Optional: `description`, `paper_url`, `journal_url`, `published_year`, `doi`,
+     `arxiv_id`, `venue`, `author_names`, `author_ids`.
 
-## Procedure
+3. **`add_workshop`** — add a new workshop to `src/content/workshops.json`
+   (and optionally link existing lab members in `presenter_names` / `presenter_ids`).
+   - Required: `title`, `date` (`YYYY-MM-DD`).
+   - Optional: `description`, `youtube_url`, `presenter_names`, `presenter_ids`.
 
-1. Load `bot-boundary`. The completion check is that you call `propose_site_change` and no other write tool.
-2. Call `propose_site_change` with `kind` `update_profile`, the member's name exactly as the site shows it, and only the fields they named.
-3. A photo must be the Discord attachment URL, passed as `photo_url`. Do not pass a Discord user id.
-4. If the tool returns `pull_request`, send that URL and say a person still has to merge it. If it returns `error`, send that sentence and stop.
+## What you must NOT do
 
-## Pitfalls
+- **Anything outside those three kinds** (site layout, code, affiliate labs, deleting rows,
+  changing `discord_links.json`, editing existing papers, votes/feedback): politely say you
+  cannot do that yet and tag Augusto.
+- **Never pass user IDs or display names** into tool arguments. The tool reads the requester
+  directly from the Discord gateway session.
+- **Never pass file paths** or try to target `src/App.tsx`, `.github/`, `vercel.json`, etc.
+- **Confirm missing required fields** before calling the tool — do not invent DOIs, URLs,
+  years, titles, or descriptions.
 
-- `needs-identity-check` means this Discord account is not linked to that profile yet. The pull request is still only a proposal.
-- A linked account can update only its own row.
+## After calling `propose_site_change`
 
-## Verification
-
-The reply contains the pull request URL or the tool's error, and no claim that the site already changed.
+- On success (`ok: true`): reply with the PR link (`pr_url`), branch name, and note that CI
+  and a Vercel preview will run before review. If `needs-identity-check` is in
+  `labels_requested`, mention that a maintainer will verify the profile link before merging.
+- On refusal (`ok: false`): relay the clear `error` message verbatim so the member knows what
+  to fix (e.g. non-HTTPS URL, rate limit, unsupported field, or off-allowlist photo host).
