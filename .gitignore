@@ -26,3 +26,6 @@ dist-ssr
 # local env files (the site has no secrets; keep it that way)
 .env
 .env.*
+
+# Python bytecode cache from scripts/validate-content.py
+scripts/__pycache__/
