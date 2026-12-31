@@ -1,0 +1,625 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EconLLM Lab · 2027 Candidate (Slate &amp; Ochre)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..600;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F3EE; --paper-2:#ECEAE2; --ink:#17160F; --ink-2:#4A473C; --ink-3:#6E6A5C;
+  --rule:rgba(23,22,15,.09); --rule-2:rgba(23,22,15,.22);
+  --slate:#1E3A5F; --slate-mid:#4A6B8C; --slate-soft:#E7EDF4;
+  --ochre:#C27D1A; --ochre-soft:#F6EBCD; --sand:#D8C79E;
+  --cell:20px;
+  --display:"Bricolage Grotesque", serif;
+  --body:"Source Serif 4", Georgia, serif;
+  --mono:"JetBrains Mono", ui-monospace, monospace;
+  --ease:cubic-bezier(.2,.8,.2,1);
+}
+body[data-pal="cobalt"]{
+  --paper:#F6F6F3; --paper-2:#ECECE6;
+  --slate:#243B6B; --slate-mid:#4D6391; --slate-soft:#E9EDF7;
+  --ochre:#6C4F8C; --ochre-soft:#EFEBF5; --sand:#C6BBD8;
+}
+body[data-pal="terracotta"]{
+  --slate:#22385C; --slate-mid:#4A6587; --slate-soft:#E7EDF4;
+  --ochre:#B85335; --ochre-soft:#F5E6E1; --sand:#DFB8AC;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--body); font-size:18px; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+body.grid-bg{
+  background-image:linear-gradient(var(--rule) 1px,transparent 1px),linear-gradient(90deg,var(--rule) 1px,transparent 1px);
+  background-size:var(--cell) var(--cell);
+}
+::selection{background:var(--ochre-soft);color:var(--ink)}
+a{color:inherit;text-underline-offset:.18em;text-decoration-thickness:1px}
+:focus-visible{outline:2px solid var(--slate);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.025em;line-height:1.02;text-wrap:balance}
+h1{font-size:clamp(46px,7vw,104px);font-variation-settings:"wdth" 80;letter-spacing:-.035em}
+h2{font-size:clamp(30px,4vw,50px);font-variation-settings:"wdth" 85;margin-bottom:26px}
+h3{font-size:22px;letter-spacing:-.01em;line-height:1.15}
+.mono{font-family:var(--mono);font-size:12.5px;font-variant-numeric:tabular-nums}
+.label{font:600 12.5px var(--display);text-transform:uppercase;letter-spacing:.08em;color:var(--ink-2)}
+
+/* Top candidate switcher */
+.comp-bar{
+  position:sticky;top:0;z-index:50;
+  background:var(--ink);color:var(--paper);
+  border-bottom:1px solid rgba(244,243,238,.2);
+  padding:8px 20px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  font:500 13px var(--display);
+}
+.comp-group{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.comp-group span{opacity:.7;margin-right:4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+.comp-btn{
+  background:transparent;color:var(--paper);border:1px solid rgba(244,243,238,.35);
+  padding:5px 10px;font:600 12.5px var(--display);cursor:pointer;
+}
+.comp-btn[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+
+/* Nav */
+header.nav{background:var(--paper);border-bottom:1px solid var(--rule-2);position:relative;z-index:20}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+.mark{font:800 20px var(--display);letter-spacing:-.03em;text-decoration:none;display:flex;align-items:center;gap:10px}
+.mark i{display:inline-grid;grid-template-columns:repeat(2,7px);gap:2px}
+.mark i b{width:7px;height:7px;border-radius:50%;background:var(--slate)}
+.mark i b:nth-child(2),.mark i b:nth-child(3){background:var(--ochre)}
+.links{display:flex;gap:28px;font:500 16px var(--display)}
+.links a{text-decoration:none;padding:6px 0;border-bottom:2px solid transparent}
+.links a:hover{border-color:var(--ink)}
+
+/* Buttons */
+.btn{font:600 16px var(--display);padding:12px 18px;border:1px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px;transition:transform .2s var(--ease)}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:var(--paper);color:var(--ink)}
+.btn.ghost:hover{background:var(--slate-soft)}
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+
+/* Hero (A2 proportions, toned Slate & Ochre) */
+.hero-wrap{position:relative;border-bottom:1px solid var(--ink);overflow:hidden}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero{position:relative;z-index:1;min-height:calc(88vh - 60px);display:flex;flex-direction:column;justify-content:flex-end;padding:56px 0 52px}
+.hero h1{max-width:11ch;margin-bottom:26px}
+.tape{background:var(--paper);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 .14em;line-height:1.15}
+.hero-foot{display:flex;justify-content:space-between;align-items:end;gap:24px;flex-wrap:wrap}
+.hero .copy{background:var(--paper);border:1px solid var(--ink);padding:24px 28px;max-width:590px}
+.hero .copy p{font-size:19.5px;color:var(--ink-2);margin-bottom:20px}
+.partner{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-top:18px;padding-top:14px;border-top:1px solid var(--rule-2);font-size:15px;color:var(--ink-2)}
+.partner strong{font-family:var(--display);color:var(--ink)}
+.legend{background:var(--ink);color:var(--paper);padding:14px 18px;max-width:340px;font-size:14px;line-height:1.4}
+.legend b{font-family:var(--display);font-weight:600;display:block;margin-bottom:4px;font-size:14.5px}
+.legend .sw{display:flex;gap:4px;margin-top:10px}
+.legend .sw i{width:14px;height:14px}
+
+/* Sections */
+section{padding:84px 0;border-bottom:1px solid var(--rule-2);background:var(--paper)}
+
+/* A1 "What we hold ourselves to" rows with left-side icons */
+.rows{border-top:1px solid var(--ink)}
+.row{display:grid;grid-template-columns:110px 280px 1fr;gap:32px;padding:30px 0;border-bottom:1px solid var(--rule-2);align-items:start}
+.row svg{width:100px;height:80px;display:block}
+.row h3{font-size:26px;font-variation-settings:"wdth" 85;line-height:1.1}
+.row p{color:var(--ink-2);font-size:17.5px;max-width:60ch}
+.row a.ref{display:inline-block;margin-top:10px;font:600 15px var(--display);color:var(--slate)}
+
+/* Research list */
+.rlist a{display:grid;grid-template-columns:100px 1fr auto;gap:28px;padding:22px 0;border-top:1px solid var(--rule-2);text-decoration:none;align-items:baseline}
+.rlist a:last-child{border-bottom:1px solid var(--rule-2)}
+.rlist a:hover h3{text-decoration:underline}
+.rlist .k{font:600 13px var(--display);text-transform:uppercase;letter-spacing:.06em;display:flex;gap:8px;align-items:center}
+.rlist .dot{width:8px;height:8px;border-radius:50%;background:var(--slate);display:inline-block}
+.rlist .dot.ochre{background:var(--ochre)}
+.rlist h3{font-size:23px}
+.rlist .v{font-style:italic;color:var(--ink-2);font-size:15.5px;margin-top:4px}
+
+/* Workshops + Media */
+.ws-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.ws-card{border:1px solid var(--ink);background:var(--paper);display:flex;flex-direction:column}
+.ws-video{position:relative;aspect-ratio:16/9;background:var(--ink);border-bottom:1px solid var(--ink)}
+.ws-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.ws-body{padding:18px 20px}
+.ws-body h3{font-size:21px;margin:6px 0 8px}
+.ws-body p{font-size:15.5px;color:var(--ink-2)}
+.press-row{margin-top:26px;padding:18px 20px;border:1px solid var(--rule-2);background:var(--paper-2);display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+.press-row p{font-size:15.5px;color:var(--ink-2);max-width:72ch;margin-top:4px}
+
+/* A2 Flip Cards — compact proportions so photos aren't oversized */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:16px}
+.card{perspective:1200px;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer;aspect-ratio:3/3.65}
+.card .in{position:relative;width:100%;height:100%;transition:transform .65s var(--ease);transform-style:preserve-3d}
+.card[aria-pressed=true] .in{transform:rotateY(180deg)}
+@media (hover:hover) and (pointer:fine){ .card:hover .in{transform:rotateY(180deg)} }
+.card .f,.card .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border:1px solid var(--ink);background:var(--paper);display:flex;flex-direction:column}
+.card .b{transform:rotateY(180deg);background:var(--ink);color:var(--paper);padding:15px}
+.card .ph{flex:1;overflow:hidden;background:var(--slate-soft)}
+.card .ph img{width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.card .ph .ini{height:100%;display:grid;place-items:center;font:700 38px var(--display);color:var(--slate)}
+.card .meta{padding:10px 12px;border-top:1px solid var(--ink);min-height:76px}
+.card .nm{font:700 16.5px/1.15 var(--display);letter-spacing:-.015em}
+.card .inst{font-size:13px;color:var(--ink-2);margin-top:3px;line-height:1.25}
+.card .b .nm{font-size:17.5px}
+.card .b .role{font-size:12.5px;color:var(--ochre-soft);margin:3px 0 9px;font-family:var(--display)}
+.card .b .tags{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px}
+.card .b .tags span{border:1px dashed rgba(244,243,238,.5);padding:2px 6px;font:500 11.5px var(--display)}
+.card .b .proj{font-size:12px;opacity:.85;border-top:1px dashed rgba(244,243,238,.3);padding-top:7px;margin-bottom:auto;line-height:1.35}
+.card .b .ct{display:flex;flex-direction:column;gap:1px;margin-top:8px}
+.card .b .ct a{display:flex;justify-content:space-between;border-top:1px solid rgba(244,243,238,.22);padding:5px 0;text-decoration:none;font:500 13.5px var(--display)}
+.card .b .ct a:hover{color:var(--ochre-soft)}
+
+/* Work with us */
+.offer{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink)}
+.offer > div{padding:32px 36px}
+.offer .get{background:var(--ochre-soft)}
+.offer .not{border-left:1px solid var(--ink);background:var(--paper)}
+.offer h3{font-size:25px;margin-bottom:14px}
+.offer li{list-style:none;padding:10px 0 10px 22px;border-top:1px solid var(--rule-2);position:relative;font-size:17px}
+.offer li::before{content:"";position:absolute;left:2px;top:19px;width:8px;height:8px;border-radius:50%;background:var(--slate)}
+.offer .not li::before{background:none;border:1.5px solid var(--ink-2)}
+
+footer{background:var(--ink);color:var(--paper);padding:48px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:end}
+
+@media (max-width:860px){
+  .wrap{padding:0 20px}
+  .links{display:none}
+  .hero{min-height:auto;padding:44px 0 36px}
+  .hero h1{font-size:48px}
+  .legend{max-width:none}
+  .row{grid-template-columns:1fr;gap:14px;padding:24px 0}
+  #about .wrap{grid-template-columns:1fr!important;gap:24px!important}
+  .rlist a{grid-template-columns:1fr;gap:6px}
+  .ws-grid{grid-template-columns:1fr}
+  .cards{grid-template-columns:repeat(2,1fr);gap:12px}
+  .offer{grid-template-columns:1fr}
+  .offer .not{border-left:0;border-top:1px solid var(--ink)}
+}
+</style>
+</head>
+<body class="grid-bg" data-bg="lattice" data-pal="cobalt">
+
+<div class="comp-bar">
+  <div class="comp-group">
+    <span>Backdrop</span>
+    <button class="comp-btn" data-set-bg="lattice" aria-pressed="true">Interactive Lattice</button>
+    <button class="comp-btn" data-set-bg="culture" aria-pressed="false">A2 Culture Field</button>
+  </div>
+  <div class="comp-group">
+    <span>Palette</span>
+    <button class="comp-btn" data-set-pal="cobalt" aria-pressed="true">Cobalt &amp; Plum</button>
+    <button class="comp-btn" data-set-pal="terracotta" aria-pressed="false">Indigo &amp; Terracotta</button>
+    <button class="comp-btn" data-set-pal="slate" aria-pressed="false">Slate &amp; Ochre</button>
+  </div>
+</div>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="mark" href="#"><i><b></b><b></b><b></b><b></b></i>EconLLM Lab</a>
+    <nav class="links">
+      <a href="#about">About</a>
+      <a href="#stance">Stance</a>
+      <a href="#research">Recent work</a>
+      <a href="#news">News</a>
+      <a href="#workshops">Workshops</a>
+      <a href="#people">Our Team</a>
+      <a href="#work-with-us">Work with us</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero-wrap">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero">
+    <div class="wrap">
+      <h1><span class="tape">Models that survive contact with people.</span></h1>
+      <div class="hero-foot">
+        <div class="copy">
+          <p>EconLLM Lab studies behavior, culture and markets with large language models and agent-based models. We ask whether a result still measures the same construct outside the sample that produced it.</p>
+          <div class="actions">
+            <a class="btn" href="#research">Read the research →</a>
+            <a class="btn ghost" href="#people">Meet the people</a>
+          </div>
+          <div class="partner"><span>Research partners</span><strong>Talking to Machines (Oxford)</strong></div>
+        </div>
+        <aside class="legend" id="legend-box">
+          <b id="legend-title">Behind this page: Agent interaction lattice</b>
+          <span id="legend-text">Agents drift and form local ties within an interaction radius. Hover to inspect an agent's ego-network and local influence.</span>
+          <div class="sw" id="sw" style="display:none"></div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ABOUT THE LAB (Experimental, Econometrics, AI + Open-Source Stance) -->
+<section id="about" style="padding:68px 0">
+  <div class="wrap" style="display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:start">
+    <div>
+      <p class="label" style="margin-bottom:10px">About the Lab</p>
+      <h2 style="margin-bottom:16px">Infrastructure before claims.</h2>
+      <p style="font-size:18.5px;color:var(--ink-2);max-width:58ch">EconLLM Lab brings together <strong>behavioral &amp; experimental economics</strong>, <strong>high-dimensional econometrics</strong>, and <strong>pre-trained AI models</strong>. We use LLMs and agent-based simulations to pilot experiments, model cultural norms, and test identification limits—not as black-box replacements for human evidence.</p>
+    </div>
+    <aside style="border:1px solid var(--ink);background:var(--slate-soft);padding:24px 26px">
+      <p class="label" style="color:var(--slate);margin-bottom:8px">Open-Source Commitment</p>
+      <h3 style="font-size:22px;margin-bottom:10px">Auditable code, open weights, inspectable pipelines.</h3>
+      <p style="font-size:16px;color:var(--ink-2)">When generating social data becomes nearly free, knowing what a number actually measures is the scarce work. Closed APIs and proprietary prompts cannot serve as scientific instruments—so our evaluation harnesses, identification tools, and models ship open source, where every assumption can be challenged and every community can represent itself.</p>
+    </aside>
+  </div>
+</section>
+
+<!-- A1 "What we hold ourselves to" with left-side SVG icons -->
+<section id="stance">
+  <div class="wrap">
+    <h2>What we hold ourselves to</h2>
+    <div class="rows">
+      <div class="row">
+        <svg viewBox="0 0 100 80" aria-hidden="true">
+          <circle cx="50" cy="40" r="30" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+          <circle cx="50" cy="40" r="17" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+          <circle cx="50" cy="40" r="4.5" fill="var(--ochre)"/>
+          <g fill="var(--slate)"><circle cx="38" cy="31" r="3"/><circle cx="63" cy="46" r="3"/><circle cx="55" cy="27" r="3"/><circle cx="44" cy="52" r="3"/></g>
+        </svg>
+        <h3>Measure what you mean.</h3>
+        <div>
+          <p>A model’s answer is not data until you know which construct it measures. We separate measurement, specification and sampling uncertainty before we interpret a number.</p>
+          <a class="ref" href="#research">Construct-Identified Inference →</a>
+        </div>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 100 80" aria-hidden="true">
+          <g fill="var(--ochre)"><circle cx="20" cy="30" r="4"/><circle cx="30" cy="22" r="4"/><circle cx="26" cy="38" r="4"/></g>
+          <g fill="var(--slate)"><circle cx="60" cy="52" r="4"/><circle cx="72" cy="44" r="4"/><circle cx="80" cy="58" r="4"/><circle cx="66" cy="64" r="4"/></g>
+          <g fill="var(--slate-mid)"><circle cx="46" cy="18" r="4"/><circle cx="84" cy="22" r="4"/><circle cx="40" cy="62" r="4"/></g>
+        </svg>
+        <h3>Study more than WEIRD subjects.</h3>
+        <div>
+          <p>Most evidence on decisions in economics comes from Western, educated, industrialized, rich and democratic samples. We test whether synthetic cultural agents can widen who gets studied, and where those agents fail.</p>
+          <a class="ref" href="#research">LLMs Can Model Non-WEIRD Populations →</a>
+        </div>
+      </div>
+      <div class="row">
+        <svg viewBox="0 0 100 80" aria-hidden="true">
+          <g stroke="var(--ink)" stroke-width=".8" opacity=".32"><path d="M10 10h80M10 30h80M10 50h80M10 70h80M10 10v60M30 10v60M50 10v60M70 10v60M90 10v60"/></g>
+          <g fill="var(--ochre)"><rect x="11" y="11" width="18" height="18"/><rect x="31" y="11" width="18" height="18"/><rect x="11" y="31" width="18" height="18"/></g>
+          <g fill="var(--slate)"><rect x="71" y="51" width="18" height="18"/><rect x="51" y="51" width="18" height="18"/><rect x="71" y="31" width="18" height="18"/></g>
+        </svg>
+        <h3>How behavior adds up.</h3>
+        <div>
+          <p>Markets and norms come out of transactions among heterogeneous agents, whereas a representative agent collapses those interactions into one decision maker. We borrow from complexity science to study how individual rules aggregate.</p>
+          <a class="ref" href="#workshops">Workshop: Agent-Based Modeling with NetLogo →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="research">
+  <div class="wrap">
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:20px">
+      <h2 style="margin:0">Recent work</h2>
+      <div class="comp-group" id="work-filters">
+        <button class="comp-btn" style="color:var(--ink);border-color:var(--rule-2)" data-filter="all" aria-pressed="true">All</button>
+        <button class="comp-btn" style="color:var(--ink);border-color:var(--rule-2)" data-filter="working-paper" aria-pressed="false">Working Papers</button>
+        <button class="comp-btn" style="color:var(--ink);border-color:var(--rule-2)" data-filter="peer-reviewed" aria-pressed="false">Peer-Reviewed</button>
+        <button class="comp-btn" style="color:var(--ink);border-color:var(--rule-2)" data-filter="essay" aria-pressed="false">Essays</button>
+      </div>
+    </div>
+    <div class="rlist" id="rlist"></div>
+  </div>
+</section>
+
+<section id="news">
+  <div class="wrap">
+    <h2>News highlights</h2>
+    <div class="press-row" style="margin-top:0">
+      <div>
+        <span class="label">Podcast · Podbean · 2026-07-06</span>
+        <h3 style="margin-top:4px">Unscripted with Augusto Gonzalez-Bonorino</h3>
+        <p>On why economists see incentive structures where engineers see technical detail, why naive prompting cannot represent a culture, and why open source matters for representation.</p>
+      </div>
+      <a class="btn ghost" href="https://www.podbean.com/ei/pb-7j6sw-1b06cf2" target="_blank" rel="noopener">Listen →</a>
+    </div>
+  </div>
+</section>
+
+<section id="workshops">
+  <div class="wrap">
+    <h2>Workshops</h2>
+    <div class="ws-grid">
+      <article class="ws-card">
+        <div class="ws-video">
+          <iframe src="https://www.youtube.com/embed/d5nkJimvFgA" title="Introduction to Agent-Based Modeling (ABM) with NetLogo" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <div class="ws-body">
+          <span class="mono" style="color:var(--ink-2)">2024-12-09</span>
+          <h3>Introduction to Agent-Based Modeling (ABM) with NetLogo</h3>
+          <p>History of ABM and the NetLogo language, scientific applications, and a step-by-step tutorial implementing a simple virus-spread model.</p>
+        </div>
+      </article>
+      <article class="ws-card">
+        <div class="ws-video">
+          <iframe src="https://www.youtube.com/embed/atgLG270GZ8" title="Introduction to Prompt Engineering in Python" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+        </div>
+        <div class="ws-body">
+          <span class="mono" style="color:var(--ink-2)">2024-03-07 · Claremont Graduate University</span>
+          <h3>Introduction to Prompt Engineering in Python</h3>
+          <p>Approaches to AI, encoding text, the Transformer idea, and implementing LLM models with different prompt strategies in Python using LangChain.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="people">
+  <div class="wrap">
+    <h2>Our Team</h2>
+    <p class="hero-sub" style="margin:0 0 24px;max-width:78ch;font-size:18px">Researchers across behavioral and experimental economics, AI, and computational methodology—spanning institutions and training levels, united by curiosity, independence, and rigorous empirical testing.</p>
+    <div class="cards" id="cards"></div>
+  </div>
+</section>
+
+<section id="work-with-us">
+  <div class="wrap">
+    <h2>Work with us</h2>
+    <div class="offer">
+      <div class="get">
+        <h3>What collaborating gives you</h3>
+        <ul>
+          <li>Structured research projects advised by faculty and graduate students. You can list them on a CV.</li>
+          <li>Work on open problems in experimental and behavioral economics with AI.</li>
+          <li>The lab's network across Arizona State University, Claremont Graduate University, and Pomona College.</li>
+          <li>Help finding opportunities outside the lab.</li>
+          <li>If grants come in, contributors get paid.</li>
+        </ul>
+      </div>
+      <div class="not">
+        <h3>What we do not offer today</h3>
+        <ul>
+          <li>Salaries or stipends.</li>
+          <li>Visa or OPT sponsorship.</li>
+        </ul>
+        <p class="mono" style="margin-top:16px;color:var(--ink-2);font-size:12.5px">* We are working toward formal registration as an independent organization.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <div class="mark" style="color:var(--paper)"><i><b></b><b></b><b></b><b></b></i>EconLLM Lab</div>
+      <p style="opacity:.75;margin-top:8px;font-size:14.5px">Arizona State University · Claremont Graduate University · Pomona College<br>Research collaborators: Talking to Machines · Oxford</p>
+    </div>
+    <p class="mono" style="opacity:.7">2027 design candidate · Slate &amp; Ochre</p>
+  </div>
+</footer>
+
+<script>
+const L = {"members": [{"name": "Joey Lim", "role": "Undergraduate Researcher", "inst": "Pomona College", "linkedin": "https://www.linkedin.com/in/junhwanlim622/", "web": null, "medium": null, "photo": null}, {"name": "Augusto Gonzalez-Bonorino", "role": "Lead Graduate Researcher & Co-founder", "inst": "Arizona State University", "linkedin": "https://www.linkedin.com/in/augustogbono/", "web": "https://docs.google.com/document/d/e2PACX-1vS4fR1ST6i3qZiLxhk_6p64TZU25wZh8Yvj0zhP_Kp0hKFUBMkCzk2gFy095cqtbbXGnAoBuvwTBhA5/pub", "medium": "https://medium.com/@agbonorino", "photo": "/team/augusto-gonzalez-bonorino.jpg"}, {"name": "Nathan Fraser", "role": "Lead Graduate Researcher", "inst": "Claremont Graduate University", "linkedin": null, "web": null, "medium": null, "photo": "/team/1770141592865-1r9eyv.jpeg"}, {"name": "Sujing Luo", "role": "Graduate Researcher", "inst": "Claremont Graduate University", "linkedin": "http://linkedin.com/in/sujing-luo", "web": null, "medium": null, "photo": "/team/1770141674217-jzxcl.jpg"}, {"name": "William Walz", "role": "Undergraduate Researcher", "inst": "Pomona College", "linkedin": "https://www.linkedin.com/in/williamlwalz/", "web": null, "medium": null, "photo": "/team/1770495081514-mskt4n.webp"}, {"name": "Vaidehi Srinivasan", "role": "Undergraduate Researcher", "inst": "Pomona College", "linkedin": "https://www.linkedin.com/in/vaidehi-srinivasan/", "web": null, "medium": null, "photo": "/team/1770337461825-pjwh9j6.jpg"}, {"name": "Monica Capra", "role": "Director & Co-founder", "inst": "Claremont Graduate University", "linkedin": "https://www.linkedin.com/in/c-monica-capra/", "web": "https://www.cgu.edu/people/c-monica-capra/", "medium": null, "photo": "/team/1770761316593-9yyjrw.JPG"}, {"name": "Ian Palmer", "role": "Undergraduate Researcher", "inst": "Pomona College", "linkedin": "https://www.linkedin.com/in/ian-palmer-902704293/", "web": null, "medium": null, "photo": "/team/1770843683036-zhz07p.jpg"}, {"name": "Kseniia Biriukova", "role": "Graduate Researcher", "inst": "Arizona State University, W. P. Carey School of Business", "linkedin": null, "web": null, "medium": null, "photo": "/team/1773875584041-10973g.jpg"}]};
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+// Research list with 3 categories (Working Papers, Peer-Reviewed, Essays)
+const WORKS = [
+  {
+    cat: 'peer-reviewed',
+    label: 'Peer-Reviewed',
+    title: 'LLMs Can Model Non-WEIRD Populations: Experiments with Synthetic Cultural Agents',
+    venue: 'Forthcoming, Experimental Economics (vol. 23, AI and Experimental Methods) · arXiv:2501.06834',
+    year: 'Jan 2025',
+    url: 'https://arxiv.org/abs/2501.06834'
+  },
+  {
+    cat: 'working-paper',
+    label: 'Working Paper',
+    title: 'Synthetic Cultural Agents from Aggregate Anchors',
+    venue: 'Gonzalez-Bonorino, Biriukova, Capra · arXiv:2610.06562',
+    year: 'Oct 2026',
+    url: 'https://arxiv.org/abs/2610.06562'
+  },
+  {
+    cat: 'essay',
+    label: 'Essay',
+    title: 'Privacy Brokers: What if we had a personal agent that brokered our data?',
+    venue: "Augusto Gonzalez-Bonorino · Substack",
+    year: 'Sep 2026',
+    url: 'https://augustogbonorino.substack.com/p/privacy-brokers'
+  },
+  {
+    cat: 'essay',
+    label: 'Essay',
+    title: 'Construct-Identified Inference',
+    venue: "Augusto Gonzalez-Bonorino · Substack",
+    year: 'Aug 2026',
+    url: 'https://augustogbonorino.substack.com/p/construct-identified-inference'
+  },
+  {
+    cat: 'essay',
+    label: 'Essay',
+    title: 'GPT4o is WEIRD!',
+    venue: 'Augusto Gonzalez-Bonorino · EconLLM Lab (Medium)',
+    year: 'Feb 2025',
+    url: 'https://medium.com/econllm-lab/gpt4o-is-weird-2f5c31aa0629'
+  }
+];
+function renderResearch(filter='all'){
+  const items = WORKS.filter(p => filter==='all' || p.cat===filter);
+  const el = document.getElementById('rlist');
+  el.innerHTML = items.map(p => `
+    <a href="${esc(p.url)}" target="_blank" rel="noopener">
+      <span class="k"><span class="dot ${p.cat==='essay'?'ochre':''}"></span>${p.label}</span>
+      <div><h3>${esc(p.title)}</h3><div class="v">${esc(p.venue)} · ${esc(p.year)}</div></div>
+      <span class="mono">→</span>
+    </a>`).join('');
+}
+renderResearch('all');
+document.querySelectorAll('#work-filters button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#work-filters button').forEach(x => {
+    const active = x === b;
+    x.setAttribute('aria-pressed', active);
+    x.style.background = active ? 'var(--ink)' : 'transparent';
+    x.style.color = active ? 'var(--paper)' : 'var(--ink)';
+  });
+  renderResearch(b.dataset.filter);
+}));
+
+// Compact A2 flip cards
+document.getElementById('cards').innerHTML = (L.members || []).map(m => {
+  const ini = m.name.split(' ').map(w => w[0]).slice(0,2).join('');
+  const photo = m.photo ? `<img src="${esc(m.photo)}" alt="${esc(m.name)}">` : `<div class="ini">${esc(ini)}</div>`;
+  return `<button class="card" type="button" aria-pressed="false" onclick="this.setAttribute('aria-pressed', this.getAttribute('aria-pressed')!=='true')">
+    <div class="in">
+      <div class="f">
+        <div class="ph">${photo}</div>
+        <div class="meta">
+          <div class="nm">${esc(m.name)}</div>
+          <div class="inst">${esc(m.inst)}</div>
+        </div>
+      </div>
+      <div class="b">
+        <div class="nm">${esc(m.name)}</div>
+        <div class="role">${esc(m.role)}</div>
+        <div class="tags"><span>LLM measurement</span><span>Behavioural econ</span></div>
+        <div class="proj mono">Active: Placeholder project</div>
+        <div class="ct">
+          ${m.medium ? `<a href="${esc(m.medium)}" target="_blank" onclick="event.stopPropagation()">Medium <span>→</span></a>` : ''}
+          ${m.linkedin ? `<a href="${esc(m.linkedin)}" target="_blank" onclick="event.stopPropagation()">LinkedIn <span>→</span></a>` : ''}
+          ${m.web ? `<a href="${esc(m.web)}" target="_blank" onclick="event.stopPropagation()">Website <span>→</span></a>` : ''}
+        </div>
+      </div>
+    </div>
+  </button>`;
+}).join('');
+
+// Dynamic Axelrod hues bound to active CSS palette
+let HUES = [], SHADES = [];
+function mix(a,b,t){ const p=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)); const A=p(a),B=p(b); return "#"+A.map((v,i)=>Math.round(v+(B[i]-v)*t).toString(16).padStart(2,"0")).join(""); }
+function refreshPalette(){
+  const st = getComputedStyle(document.body);
+  const paper = st.getPropertyValue('--paper').trim();
+  const ink = st.getPropertyValue('--ink').trim();
+  HUES = [
+    st.getPropertyValue('--slate').trim(),
+    st.getPropertyValue('--slate-mid').trim(),
+    st.getPropertyValue('--ochre').trim(),
+    st.getPropertyValue('--sand').trim()
+  ];
+  SHADES = HUES.map(h => [mix(h, paper, .55), h, mix(h, ink, .22)]);
+  document.getElementById('sw').innerHTML = HUES.map(h => `<i style="background:${h}"></i>`).join('');
+}
+refreshPalette();
+
+// Hero canvas controller (switches cleanly between Toned A2 Culture Field & Ambient Lattice)
+(function(){
+  const cv = document.getElementById('hero-canvas');
+  const ctx = cv.getContext('2d');
+  let W, H, C, t, pts = [], pointer={x:-999,y:-999}, budget=0, lastY=scrollY;
+  const F=2, Q=[HUES.length,2];
+
+  function size(){
+    const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+    cv.width = r.width * dpr; cv.height = r.height * dpr;
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    C = innerWidth < 820 ? 18 : 24;
+    W = Math.ceil(r.width / C); H = Math.ceil(r.height / C);
+    t = new Uint8Array(W*H*F);
+    for(let i=0;i<W*H;i++){ t[i*F]=(Math.random()*Q[0])|0; t[i*F+1]=(Math.random()*Q[1])|0; }
+    stepCulture(W*H*40);
+    pts = Array.from({length:34}, () => ({
+      x: Math.random()*r.width, y: Math.random()*r.height,
+      vx: (Math.random()-.5)*0.5, vy: (Math.random()-.5)*0.5
+    }));
+  }
+  function stepCulture(n){
+    for(let k=0;k<n;k++){
+      const i=(Math.random()*W*H)|0, x=i%W, y=(i/W)|0, d=(Math.random()*4)|0;
+      const xx=x+(d===0)-(d===1), yy=y+(d===2)-(d===3); if(xx<0||yy<0||xx>=W||yy>=H) continue;
+      const j=yy*W+xx; let same=0, diff=-1;
+      for(let f=0;f<F;f++){ if(t[i*F+f]===t[j*F+f]) same++; else diff=f; }
+      if(same>0 && same<F && Math.random()<same/F) t[i*F+diff]=t[j*F+diff];
+    }
+  }
+  function draw(){
+    const r = cv.getBoundingClientRect();
+    ctx.clearRect(0,0,r.width,r.height);
+    if(document.body.dataset.bg === 'culture'){
+      const dy=Math.abs(scrollY-lastY); lastY=scrollY;
+      budget += W*H*0.002 + dy*W*0.25;
+      const n=Math.min(budget, W*H*0.4)|0; budget-=n; if(n) stepCulture(n);
+      const px=pointer.x-r.left, py=pointer.y-r.top, R=110;
+      for(let y=0;y<H;y++) for(let x=0;x<W;x++){
+        const i=y*W+x; ctx.fillStyle = SHADES[t[i*F]][t[i*F+1]];
+        const cx=x*C+C/2, cy=y*C+C/2, dd=Math.hypot(cx-px,cy-py);
+        if(dd<R){ const k=1-dd/R; ctx.beginPath(); ctx.arc(cx,cy,(C/2-1)*(1-.35*k),0,7); ctx.fill(); }
+        else ctx.fillRect(x*C+1,y*C+1,C-1,C-1);
+      }
+      // Soft paper wash so hero stays calm and readable
+      ctx.fillStyle = "rgba(244,243,238,0.68)";
+      ctx.fillRect(0,0,r.width,r.height);
+    } else {
+      const st = getComputedStyle(document.body);
+      const col1 = st.getPropertyValue('--slate').trim();
+      const col2 = st.getPropertyValue('--ochre').trim();
+      const px = pointer.x - r.left, py = pointer.y - r.top;
+      let focusIdx = -1, bestD = 160;
+      pts.forEach((p, i) => {
+        p.x = (p.x + p.vx + r.width)%r.width; p.y = (p.y + p.vy + r.height)%r.height;
+        const dp = Math.hypot(p.x - px, p.y - py);
+        if(dp < bestD){ bestD = dp; focusIdx = i; }
+        if(dp < 150){
+          // Gentle local attraction / focal influence on hover
+          p.x += (px - p.x)*0.008; p.y += (py - p.y)*0.008;
+        }
+      });
+      // Draw base lattice ties
+      for(let i=0;i<pts.length;i++){
+        for(let j=i+1;j<pts.length;j++){
+          const d = Math.hypot(pts[i].x-pts[j].x, pts[i].y-pts[j].y);
+          if(d<140){
+            const isEgo = (i===focusIdx || j===focusIdx);
+            ctx.strokeStyle = isEgo ? col2 : col1;
+            ctx.lineWidth = isEgo ? 1.6 : 1;
+            ctx.globalAlpha = isEgo ? 0.55*(1-d/140)+0.15 : 0.10*(1-d/140);
+            ctx.beginPath(); ctx.moveTo(pts[i].x,pts[i].y); ctx.lineTo(pts[j].x,pts[j].y); ctx.stroke();
+          }
+        }
+      }
+      // Draw nodes
+      pts.forEach((p, i) => {
+        const isFocus = i === focusIdx;
+        const isNeighbor = focusIdx >= 0 && Math.hypot(p.x-pts[focusIdx].x, p.y-pts[focusIdx].y) < 140;
+        ctx.fillStyle = (isFocus || isNeighbor) ? col2 : col1;
+        ctx.globalAlpha = isFocus ? 0.9 : (isNeighbor ? 0.65 : 0.2);
+        ctx.beginPath(); ctx.arc(p.x, p.y, isFocus ? 4.5 : (isNeighbor ? 3.2 : 2.5), 0, 7); ctx.fill();
+      });
+      ctx.globalAlpha = 1; ctx.lineWidth = 1;
+    }
+    if(!matchMedia('(prefers-reduced-motion:reduce)').matches) requestAnimationFrame(draw);
+  }
+  addEventListener('pointermove', e => { pointer.x=e.clientX; pointer.y=e.clientY; }, {passive:true});
+  addEventListener('resize', size);
+  document.querySelectorAll('[data-set-pal]').forEach(b => b.addEventListener('click', () => {
+    document.body.dataset.pal = b.dataset.setPal;
+    document.querySelectorAll('[data-set-pal]').forEach(x => x.setAttribute('aria-pressed', x===b));
+    refreshPalette();
+  }));
+  document.querySelectorAll('[data-set-bg]').forEach(b => b.addEventListener('click', () => {
+    document.body.dataset.bg = b.dataset.setBg;
+    document.querySelectorAll('[data-set-bg]').forEach(x => x.setAttribute('aria-pressed', x===b));
+    const isC = b.dataset.setBg === 'culture';
+    document.getElementById('legend-title').textContent = isC ? "Behind this page: Axelrod's culture model (1997)" : "Behind this page: Agent interaction lattice";
+    document.getElementById('legend-text').textContent = isC ? "Neighbours who share a trait talk, and grow more alike. Distinct cultures still persist. Scrolling moves time forward; your pointer resolves individual agents." : "Agents drift and form local ties within an interaction radius. Hover to inspect an agent's ego-network and local influence.";
+    document.getElementById('sw').style.display = isC ? 'flex' : 'none';
+  }));
+  size(); draw();
+})();
+</script>
+</body>
+</html>
